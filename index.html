@@ -1,1129 +1,1034 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <link rel="manifest" href="manifest.json" />
-  <title>Barpeta Medical College — Ovarian Betrayer</title>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-  <style>
-    :root {
-      --bg:#0d111a; --card:rgba(15,23,42,0.88); --accent:#38bdf8;
-      --danger:#ef4444; --ok:#22c55e; --gold:#f59e0b; --pink:#ec4899;
-      --text:#f8fafc; --muted:#e2e8f0;
-    }
-    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
-    html, body {
-      margin:0; padding:0; width:100%; height:100%; overflow:hidden;
-      background:#0d111a; color:var(--text);
-      font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-    .screen {
-      position:fixed; inset:0; display:none; flex-direction:column;
-      align-items:center; justify-content:center; padding:18px;
-      overflow-y:auto; background-size:cover; background-position:center;
-      animation:fadeZoom .35s cubic-bezier(.16,1,.3,1);
-    }
-    .screen.active { display:flex; }
-    .bg-overlay { position:absolute; inset:0; background:rgba(8,12,24,0.38); pointer-events:none; }
-    .screen-inner {
-      position:relative; z-index:2; display:flex; flex-direction:column;
-      align-items:center; justify-content:center; width:100%; max-width:720px;
-    }
-    #welcomeScreen { background-image:url('assets/welcome.jpg'); }
-    #roomScreen, #lobbyScreen { background-image:url('assets/lobby.jpg'); }
-    #overScreen.win-bg { background-image:url('assets/victory.jpg'); }
-    #overScreen.lose-bg { background-image:url('assets/defeat.jpg'); }
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="manifest" href="manifest.json" />
+<title>Barpeta Medical College — Ovarian Gossip</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root{
+    --bg:#0d1321; --card:rgba(15,23,42,.9); --line:rgba(255,255,255,.16);
+    --pink:#ff4d94; --gold:#ffd166; --green:#2ecc71; --red:#ff4757; --blue:#38bdf8;
+    --paper:#fff8e8; --paper2:#f6ebd2; --ink:#2d2219; --leather:#6d2837;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;z-index:20;background-size:cover;background-position:center;transition:opacity .3s ease}
+  .screen.active{display:flex;animation:fadeIn .35s ease}
+  @keyframes fadeIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
+  @keyframes popIn{0%{opacity:0;transform:scale(.7) translateY(20px)}70%{transform:scale(1.04)}100%{opacity:1;transform:scale(1)}}
+  @keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  @keyframes shake{0%,100%{transform:translate(0)}20%{transform:translate(-9px,5px)}40%{transform:translate(9px,-6px)}60%{transform:translate(-7px,-4px)}80%{transform:translate(6px,6px)}}
+  @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(.8)}100%{opacity:0;transform:translate(-50%,-110px) scale(1.5)}}
+  .shake{animation:shake .45s ease}
+  .scrim{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(10,14,28,.4),rgba(5,8,18,.82));z-index:0}
+  .panel{position:relative;z-index:1;width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 20px;box-shadow:0 20px 60px rgba(0,0,0,.6);backdrop-filter:blur(10px);animation:popIn .4s ease}
+  .title-hero{position:relative;z-index:1;text-align:center;margin-bottom:18px}
+  .title-hero h1{margin:0;font-size:32px;line-height:1.1;text-shadow:0 4px 18px rgba(0,0,0,.9),0 0 22px rgba(255,77,148,.55)}
+  .title-hero .sub{margin-top:8px;display:inline-block;padding:5px 14px;border-radius:99px;background:rgba(0,0,0,.65);border:1px solid var(--gold);color:var(--gold);font-weight:700;font-size:13px;letter-spacing:.4px}
+  .btn{width:100%;border:none;border-radius:16px;padding:15px 18px;font-size:17px;font-weight:800;color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .12s}
+  .btn:active{transform:scale(.95)}
+  .btn-play{background:linear-gradient(135deg,#ff4d94,#ff758f);font-size:21px;animation:pulseBtn 2s infinite}
+  .btn-green{background:linear-gradient(135deg,#27ae60,#2ecc71)}
+  .btn-blue{background:linear-gradient(135deg,#0284c7,#38bdf8)}
+  .btn-dark{background:rgba(255,255,255,.12);border:1px solid var(--line)}
+  .row{display:flex;gap:10px}
+  .input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.45);color:#fff;font-size:22px;font-weight:800;text-align:center;letter-spacing:6px;margin:10px 0 14px}
+  .rules{max-height:58vh;overflow:auto;font-size:14px;line-height:1.5;padding-right:4px}
+  .rules li{margin-bottom:8px}
+  .lobby-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:50vh;overflow:auto;padding:4px 2px;margin:10px 0}
+  .slot{background:rgba(255,255,255,.07);border:2px solid transparent;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .12s,border-color .15s}
+  .slot.mine{border-color:var(--green);background:rgba(46,204,113,.16)}
+  .slot.taken{opacity:.78}
+  .avatar-ring{width:54px;height:54px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;border:3px solid #fff;background:#334155}
+  .avatar-ring img{width:100%;height:100%;object-fit:cover}
+  .slot .nm{font-weight:800;font-size:14px}
+  .slot .st{font-size:11px;color:#cbd5e1}
+  .mini-btn{padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:11px;font-weight:700}
 
-    @keyframes fadeZoom { from { opacity:0; transform:scale(1.05); } to { opacity:1; transform:scale(1); } }
-    @keyframes shake {
-      0%,100% { transform:translate(0,0); }
-      20% { transform:translate(-10px,5px) rotate(-1deg); }
-      40% { transform:translate(10px,-5px) rotate(1deg); }
-      60% { transform:translate(-6px,-4px); }
-      80% { transform:translate(6px,4px); }
-    }
-    @keyframes pulseGlow {
-      0%,100% { transform:scale(1); box-shadow:0 0 18px rgba(34,197,94,.45); }
-      50% { transform:scale(1.05); box-shadow:0 0 38px rgba(34,197,94,.9); }
-    }
-    @keyframes dramaSlam {
-      0% { opacity:0; transform:scale(2.4) rotate(-5deg); filter:blur(5px); }
-      65% { opacity:1; transform:scale(.95) rotate(1deg); filter:blur(0); }
-      100% { transform:scale(1) rotate(0); }
-    }
-    @keyframes floatUp {
-      0% { opacity:1; transform:translateY(0) scale(1); }
-      100% { opacity:0; transform:translateY(-150px) scale(1.6) rotate(16deg); }
-    }
-    @keyframes titleFloat {
-      0%,100% { transform:translateY(0); }
-      50% { transform:translateY(-6px); }
-    }
-    .shake-now { animation:shake .55s ease; }
-    .drama-slam { animation:dramaSlam .65s cubic-bezier(.16,1,.3,1); }
-    .pulse-btn { animation:pulseGlow 1.8s infinite; }
-    .title-float { animation:titleFloat 2.8s ease-in-out infinite; }
+  /* Game Canvas + HUD */
+  #gameWrap{position:fixed;inset:0;display:none;background:#101828;overflow:hidden}
+  #gameWrap.active{display:block}
+  canvas{display:block;width:100%;height:100%;touch-action:none}
+  .hud-top{position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:8;gap:8px}
+  .hud-pill{background:rgba(10,15,28,.8);border:1px solid var(--line);border-radius:14px;padding:8px 12px;backdrop-filter:blur(8px);font-size:12px;pointer-events:auto}
+  .task-bar{height:8px;width:140px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-top:5px}
+  .task-fill{height:100%;width:0%;background:linear-gradient(90deg,#2ecc71,#ffd166);transition:width .35s ease}
+  .lights-pill{color:var(--gold);font-weight:800;text-align:right}
+  .lights-pill.dark{color:#ff6b81;animation:pulseBtn .6s infinite}
 
-    h1, h2, h3 { margin:0 0 8px; text-align:center; text-shadow:0 4px 16px rgba(0,0,0,.92); }
-    p { margin:4px 0; color:var(--muted); text-align:center; font-size:13px; text-shadow:0 2px 10px rgba(0,0,0,.95); }
-    .game-title {
-      font-size:32px; font-weight:900; letter-spacing:1px; color:#fff;
-      -webkit-text-stroke:1.5px #0f172a;
-      text-shadow:0 5px 0 #0f172a, 0 10px 24px rgba(0,0,0,.6);
-    }
-    .badge-pill {
-      display:inline-block; background:rgba(15,23,42,.82); border:2px solid #f472b6;
-      color:#fbcfe8; font-size:11px; font-weight:800; letter-spacing:2px;
-      padding:5px 14px; border-radius:99px; margin-bottom:14px; text-transform:uppercase;
-    }
+  .banner{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,15,28,.92);border:2px solid var(--gold);border-radius:16px;padding:10px 18px;font-weight:800;font-size:15px;text-align:center;max-width:86vw;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;animation:popIn .25s ease}
+  .banner.show{display:block}
 
-    input[type="text"] {
-      background:rgba(15,23,42,.92); border:2px solid #38bdf8; color:#fff;
-      padding:12px 14px; border-radius:12px; font-size:17px; text-align:center;
-      width:150px; letter-spacing:4px; font-weight:800;
-    }
-    button {
-      border:0; border-radius:14px; padding:12px 20px; font-size:14px; font-weight:800;
-      cursor:pointer; color:#fff; background:#2563eb; box-shadow:0 6px 16px rgba(0,0,0,.45);
-      transition:transform .12s ease;
-    }
-    button:active { transform:scale(.93); }
-    button:disabled { opacity:.45; cursor:not-allowed; }
-    .btn-green { background:linear-gradient(135deg,#22c55e,#15803d); color:#fff; border:2px solid #86efac; }
-    .btn-pink { background:linear-gradient(135deg,#ec4899,#be185d); color:#fff; border:2px solid #fbcfe8; }
-    .btn-red { background:linear-gradient(135deg,#ef4444,#991b1b); border:2px solid #fca5a5; }
-    .btn-gold { background:linear-gradient(135deg,#fbbf24,#d97706); color:#1f1300; border:2px solid #fef08a; }
-    .btn-dark { background:rgba(15,23,42,.9); border:1px solid #475569; }
-    .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; align-items:center; margin:8px 0; }
+  /* Controls */
+  #joyZone{position:fixed;left:18px;bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);z-index:9;touch-action:none}
+  #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.88);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+  .act-stack{position:fixed;right:16px;bottom:max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;z-index:9;align-items:flex-end}
+  .act-btn{border:none;border-radius:99px;padding:14px 18px;font-weight:900;font-size:15px;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.45);display:none;align-items:center;gap:6px}
+  .act-btn.show{display:flex;animation:popIn .2s ease}
+  .act-task{background:linear-gradient(135deg,#b45309,#f59e0b)}
+  .act-map{background:linear-gradient(135deg,#0284c7,#38bdf8)}
+  .act-kill{background:linear-gradient(135deg,#b91c1c,#ff4757)}
+  .act-meet{background:linear-gradient(135deg,#7c3aed,#ec4899)}
 
-    .grid-players {
-      display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
-      width:100%; max-width:680px; margin:10px 0;
-    }
-    @media (min-width:560px) { .grid-players { grid-template-columns:repeat(5, 1fr); } }
-    .p-card {
-      background:rgba(15,23,42,.88); border:2px solid #334155; border-radius:14px;
-      padding:8px; text-align:center; cursor:pointer; backdrop-filter:blur(4px);
-      transition:transform .15s ease;
-    }
-    .p-card:active { transform:scale(.95); }
-    .p-card.mine { border-color:var(--ok); box-shadow:0 0 14px rgba(34,197,94,.55); }
-    .p-card.taken { opacity:.6; border-color:#f59e0b; }
-    .p-avatar {
-      width:52px; height:52px; border-radius:50%; margin:0 auto 5px;
-      display:flex; align-items:center; justify-content:center;
-      font-weight:800; color:#0f172a; overflow:hidden; border:2px solid #fff;
-    }
-    .p-avatar img { width:100%; height:100%; object-fit:cover; }
-    .p-name { font-size:12px; font-weight:700; }
-    .p-tag { font-size:10px; color:#cbd5e1; margin-top:2px; }
-    .upload-btn { margin-top:4px; width:100%; padding:5px; font-size:10px; border-radius:8px; background:#1e293b; color:#e2e8f0; }
+  /* Lights Out overlay */
+  #blackout{position:fixed;inset:0;background:#000;z-index:6;display:none;pointer-events:none;align-items:center;justify-content:center;flex-direction:column;text-align:center}
+  #blackout.on{display:flex}
+  #blackout .txt{font-size:26px;font-weight:900;color:#ff4757;text-shadow:0 0 22px #ff4757;animation:pulseBtn .5s infinite}
 
-    #gameScreen { padding:0; background:#232e33; }
-    canvas { display:block; width:100%; height:100%; touch-action:none; }
-    .hud-top {
-      position:fixed; top:env(safe-area-inset-top, 10px); left:10px; right:10px;
-      display:flex; justify-content:space-between; align-items:flex-start;
-      pointer-events:none; z-index:10; gap:8px;
-    }
-    .hud-box {
-      background:rgba(15,23,32,.86); border:1px solid rgba(255,255,255,.22);
-      border-radius:12px; padding:8px 12px; font-size:12px; pointer-events:auto; backdrop-filter:blur(6px);
-    }
-    .task-bar { width:130px; height:9px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:4px; }
-    .task-fill { height:100%; width:0%; background:linear-gradient(90deg,#ec4899,#22c55e); transition:width .35s; }
+  /* Floating emoji bursts */
+  .burst{position:fixed;z-index:30;font-size:32px;pointer-events:none;animation:floatUp 1.1s ease-out forwards}
 
-    .joy-base {
-      position:fixed; bottom:max(20px, env(safe-area-inset-bottom)); left:20px;
-      width:112px; height:112px; border-radius:50%;
-      background:rgba(15,23,42,.35); border:2px solid rgba(255,255,255,.45);
-      z-index:15; touch-action:none;
-    }
-    .joy-knob {
-      position:absolute; left:32px; top:32px; width:48px; height:48px;
-      border-radius:50%; background:rgba(255,255,255,.8);
-    }
-    .action-btns {
-      position:fixed; bottom:max(24px, env(safe-area-inset-bottom)); right:18px;
-      display:flex; flex-direction:column; gap:10px; z-index:15;
-    }
-    .action-btns button { min-width:124px; padding:14px 16px; border-radius:50px; }
+  /* Modals */
+  .modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.78);z-index:25;display:none;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(6px)}
+  .modal-bg.open{display:flex;animation:fadeIn .22s ease}
 
-    #lightsOutOverlay {
-      position:fixed; inset:0; background:#000; z-index:25;
-      display:none; flex-direction:column; align-items:center; justify-content:center;
-    }
-    #lightsOutOverlay.active { display:flex; }
-    #lightsOutOverlay h1 { color:var(--danger); font-size:38px; letter-spacing:3px; }
-    #lightsOutOverlay .sec { font-size:44px; font-weight:900; margin-top:6px; color:#fff; }
+  /* 3D Openable Book Task Modal */
+  .book-scene{perspective:1300px;width:100%;max-width:410px}
+  .book-wrap{position:relative;width:100%;min-height:330px;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.75);transform-style:preserve-3d}
+  .book-pages{background:linear-gradient(90deg,var(--paper2) 0%,var(--paper) 12%,var(--paper) 88%,var(--paper2) 100%);color:var(--ink);border:4px solid var(--leather);border-radius:16px;padding:18px 18px 16px;position:relative;box-shadow:inset 0 0 22px rgba(109,40,55,.18)}
+  .book-pages::before{content:"";position:absolute;top:0;bottom:0;left:14px;width:3px;background:rgba(109,40,55,.18)}
+  .book-cover{position:absolute;inset:0;z-index:3;background:linear-gradient(135deg,#7f1d1d,#4c1222);border:4px solid #d4a373;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff7e6;transform-origin:left center;transition:transform .68s cubic-bezier(.22,.8,.28,1.02),opacity .25s ease .45s;backface-visibility:hidden;box-shadow:inset 12px 0 24px rgba(0,0,0,.35)}
+  .book-cover .seal{font-size:48px;margin-bottom:10px}
+  .book-cover h2{margin:0;font-size:22px;letter-spacing:.5px}
+  .book-cover p{margin:8px 0 0;font-size:13px;opacity:.85}
+  .book-wrap.opening .book-cover{transform:rotateY(-165deg);opacity:0;pointer-events:none}
+  .book-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed rgba(109,40,55,.28);padding-bottom:8px;margin-bottom:12px}
+  .book-hdr .broom{font-size:12px;font-weight:900;color:var(--leather);text-transform:uppercase;letter-spacing:.6px}
+  .book-q{font-size:17px;font-weight:800;line-height:1.35;margin-bottom:14px}
+  .book-opt{width:100%;text-align:left;padding:12px 14px;margin-bottom:9px;border-radius:12px;border:2px solid #d6c5a3;background:#fffdf7;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,background .15s}
+  .book-opt:active{transform:scale(.97)}
+  .book-opt.good{background:#d1fae5;border-color:#059669;color:#065f46}
+  .book-opt.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .book-close{border:none;background:rgba(109,40,55,.12);color:var(--leather);border-radius:99px;padding:4px 10px;font-weight:900;font-size:13px}
 
-    #banner {
-      position:fixed; top:80px; left:50%; transform:translateX(-50%);
-      background:rgba(15,23,42,.96); border:2px solid var(--ok);
-      padding:12px 22px; border-radius:16px; font-weight:800; font-size:15px;
-      z-index:30; display:none; text-align:center; max-width:90vw;
-    }
-    #banner.show { display:block; animation:dramaSlam .35s ease; }
+  /* Role reveal card */
+  #roleCard{position:fixed;inset:0;z-index:28;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,8,18,.94);text-align:center;padding:24px}
+  #roleCard.open{display:flex;animation:fadeIn .3s ease}
+  #roleTitle{font-size:34px;font-weight:900;margin:10px 0;animation:popIn .5s ease}
 
-    .modal {
-      position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:40;
-      display:none; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px);
-    }
-    .modal.active { display:flex; }
-    .modal-card {
-      background:rgba(18,26,44,.95); border:2px solid #475569; border-radius:22px;
-      padding:20px; width:100%; max-width:480px; text-align:center;
-      animation:fadeZoom .25s ease; max-height:90vh; overflow-y:auto;
-    }
-    .task-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
-
-    .vote-grid {
-      display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
-      width:100%; max-width:620px; margin:12px 0;
-    }
-    @media (min-width:560px) { .vote-grid { grid-template-columns:repeat(3, 1fr); } }
-    .vote-card {
-      background:var(--card); border:2px solid #334155; border-radius:12px;
-      padding:10px; display:flex; align-items:center; gap:8px; cursor:pointer;
-    }
-    .vote-card.dead { opacity:.38; pointer-events:none; }
-    .vote-card.voted { border-color:var(--ok); }
-    .vote-card img, .mini-av {
-      width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;
-      display:flex; align-items:center; justify-content:center; font-weight:800; color:#0f172a;
-    }
-    .fx-layer { position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden; }
-    .float-emoji { position:fixed; font-size:32px; animation:floatUp 1.3s ease-out forwards; }
-  </style>
+  /* Live Map modal */
+  #mapModalCanvas{width:100%;border-radius:14px;border:2px solid var(--line);background:#1b2638;display:block}
+</style>
 </head>
 <body>
-  <div id="fxLayer" class="fx-layer"></div>
 
-  <!-- 1. WELCOME -->
-  <section id="welcomeScreen" class="screen active">
-    <div class="bg-overlay" style="background:linear-gradient(180deg, rgba(10,14,24,.35) 0%, rgba(10,14,24,.22) 50%, rgba(10,14,24,.72) 100%);"></div>
-    <div class="screen-inner">
-      <div class="title-float">
-        <div class="badge-pill">9 Loyal • 1 Ovarian Betrayer</div>
-        <h1 class="game-title">Welcome to<br/>Barpeta Medical College</h1>
-      </div>
-      <button id="playWelcomeBtn" class="btn-green pulse-btn" style="margin-top:24px;font-size:20px;padding:16px 52px;border-radius:99px;">PLAY</button>
-      <button id="muteWelcomeBtn" class="btn-dark" style="margin-top:14px;padding:8px 18px;font-size:12px;">Sound: ON 🔊</button>
+<!-- 1. WELCOME -->
+<div id="scrWelcome" class="screen active" style="background-image:url('assets/welcome.jpg')">
+  <div class="scrim"></div>
+  <div class="title-hero">
+    <h1>Welcome to<br>Barpeta Medical College</h1>
+    <div class="sub">OVARIAN GOSSIP EDITION 💉</div>
+  </div>
+  <div class="panel" style="max-width:340px">
+    <button class="btn btn-play" id="btnPlay">▶ PLAY</button>
+  </div>
+</div>
+
+<!-- 2. INSTRUCTIONS -->
+<div id="scrInstr" class="screen" style="background-image:url('assets/welcome.jpg')">
+  <div class="scrim"></div>
+  <div class="panel">
+    <h2 style="margin:0 0 10px;color:var(--gold)">📜 Rules of the Ward</h2>
+    <ul class="rules">
+      <li><b>9 Loyal Ovarian Members</b> vs <b>1 Ovarian Betrayer</b> (Impostor).</li>
+      <li><b>No walking through walls!</b> Follow the corridors and doors between departments.</li>
+      <li>Inside each task room, find the glowing <b>Logbook 📖</b>. Walk up (or tap it) and flip it open to complete a randomized task.</li>
+      <li>Walk to the center of the <b>Common Room</b> and tap <b>OPEN MAP</b> to see everyone's real-time location.</li>
+      <li><b>Lights Out!</b> Every <b>10s</b>, the power dies for <b>5s</b>. Loyal Members go blind—the Betrayer sees everything and eliminates traitors by <i>not being a loyal gossip member</i>!</li>
+      <li>Report chaos or press the Emergency button to vote out the Betrayer.</li>
+    </ul>
+    <button class="btn btn-green" id="btnCloseInstr">CLOSE INSTRUCTIONS</button>
+  </div>
+</div>
+
+<!-- 3. ROOM CODE -->
+<div id="scrRoom" class="screen" style="background-image:url('assets/lobby.jpg')">
+  <div class="scrim"></div>
+  <div class="panel" style="max-width:360px">
+    <h2 style="margin:0;text-align:center">🏥 Enter Ward Code</h2>
+    <p style="margin:6px 0 0;text-align:center;color:#cbd5e1;font-size:13px">Share this 4-digit code with your 10 friends</p>
+    <input id="roomCodeInput" class="input" maxlength="4" inputmode="numeric" placeholder="1234" />
+    <div class="row">
+      <button class="btn btn-blue" id="btnCreate">CREATE</button>
+      <button class="btn btn-green" id="btnJoin">JOIN</button>
     </div>
-  </section>
+  </div>
+</div>
 
-  <!-- 2. INSTRUCTIONS -->
-  <div id="instructionsModal" class="modal">
-    <div class="modal-card" style="text-align:left;">
-      <h2 style="color:#f472b6;text-align:center;">📜 The Sacred Gossip Rules</h2>
-      <ul style="font-size:13px;line-height:1.65;color:#f1f5f9;padding-left:18px;margin:12px 0;">
-        <li><strong>9 Loyal Ovarian Members:</strong> Complete all <strong>10 Department Tasks</strong> (visible only after walking inside each room!) or vote out the Betrayer.</li>
-        <li><strong>1 Ovarian Betrayer:</strong> You can see in the dark! Tap <strong>BETRAY</strong> near someone during Lights Out, then run to another department.</li>
-        <li><strong>Auto Lights Out:</strong> Every <strong>10 seconds</strong>, lights shut off for <strong>5 seconds</strong>. If someone died, an <strong>Emergency Meeting</strong> starts immediately!</li>
-        <li><strong>Live Radar Map:</strong> Go to the central <strong>Common Room</strong> and tap <strong>OPEN MAP</strong> to view everyone’s real-time position.</li>
-      </ul>
-      <button id="closeInstructionsBtn" class="btn-green" style="width:100%;font-size:15px;">Close Instructions & Enter</button>
+<!-- 4. LOBBY -->
+<div id="scrLobby" class="screen" style="background-image:url('assets/lobby.jpg')">
+  <div class="scrim"></div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="margin:0;font-size:19px">Room <span id="lobbyCode" style="color:var(--gold)">----</span></h2>
+      <span id="lobbyCount" style="font-size:13px;color:#cbd5e1">0 / 10</span>
+    </div>
+    <p style="margin:4px 0 0;font-size:12px;color:#cbd5e1">Tap your name to claim yourself</p>
+    <div class="lobby-grid" id="lobbyGrid"></div>
+    <button class="btn btn-green" id="btnStart">START GAME</button>
+  </div>
+</div>
+
+<!-- 5. GAMEOVER -->
+<div id="scrOver" class="screen">
+  <div class="scrim"></div>
+  <div class="panel" style="text-align:center">
+    <div id="overEmoji" style="font-size:56px"></div>
+    <h1 id="overTitle" style="margin:6px 0;font-size:32px"></h1>
+    <p id="overMsg" style="color:#e2e8f0;font-size:15px;margin:0 0 18px"></p>
+    <button class="btn btn-play" id="btnAgain">PLAY AGAIN</button>
+  </div>
+</div>
+
+<!-- LIVE GAME -->
+<div id="gameWrap">
+  <canvas id="cv"></canvas>
+  <div id="blackout">
+    <div class="txt">LIGHTS OUT!! 🔦</div>
+    <div id="blackoutSec" style="margin-top:8px;font-size:18px;color:#ffd166;font-weight:800">5s</div>
+  </div>
+
+  <div class="hud-top">
+    <div class="hud-pill">
+      <div><b id="hudName">---</b> · <span id="hudRole" style="font-weight:800">---</span></div>
+      <div style="font-size:11px;color:#cbd5e1">Room: <span id="hudRoom">Common Room</span></div>
+      <div style="font-size:11px;margin-top:3px">Tasks: <span id="hudTasks">0/10</span></div>
+      <div class="task-bar"><div class="task-fill" id="taskFill"></div></div>
+    </div>
+    <div class="hud-pill lights-pill" id="lightsPill">
+      <div>Lights Out in: <span id="lightsTimer">10s</span></div>
+      <div style="color:#e2e8f0;font-size:11px">Alive: <span id="aliveCount">0</span></div>
+      <button class="mini-btn" id="btnMute" style="margin-top:5px">🔊</button>
     </div>
   </div>
 
-  <!-- 3. JOIN / CREATE ROOM -->
-  <section id="roomScreen" class="screen">
-    <div class="bg-overlay" style="background:rgba(8,12,24,0.55);"></div>
-    <div class="screen-inner">
-      <h1 class="game-title" style="font-size:28px;color:#38bdf8;">Join the Circle</h1>
-      <p>Enter your 4-digit room code or create a new room.</p>
-      <div class="row" style="margin-top:16px;">
-        <input id="roomCodeInput" type="text" maxlength="6" placeholder="4829" />
-        <button id="joinRoomBtn" class="btn-green">JOIN</button>
+  <div class="banner" id="banner"></div>
+
+  <div id="joyZone"><div id="joyKnob"></div></div>
+  <div class="act-stack">
+    <button class="act-btn act-kill" id="btnKill">🔪 BETRAY</button>
+    <button class="act-btn act-task" id="btnTask">📖 OPEN BOOK</button>
+    <button class="act-btn act-map" id="btnMap">🗺️ OPEN MAP</button>
+    <button class="act-btn act-meet" id="btnMeet">🚨 MEETING</button>
+  </div>
+</div>
+
+<!-- ROLE REVEAL -->
+<div id="roleCard">
+  <div id="roleEmoji" style="font-size:66px"></div>
+  <div id="roleTitle"></div>
+  <p id="roleSub" style="max-width:310px;color:#e2e8f0;font-size:15px"></p>
+</div>
+
+<!-- 3D OPENABLE BOOK TASK MODAL -->
+<div class="modal-bg" id="taskModal">
+  <div class="book-scene">
+    <div class="book-wrap" id="bookWrap">
+      <div class="book-pages">
+        <div class="book-hdr">
+          <span class="broom" id="bookRoom">DEPT. LOGBOOK</span>
+          <button class="book-close" id="btnCloseBook">✕</button>
+        </div>
+        <div class="book-q" id="bookQ">Loading task...</div>
+        <div id="bookOpts"></div>
+        <div id="bookFeedback" style="font-size:13px;font-weight:800;min-height:18px;text-align:center;margin-top:4px"></div>
       </div>
-      <button id="createRoomBtn" class="btn-pink" style="margin-top:8px;">Create New Room (Host)</button>
-    </div>
-  </section>
-
-  <!-- 4. SELECT YOURSELF -->
-  <section id="lobbyScreen" class="screen">
-    <div class="bg-overlay" style="background:rgba(8,12,24,0.65);"></div>
-    <div class="screen-inner">
-      <h2 style="color:#38bdf8;">Room: <span id="lobbyCode">----</span></h2>
-      <p>Tap your name to select yourself. Designs load permanently from <code>characters/</code>.</p>
-      <div id="playerGrid" class="grid-players"></div>
-      <div class="row">
-        <button id="startBtn" class="btn-green" disabled>START GAME (Host)</button>
-        <button id="leaveBtn" class="btn-dark">Leave</button>
+      <div class="book-cover">
+        <div class="seal">📖</div>
+        <h2 id="coverTitle">Medical Logbook</h2>
+        <p id="coverSub">Opening page...</p>
       </div>
-      <p id="hostHint" style="font-size:11px;margin-top:6px;"></p>
-    </div>
-    <input id="faceInput" type="file" accept="image/*" style="display:none;" />
-  </section>
-
-  <!-- 5. ROLE REVEAL -->
-  <section id="roleScreen" class="screen" style="background:radial-gradient(circle at top,#1e293b,#0b0f19);">
-    <div class="screen-inner">
-      <div id="roleEmoji" style="font-size:66px;margin-bottom:6px;" class="drama-slam">👑</div>
-      <p style="letter-spacing:3px;font-weight:700;">YOUR DESTINY</p>
-      <h1 id="roleTitle" class="drama-slam game-title" style="font-size:32px;margin:8px 0;">LOYAL OVARIAN MEMBER</h1>
-      <p id="roleDesc" style="max-width:340px;margin-bottom:22px;font-size:14px;"></p>
-      <button id="enterGameBtn" class="btn-gold" style="font-size:16px;padding:14px 30px;">ENTER BARPETA</button>
-    </div>
-  </section>
-
-  <!-- 6. LIVE GAME -->
-  <section id="gameScreen" class="screen">
-    <canvas id="gameCanvas"></canvas>
-    <div class="hud-top">
-      <div class="hud-box">
-        <div><strong id="hudName">-</strong> • <span id="hudRole">Loyal</span></div>
-        <div style="color:#94a3b8;font-size:11px;">Room: <span id="hudDept">Common Room</span></div>
-        <div style="margin-top:3px;font-size:11px;">Tasks: <span id="taskCount">0</span>/10</div>
-        <div class="task-bar"><div id="taskFill" class="task-fill"></div></div>
-      </div>
-      <div class="hud-box" style="text-align:right;">
-        <div style="font-size:11px;color:#f59e0b;">Lights Out in: <strong id="lightsTimer">10</strong>s</div>
-        <div style="font-size:11px;color:#94a3b8;">Alive: <strong id="aliveCount">0</strong></div>
-        <button id="hudMuteBtn" class="btn-dark" style="margin-top:5px;padding:4px 8px;font-size:10px;">🔊</button>
-      </div>
-    </div>
-
-    <div id="banner"></div>
-
-    <div id="lightsOutOverlay">
-      <h1>LIGHTS OUT!</h1>
-      <p style="font-size:15px;color:#f472b6;">Protect your loyalty & gossip…</p>
-      <div id="loCountdown" class="sec">5</div>
-    </div>
-
-    <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div></div>
-    <div class="action-btns">
-      <button id="openMapBtn" class="btn-dark" style="display:none;border-color:#38bdf8;color:#38bdf8;">🗺️ OPEN MAP</button>
-      <button id="taskBtn" class="btn-gold" style="display:none;">📝 DO TASK</button>
-      <button id="killBtn" class="btn-red" style="display:none;">💔 BETRAY</button>
-    </div>
-  </section>
-
-  <!-- 7. EMERGENCY MEETING -->
-  <section id="voteScreen" class="screen" style="background:radial-gradient(circle at top,#3b0a0a,#0b0f19);">
-    <div class="screen-inner">
-      <div style="font-size:46px;" class="drama-slam">🚨</div>
-      <h1 class="game-title drama-slam" style="color:#ef4444;font-size:28px;">EMERGENCY GOSSIP MEETING</h1>
-      <p id="meetingReason" style="font-size:14px;color:#f8fafc;">Someone was betrayed!</p>
-      <div id="voteGrid" class="vote-grid"></div>
-      <div class="row">
-        <button id="skipVoteBtn" class="btn-dark">SKIP VOTE</button>
-        <button id="tallyBtn" class="btn-green" style="display:none;">END VOTE (Host)</button>
-      </div>
-      <p id="voteStatus" style="margin-top:8px;"></p>
-    </div>
-  </section>
-
-  <!-- 8. VICTORY / DEFEAT -->
-  <section id="overScreen" class="screen win-bg">
-    <div class="bg-overlay" style="background:rgba(0,0,0,0.32);"></div>
-    <div class="screen-inner">
-      <div id="overEmoji" style="font-size:64px;" class="drama-slam">🏆</div>
-      <h1 id="overTitle" class="game-title drama-slam" style="font-size:42px;">VICTORY!</h1>
-      <p id="overMsg" style="font-size:16px;font-weight:700;max-width:420px;margin:8px 0 24px;color:#fff;"></p>
-      <button id="backToLobbyBtn" class="btn-green" style="font-size:16px;padding:14px 32px;">PLAY AGAIN</button>
-    </div>
-  </section>
-
-  <!-- TASK MODAL -->
-  <div id="taskModal" class="modal">
-    <div class="modal-card">
-      <h3 id="taskDeptTitle" style="color:#38bdf8;">Department</h3>
-      <p id="taskPrompt" style="color:#f1f5f9;font-size:15px;margin-top:8px;"></p>
-      <div id="taskOptions" class="task-options"></div>
-      <button id="closeTaskBtn" class="btn-dark" style="margin-top:12px;width:100%;">Cancel</button>
     </div>
   </div>
+</div>
 
-  <!-- COMMON ROOM LIVE MAP MODAL -->
-  <div id="mapModal" class="modal">
-    <div class="modal-card" style="max-width:580px;">
-      <h3 style="color:#38bdf8;">🗺️ Live College Radar (Common Room)</h3>
-      <p style="font-size:11px;margin-bottom:8px;">Showing everyone’s live position on the Barpeta Medical College map.</p>
-      <canvas id="miniMapCanvas" width="538" height="302" style="width:100%;height:auto;border-radius:12px;border:2px solid #334155;"></canvas>
-      <button id="closeMapBtn" class="btn-pink" style="margin-top:12px;width:100%;">Close Map</button>
+<!-- LIVE MAP MODAL -->
+<div class="modal-bg" id="mapModal">
+  <div class="panel" style="max-width:460px;padding:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <h3 style="margin:0;color:var(--blue)">🗺️ Live College Map</h3>
+      <button class="btn-dark mini-btn" id="btnCloseMap">CLOSE</button>
     </div>
+    <canvas id="mapModalCanvas" width="800" height="450"></canvas>
+    <p style="margin:8px 0 0;font-size:11px;color:#cbd5e1;text-align:center">Live positions update in real time · Yellow 📖 = unfinished task book</p>
   </div>
+</div>
+
+<!-- MEETING / VOTE MODAL -->
+<div class="modal-bg" id="voteModal">
+  <div class="panel">
+    <h2 style="margin:0 0 4px;color:var(--pink);text-align:center">🚨 EMERGENCY GOSSIP MEETING</h2>
+    <p id="voteReason" style="margin:0 0 12px;text-align:center;font-size:13px;color:#ffd166"></p>
+    <div id="voteList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:46vh;overflow:auto"></div>
+    <button class="btn btn-dark" id="btnSkip" style="margin-top:10px">SKIP VOTE</button>
+  </div>
+</div>
+
+<input type="file" id="photoPicker" accept="image/*" style="display:none" />
 
 <script>
-(() => {
-  'use strict';
+// ─── FIREBASE SETUP ───────────────────────────────────────────
+const firebaseConfig = {
+  apiKey: "AIzaSyBzM9ye_yazvDm5sNtM9C5S6yIIpKsHkfk",
+  authDomain: "bmch-amongus.firebaseapp.com",
+  databaseURL: "https://bmch-amongus-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "bmch-amongus",
+  storageBucket: "bmch-amongus.firebasestorage.app",
+  messagingSenderId: "15592823328",
+  appId: "1:15592823328:web:34a8a5bc71f27a7f9b7a45",
+  measurementId: "G-H66Q5QHEHT"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBzM9ye_yazvDm5sNtM9C5S6yIIpKsHkfk",
-    authDomain: "bmch-amongus.firebaseapp.com",
-    databaseURL: "https://bmch-amongus-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "bmch-amongus",
-    storageBucket: "bmch-amongus.firebasestorage.app",
-    messagingSenderId: "15592823328",
-    appId: "1:15592823328:web:34a8a5bc71f27a7f9b7a45",
-    measurementId: "G-H66Q5QHEHT"
-  };
+// ─── CONSTANTS & PLAYERS ──────────────────────────────────────
+const WORLD_W = 2688, WORLD_H = 1512;
+const NAMES = ["Dipantar","Tanmayee","Punam","Bramajani","Jurina","Jasmine","Moskura","Himakshi","Harunar","Preeti"];
+const COLORS = ["#ff4757","#3b82f6","#2ecc71","#f59e0b","#a855f7","#ec4899","#14b8a6","#eab308","#64748b","#f97316"];
+const LIGHTS_CYCLE_MS = 10000, LIGHTS_DUR_MS = 5000;
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
-  firebase.initializeApp(firebaseConfig);
-  const db = firebase.database();
+// Exact walkable floor rectangles + doorways matching assets/map.jpg (2688x1512)
+const WALKABLES = [
+  // Anatomy & door down to Forensic
+  {x:350,y:315,w:415,h:255},
+  {x:370,y:565,w:85,h:105},
+  // Electrical & O2 & door down to West Corridor
+  {x:830,y:315,w:340,h:235},
+  {x:925,y:545,w:85,h:165},
+  // Lecture Hall & door down to Common Room
+  {x:1235,y:285,w:535,h:225},
+  {x:1335,y:505,w:335,h:50},
+  {x:1455,y:545,w:95,h:100},
+  // Central Medical Library & door down to East Corridor
+  {x:1850,y:310,w:500,h:210},
+  {x:2000,y:515,w:90,h:130},
+  // Forensic Medicine & door right to West Corridor
+  {x:145,y:670,w:385,h:290},
+  {x:525,y:665,w:170,h:75},
+  // West Corridor (vertical + horizontal)
+  {x:605,y:665,w:85,h:425},
+  {x:925,y:665,w:95,h:145},
+  {x:605,y:735,w:600,h:80},
+  // Security & top corridor entry
+  {x:810,y:955,w:260,h:115},
+  {x:860,y:810,w:80,h:155},
+  // Common Room (3 stepped rects = octagonal floor, blocks vending machines/walls!)
+  {x:1315,y:610,w:375,h:445},
+  {x:1235,y:675,w:535,h:315},
+  {x:1195,y:725,w:615,h:215},
+  // Common Room <-> East Corridor
+  {x:1800,y:735,w:290,h:80},
+  // Common Room <-> Dean's Office door
+  {x:1455,y:1050,w:95,h:105},
+  // East Corridor (vertical from Library down to Pathology)
+  {x:2000,y:625,w:90,h:525},
+  // East Corridor <-> Physiology door
+  {x:2080,y:705,w:105,h:80},
+  // Emergency Medicine
+  {x:350,y:1085,w:410,h:320},
+  // Emergency <-> Pharmacology doorway + Pharmacology
+  {x:755,y:1215,w:60,h:85},
+  {x:810,y:1145,w:435,h:260},
+  // Pharmacology <-> Dean's Office doorway + Dean's Office
+  {x:1240,y:1215,w:70,h:85},
+  {x:1305,y:1145,w:365,h:260},
+  // Pathology
+  {x:1720,y:1145,w:410,h:260},
+  // Physiology & Simulation + double door down to Surgery / OR
+  {x:2180,y:650,w:370,h:235},
+  {x:2315,y:880,w:95,h:90},
+  // Surgery / OR
+  {x:2180,y:965,w:370,h:300}
+];
 
-  const NAMES = [
-    'Dipantar', 'Tanmayee', 'Punam', 'Bramajani', 'Jurina',
-    'Jasmine', 'Moskura', 'Himakshi', 'Harunar', 'Preeti'
-  ];
-  const COLORS = [
-    '#ef4444','#3b82f6','#22c55e','#f59e0b','#a855f7',
-    '#ec4899','#14b8a6','#eab308','#64748b','#f97316'
-  ];
+// Rooms with exact bounds + specific openable Book spot for the 10 task departments
+const ROOMS = [
+  {id:'common', name:'Common Room', x:1195,y:610,w:615,h:445, task:false, mapSpot:{x:1502,y:832}},
+  {id:'hall',   name:'Lecture Hall', x:1235,y:285,w:535,h:270, task:false},
+  {id:'dean',   name:"Dean's Office", x:1305,y:1145,w:365,h:260, task:false},
+  {id:'anat',   name:'Dept. of Anatomy', x:350,y:315,w:415,h:255, task:true, book:{x:600,y:385,label:'Cadaver Log'}},
+  {id:'elec',   name:'Electrical & O2', x:830,y:315,w:340,h:235, task:true, book:{x:990,y:380,label:'Fuse Manual'}},
+  {id:'lib',    name:'Central Library', x:1850,y:310,w:500,h:210, task:true, book:{x:2275,y:470,label:'Gossip Ledger'}},
+  {id:'fore',   name:'Forensic Medicine', x:145,y:670,w:385,h:290, task:true, book:{x:475,y:790,label:'Autopsy Diary'}},
+  {id:'sec',    name:'Security', x:810,y:955,w:260,h:115, task:true, book:{x:960,y:1010,label:'CCTV Notes'}},
+  {id:'phys',   name:'Physiology Lab', x:2180,y:650,w:370,h:235, task:true, book:{x:2420,y:725,label:'Pulse Chart'}},
+  {id:'emer',   name:'Emergency Medicine', x:350,y:1085,w:410,h:320, task:true, book:{x:520,y:1165,label:'Triage Pad'}},
+  {id:'phar',   name:'Pharmacology', x:810,y:1145,w:435,h:260, task:true, book:{x:960,y:1235,label:'Dose Book'}},
+  {id:'path',   name:'Pathology', x:1720,y:1145,w:410,h:260, task:true, book:{x:1915,y:1225,label:'Slide Index'}},
+  {id:'surg',   name:'Surgery / OR', x:2180,y:965,w:370,h:300, task:true, book:{x:2355,y:1150,label:'OR Checklist'}}
+];
+const TASK_ROOMS = ROOMS.filter(r=>r.task);
 
-  const WORLD_W = 2688, WORLD_H = 1512;
-  const MAP_IMG = new Image(); MAP_IMG.src = 'assets/map.jpg';
+const TASK_POOL = [
+  {q:"Which artery is the classic Anatomy dissection panic?", opts:["Femoral artery","Spaghetti artery","Wi-Fi artery"], a:0},
+  {q:"Power tripped during gossip hour! What do you flip?", opts:["Main Breaker","Dean's AC","Hostel Geyser"], a:0},
+  {q:"Someone borrowed Harrison's textbook and vanished. Where is it?", opts:["Under a pillow","On Mars","Inside a syringe"], a:0},
+  {q:"Forensic clue: the tea cup is still warm. That means…", opts:["Betrayer was just here","It's December","Ghosts drink chai"], a:0},
+  {q:"Normal adult resting heart rate on the monitor?", opts:["60–100 bpm","500 bpm","2 bpm"], a:0},
+  {q:"First priority for Emergency gossip triage?", opts:["Airway & Tea","Instagram story","Parking spot"], a:0},
+  {q:"Which drug reverses opioid overdose fast?", opts:["Naloxone","Paracetamol","Vitamin C"], a:0},
+  {q:"You stain a slide in Pathology and it looks purple. Probably…", opts:["Gram-positive vibe","Blueberry jam","Printer ink"], a:0},
+  {q:"Before starting Surgery, what's mandatory?", opts:["Hand scrub & timeout","Selfie check","Ordering momos"], a:0},
+  {q:"CCTV shows someone loitering by the vending machine. Who?", opts:["Classic Betrayer move","The skeleton model","A stray cat"], a:0},
+  {q:"How many Loyal Ovarian Members start in this ward?", opts:["9 loyal legends","3 squirrels","100 interns"], a:0},
+  {q:"Best antidote to exam stress in Barpeta?", opts:["Cutting chai + gossip","3 more chapters","Staring at wall"], a:0}
+];
 
-  const CHAR_IMGS = {};
-  NAMES.forEach((name, idx) => {
-    const img = new Image();
-    img.src = `characters/${name.toLowerCase()}.png`;
-    CHAR_IMGS[idx] = img;
-  });
+// ─── STATE ────────────────────────────────────────────────────
+const clientId = 'u_' + Math.random().toString(36).slice(2,10);
+let roomCode = null, roomRef = null, mySlot = null;
+let gameState = null, myPos = {x:1502,y:832}, facing = 1;
+let animPlayers = {}, dust = [];
+let joy = {active:false, dx:0, dy:0, id:null};
+let muted = false, lastDarkState = false, lastBannerKey = '';
+let currentBookRoom = null, bookOpenTimer = null, photoUploadSlot = null;
 
-  const ROOMS = [
-    { id:'common', name:'Common Room', hasTask:false, isCommon:true, x:1140, y:575, w:720, h:545 },
-    { id:'anat', name:'Anatomy', hasTask:true, x:325, y:235, w:485, h:365,
-      tasks:[
-        { q:'Bones in the adult human skull (axial):', o:['22','28','14','33'], a:'22' },
-        { q:'Longest bone in the human body:', o:['Tibia','Femur','Humerus','Radius'], a:'Femur' },
-        { q:'Nerve injured in “Saturday night palsy”:', o:['Ulnar','Median','Radial','Sciatic'], a:'Radial' }
-      ]},
-    { id:'elec', name:'Electrical & O2', hasTask:true, x:835, y:235, w:400, h:330,
-      tasks:[
-        { q:'Normal oxygen cylinder color code:', o:['Black w/ white shoulder','All red','All yellow','All purple'], a:'Black w/ white shoulder' },
-        { q:'Normal SpO2 in a healthy adult:', o:['75–80%','95–100%','60–70%','50–55%'], a:'95–100%' }
-      ]},
-    { id:'hall', name:'Lecture Hall', hasTask:false, x:1265, y:165, w:565, h:395 },
-    { id:'lib', name:'Central Medical Library', hasTask:true, x:1855, y:225, w:520, h:325,
-      tasks:[
-        { q:'Classic pharmacology textbook is:', o:['KD Tripathi','Gray’s','Robbins','Guyton'], a:'KD Tripathi' },
-        { q:'Standard pathology textbook Robbins covers:', o:['Dissection','Disease','ECG','Drugs'], a:'Disease' }
-      ]},
-    { id:'fore', name:'Forensic Medicine', hasTask:true, x:105, y:620, w:440, h:395,
-      tasks:[
-        { q:'Algor mortis measures post-mortem:', o:['Body cooling','Stiffness','Lividity','Pulse'], a:'Body cooling' },
-        { q:'Stiffening of muscles after death:', o:['Rigor mortis','Livor mortis','Algor mortis','Spasm'], a:'Rigor mortis' }
-      ]},
-    { id:'sec', name:'Security', hasTask:true, x:725, y:885, w:345, h:240,
-      tasks:[
-        { q:'First action in a hospital fire:', o:['Sound alarm & evacuate','Take selfie','Nap','Call canteen'], a:'Sound alarm & evacuate' },
-        { q:'Best way to catch the Ovarian Betrayer:', o:['Check CCTV & alibis','Blindly guess','Hide forever','Blame Dipantar'], a:'Check CCTV & alibis' }
-      ]},
-    { id:'phys', name:'Physiology & Simulation', hasTask:true, x:2170, y:560, w:410, h:345,
-      tasks:[
-        { q:'Normal adult resting heart rate (bpm):', o:['40–50','60–100','110–130','130–160'], a:'60–100' },
-        { q:'Primary pacemaker of the heart:', o:['AV node','SA node','Purkinje','His bundle'], a:'SA node' }
-      ]},
-    { id:'emer', name:'Emergency Medicine', hasTask:true, x:325, y:1035, w:450, h:395,
-      tasks:[
-        { q:'CPR chest compression rate per min:', o:['60–80','100–120','150–170','40–50'], a:'100–120' },
-        { q:'First priority in trauma (ABCDE):', o:['Airway','X-ray','Tea break','Billing'], a:'Airway' }
-      ]},
-    { id:'phar', name:'Pharmacology', hasTask:true, x:805, y:1135, w:460, h:290,
-      tasks:[
-        { q:'Antidote for opioid overdose:', o:['Atropine','Naloxone','Protamine','NAC'], a:'Naloxone' },
-        { q:'Drug of choice for anaphylaxis:', o:['Cetirizine','Adrenaline','Aspirin','Diazepam'], a:'Adrenaline' }
-      ]},
-    { id:'dean', name:"Dean's Office & Admin", hasTask:false, x:1290, y:1135, w:395, h:290 },
-    { id:'path', name:'Pathology', hasTask:true, x:1710, y:1135, w:440, h:290,
-      tasks:[
-        { q:'Classic cell in Hodgkin lymphoma:', o:['Reed-Sternberg','Kupffer','Betz','Goblet'], a:'Reed-Sternberg' },
-        { q:'Caseating necrosis is classic for:', o:['Infarction','Tuberculosis','Gout','Caries'], a:'Tuberculosis' }
-      ]},
-    { id:'surg', name:'Surgery / OR', hasTask:true, x:2175, y:920, w:405, h:495,
-      tasks:[
-        { q:'Sterilize surgical instruments with:', o:['Autoclave','Freezer','Paint','Fan'], a:'Autoclave' },
-        { q:'McBurney’s point tenderness suggests:', o:['Appendicitis','Gastritis','Cataract','UTI'], a:'Appendicitis' }
-      ]}
-  ];
+// Images
+const mapImg = new Image(); mapImg.src = 'assets/map.jpg';
+const charImgs = {}, photoImgs = {};
+NAMES.forEach((n,i)=>{
+  const im = new Image();
+  im.src = `characters/${n.toLowerCase()}.png`;
+  im.onload = ()=>{ charImgs[i] = im; };
+});
 
-  // === AUDIO ENGINE ===
-  let audioCtx = null, muted = false;
-  function getCtx() {
-    if (muted) return null;
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    return audioCtx;
+// ─── AUDIO ENGINE ─────────────────────────────────────────────
+let audioCtx = null;
+function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
+function tone(freq,dur,type='sine',vol=.12,delay=0){
+  if(muted) return;
+  try{
+    const ctx = ac(), o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime+delay);
+    g.gain.setValueAtTime(vol, ctx.currentTime+delay);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime+delay+dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime+delay); o.stop(ctx.currentTime+delay+dur);
+  }catch(e){}
+}
+const sfx = {
+  click: ()=>tone(620,.08,'triangle',.1),
+  pageTurn: ()=>{ tone(280,.06,'sawtooth',.04); tone(520,.09,'triangle',.06,.05); tone(780,.08,'sine',.05,.1); },
+  good: ()=>{ tone(523,.1,'triangle',.12); tone(659,.1,'triangle',.12,.09); tone(784,.22,'triangle',.14,.18); },
+  bad: ()=>{ tone(220,.18,'sawtooth',.12); tone(165,.26,'sawtooth',.12,.14); },
+  dark: ()=>{ tone(110,.5,'sawtooth',.16); tone(78,.6,'sine',.18,.2); },
+  kill: ()=>{ tone(190,.09,'square',.16); tone(95,.32,'sawtooth',.2,.08); },
+  win: ()=>{ [523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.15,i*.13)); },
+  lose: ()=>{ [330,294,262,220,165].forEach((f,i)=>tone(f,.28,'sawtooth',.12,i*.2)); }
+};
+
+function burst(emoji, n=5){
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div');
+    el.className = 'burst';
+    el.textContent = emoji;
+    el.style.left = (30 + Math.random()*40) + 'vw';
+    el.style.top = (42 + Math.random()*20) + 'vh';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1150);
   }
-  function note(freq, dur, type='sine', vol=0.09, delay=0) {
-    const c = getCtx(); if (!c) return;
-    const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.03);
+}
+function shakeScreen(){
+  document.body.classList.remove('shake');
+  void document.body.offsetWidth;
+  document.body.classList.add('shake');
+}
+function showBanner(text, ms=3200){
+  const b = document.getElementById('banner');
+  b.textContent = text; b.classList.add('show');
+  clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('show'), ms);
+}
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('gameWrap').classList.toggle('active', id==='game');
+  if(id!=='game') document.getElementById(id).classList.add('active');
+}
+
+// ─── COLLISION ────────────────────────────────────────────────
+function canWalk(x, y){
+  for(let i=0;i<WALKABLES.length;i++){
+    const r = WALKABLES[i];
+    if(x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return true;
   }
-  const SFX = {
-    pop: () => note(620, 0.08, 'triangle', 0.08),
-    loyalRole: () => [262,330,392,523].forEach((f,i) => note(f,0.35,'triangle',0.08,i*0.1)),
-    betrayerRole: () => [146,138,110,98].forEach((f,i) => note(f,0.5,'sawtooth',0.05,i*0.14)),
-    lightsOff: () => { note(220,0.35,'sawtooth',0.05,0); note(110,0.45,'triangle',0.07,0.15); },
-    lightsOn: () => { note(440,0.12,'sine',0.08,0); note(660,0.18,'sine',0.06,0.07); },
-    betray: () => { note(165,0.25,'sawtooth',0.09,0); note(155,0.28,'sawtooth',0.09,0.18); note(110,0.65,'sawtooth',0.11,0.38); },
-    taskDone: () => [523,659,784,1046].forEach((f,i) => note(f,0.22,'sine',0.08,i*0.08)),
-    wrong: () => { note(180,0.2,'square',0.06,0); note(140,0.25,'square',0.06,0.12); },
-    alarm: () => { for (let i=0;i<3;i++){ note(720,0.22,'sawtooth',0.06,i*0.35); note(520,0.22,'sawtooth',0.06,i*0.35+0.16); } },
-    winMusic: () => [523,523,659,784,659,784,1046].forEach((f,i) => note(f, i===6?0.9:0.22,'triangle',0.1,i*0.14)),
-    loseMusic: () => [392,370,349,311,262].forEach((f,i) => note(f, i===4?1.1:0.35,'sawtooth',0.06,i*0.28))
-  };
-
-  function toggleMute() {
-    muted = !muted;
-    document.getElementById('muteWelcomeBtn').textContent = muted ? 'Sound: OFF 🔇' : 'Sound: ON 🔊';
-    document.getElementById('hudMuteBtn').textContent = muted ? '🔇' : '🔊';
+  return false;
+}
+function getRoomAt(x, y){
+  for(const r of ROOMS){
+    if(x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h) return r;
   }
-  document.getElementById('muteWelcomeBtn').onclick = toggleMute;
-  document.getElementById('hudMuteBtn').onclick = toggleMute;
+  return null;
+}
 
-  function burstEmojis(emojis, count = 16) {
-    const layer = document.getElementById('fxLayer');
-    for (let i = 0; i < count; i++) {
-      const el = document.createElement('div'); el.className = 'float-emoji';
-      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-      el.style.left = (10 + Math.random() * 80) + 'vw';
-      el.style.bottom = (10 + Math.random() * 35) + 'vh';
-      el.style.animationDelay = (Math.random() * 0.45) + 's';
-      layer.appendChild(el); setTimeout(() => el.remove(), 1900);
-    }
+// ─── NAVIGATION & LOBBY ───────────────────────────────────────
+document.getElementById('btnPlay').onclick = ()=>{ sfx.click(); showScreen('scrInstr'); };
+document.getElementById('btnCloseInstr').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
+document.getElementById('btnMute').onclick = ()=>{ muted=!muted; document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; };
+
+function connectRoom(code, isCreate){
+  roomCode = code;
+  document.getElementById('lobbyCode').textContent = code;
+  roomRef = db.ref('rooms/' + code);
+  if(isCreate){
+    roomRef.set({phase:'lobby', hostId:clientId, createdAt:Date.now()});
   }
-  function screenShake() {
-    document.body.classList.remove('shake-now'); void document.body.offsetWidth;
-    document.body.classList.add('shake-now');
-  }
-
-  // Smooth animation state per player + dust particles
-  const animState = {}; // slot -> { x, y, phase, moving, dustCooldown }
-  const dustParticles = [];
-
-  function spawnDust(x, y) {
-    dustParticles.push({
-      x: x + (Math.random()-0.5)*14,
-      y: y + 22 + (Math.random()-0.5)*6,
-      vx: (Math.random()-0.5)*28,
-      vy: -12 - Math.random()*16,
-      r: 4 + Math.random()*5,
-      life: 1
-    });
-  }
-
-  const clientId = 'c_' + Math.random().toString(36).slice(2, 10);
-  let roomCode = null, roomRef = null, isHost = false, mySlot = null;
-  let roomState = {
-    phase:'lobby', hostId:null, impostorSlot:null,
-    lightsOutEndsAt:0, nextLightsAt:0, allClearAt:0,
-    killedThisDark:{}, meetingReason:'', tasks:{},
-    players:{}, votes:{}, winnerMsg:'', winnerRole:''
-  };
-  let faceImgs = {};
-  let localPos = { x:1500, y:880, facing:1, moving:false };
-  let lastSync = 0, myVoted = false, animId = null, lastFrame = 0;
-  let lastHandledLightsEnd = 0, lastAllClearSeen = 0, lightsInterval = null, wasInDark = false;
-  let globalTime = 0;
-
-  const keys = {}; let joyVec = { x:0, y:0 };
-  const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
-  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-  window.addEventListener('resize', resize); resize();
-
-  function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-  }
-  let bannerTimer = null;
-  function showBanner(msg, color = '#22c55e', ms = 3000) {
-    const b = document.getElementById('banner');
-    b.textContent = msg; b.style.borderColor = color;
-    b.classList.add('show'); clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
-  }
-  function avatarMarkup(name, uploadedPhoto) {
-    if (uploadedPhoto) return `<img src="${uploadedPhoto}" alt="${name}" />`;
-    return `<img src="characters/${name.toLowerCase()}.png" alt="${name}" onerror="this.replaceWith(document.createTextNode('${name.slice(0,2).toUpperCase()}'))" />`;
-  }
-
-  // === FLOW ===
-  document.getElementById('playWelcomeBtn').onclick = () => {
-    SFX.pop(); document.getElementById('instructionsModal').classList.add('active');
-  };
-  document.getElementById('closeInstructionsBtn').onclick = () => {
-    SFX.pop(); document.getElementById('instructionsModal').classList.remove('active');
-    showScreen('roomScreen');
-  };
-  document.getElementById('createRoomBtn').onclick = () => {
-    SFX.pop(); connectRoom(String(Math.floor(1000 + Math.random() * 9000)), true);
-  };
-  document.getElementById('joinRoomBtn').onclick = () => {
-    SFX.pop(); const code = document.getElementById('roomCodeInput').value.trim();
-    if (code) connectRoom(code, false);
-  };
-
-  function connectRoom(code, createAsHost) {
-    roomCode = code; roomRef = db.ref('rooms/' + code);
-    document.getElementById('lobbyCode').textContent = code;
-    if (createAsHost) {
-      roomRef.set({
-        phase:'lobby', hostId:clientId, lightsOutEndsAt:0, nextLightsAt:0, allClearAt:0,
-        tasks:{}, players:{}, votes:{}, killedThisDark:{}, winnerMsg:'', winnerRole:'', impostorSlot:null
-      });
-    }
-    roomRef.on('value', snap => {
-      const val = snap.val(); if (!val) { alert('Room not found!'); roomRef.off(); return; }
-      const prevPhase = roomState.phase; roomState = val;
-      isHost = (roomState.hostId === clientId);
-      Object.entries(roomState.players || {}).forEach(([slot, p]) => {
-        if (p.photo && (!faceImgs[slot] || faceImgs[slot].src !== p.photo)) {
-          const img = new Image(); img.src = p.photo; faceImgs[slot] = img;
+  roomRef.on('value', snap=>{
+    const prevPhase = gameState?.phase;
+    gameState = snap.val() || {phase:'lobby'};
+    renderLobby();
+    if(gameState.phase === 'playing'){
+      if(prevPhase !== 'playing'){
+        showScreen('game');
+        if(mySlot !== null && gameState.players?.[mySlot]){
+          myPos.x = gameState.players[mySlot].x;
+          myPos.y = gameState.players[mySlot].y;
         }
-      });
-      handlePhaseSync(prevPhase);
-    });
-  }
-
-  function handlePhaseSync(prevPhase) {
-    const p = roomState.phase;
-    if (p === 'lobby') {
-      myVoted = false; renderLobby(); showScreen('lobbyScreen');
-      document.getElementById('lightsOutOverlay').classList.remove('active');
-    } else if (p === 'playing' && prevPhase !== 'playing') {
-      if (mySlot === null) return;
-      if (prevPhase === 'meeting') { myVoted = false; showScreen('gameScreen'); updateGameHUD(); return; }
-      const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-      document.getElementById('roleEmoji').textContent = isImp ? '🐍' : '👑';
-      document.getElementById('roleTitle').textContent = isImp ? 'OVARIAN BETRAYER' : 'LOYAL OVARIAN MEMBER';
-      document.getElementById('roleTitle').style.color = isImp ? '#ef4444' : '#f472b6';
-      document.getElementById('roleDesc').textContent = isImp
-        ? 'When lights auto-shut for 5s, betray someone & run away screaming innocence!'
-        : 'Protect the tea! Finish all 10 department tasks or catch the Ovarian Betrayer!';
-      isImp ? SFX.betrayerRole() : SFX.loyalRole();
-      burstEmojis(isImp ? ['🐍','💔','🔥'] : ['👑','🍵','✨'], 12);
-      showScreen('roleScreen');
-    } else if (p === 'playing') {
-      updateGameHUD();
-      if (roomState.allClearAt && roomState.allClearAt > lastAllClearSeen) {
-        lastAllClearSeen = roomState.allClearAt; SFX.lightsOn();
-        showBanner("Everyone's alright! The gossip survives… for now. 🍵", '#22c55e', 3000);
+        revealRole();
       }
-    } else if (p === 'meeting') {
-      document.getElementById('lightsOutOverlay').classList.remove('active');
-      if (prevPhase !== 'meeting') { SFX.alarm(); screenShake(); burstEmojis(['🚨','💔','😱'], 14); }
-      renderMeeting(); showScreen('voteScreen');
-    } else if (p === 'gameover') {
-      document.getElementById('lightsOutOverlay').classList.remove('active');
-      const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-      const iWon = (roomState.winnerRole === 'betrayer' && isImp) || (roomState.winnerRole === 'loyal' && !isImp);
-      const ov = document.getElementById('overScreen');
-      ov.classList.toggle('win-bg', iWon);
-      ov.classList.toggle('lose-bg', !iWon);
-      document.getElementById('overEmoji').textContent = iWon ? '🏆🎉' : '💔😭';
-      document.getElementById('overTitle').textContent = iWon ? 'VICTORY!' : 'DEFEAT!';
-      document.getElementById('overTitle').style.color = iWon ? '#38bdf8' : '#ef4444';
-      document.getElementById('overMsg').textContent = roomState.winnerMsg || '';
-      if (prevPhase !== 'gameover') {
-        if (iWon) { SFX.winMusic(); burstEmojis(['🎉','👑','✨','🏆','🍵'], 28); }
-        else { SFX.loseMusic(); screenShake(); burstEmojis(['💔','😭','💀','🐍'], 24); }
-      }
-      showScreen('overScreen');
+      document.getElementById('voteModal').classList.remove('open');
+    } else if(gameState.phase === 'meeting'){
+      showScreen('game');
+      openVoteModal();
+    } else if(gameState.phase === 'gameover'){
+      showGameOver();
+    } else if(gameState.phase === 'lobby' && prevPhase && prevPhase !== 'lobby'){
+      showScreen('scrLobby');
     }
-  }
+  });
+  showScreen('scrLobby');
+}
 
-  // === LOBBY ===
-  function renderLobby() {
-    const grid = document.getElementById('playerGrid'); grid.innerHTML = '';
-    const joined = roomState.players || {};
-    NAMES.forEach((name, idx) => {
-      const p = joined[idx];
-      const mine = p && p.owner === clientId;
-      const taken = p && !mine;
-      const card = document.createElement('div');
-      card.className = 'p-card' + (mine ? ' mine' : taken ? ' taken' : '');
-      card.innerHTML = `
-        <div class="p-avatar" style="background:${COLORS[idx]};">${avatarMarkup(name, p && p.photo)}</div>
-        <div class="p-name">${name}</div>
-        <div class="p-tag">${mine ? 'You' : taken ? 'Joined' : 'Tap to pick'}</div>
-        ${mine ? `<button class="upload-btn" type="button">Override Face</button>` : ''}
-      `;
-      card.onclick = (e) => {
-        if (e.target.classList.contains('upload-btn')) { document.getElementById('faceInput').click(); return; }
-        if (taken) return;
-        SFX.pop();
-        if (mySlot !== null && mySlot !== idx) roomRef.child('players/' + mySlot).remove();
-        mySlot = idx;
-        roomRef.child('players/' + idx).set({
-          name, color:COLORS[idx], owner:clientId,
-          x: 1500 + (Math.random()-0.5)*220, y: 900 + (Math.random()-0.5)*100,
-          facing:1, alive:true, photo:(p && p.photo) || ''
-        });
-      };
-      grid.appendChild(card);
-    });
-    const count = Object.keys(joined).length;
-    document.getElementById('startBtn').disabled = !(isHost && count >= 2 && mySlot !== null);
-    document.getElementById('hostHint').textContent = isHost
-      ? `Host ready (${count}/10 joined). Share code ${roomCode}!`
-      : `Waiting for Host to start (${count}/10 joined)…`;
-  }
+document.getElementById('btnCreate').onclick = ()=>{
+  sfx.click();
+  const code = String(Math.floor(1000 + Math.random()*9000));
+  document.getElementById('roomCodeInput').value = code;
+  connectRoom(code, true);
+};
+document.getElementById('btnJoin').onclick = ()=>{
+  sfx.click();
+  const code = document.getElementById('roomCodeInput').value.trim();
+  if(code.length !== 4){ sfx.bad(); return; }
+  connectRoom(code, false);
+};
 
-  document.getElementById('faceInput').addEventListener('change', (e) => {
-    const file = e.target.files[0]; e.target.value = '';
-    if (!file || mySlot === null) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const c = document.createElement('canvas'); c.width = c.height = 96;
-        const g = c.getContext('2d'), m = Math.min(img.width, img.height);
-        g.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, 96, 96);
-        roomRef.child('players/' + mySlot + '/photo').set(c.toDataURL('image/jpeg', 0.72));
-      };
-      img.src = reader.result;
+function renderLobby(){
+  const grid = document.getElementById('lobbyGrid');
+  const players = gameState?.players || {};
+  let count = 0;
+  grid.innerHTML = '';
+  NAMES.forEach((name, slot)=>{
+    const p = players[slot];
+    if(p) count++;
+    const mine = p && p.owner === clientId;
+    if(mine) mySlot = slot;
+    const div = document.createElement('div');
+    div.className = 'slot' + (mine?' mine':(p?' taken':''));
+    let avHtml = `<span style="color:#fff">${name.slice(0,2).toUpperCase()}</span>`;
+    if(charImgs[slot]) avHtml = `<img src="characters/${name.toLowerCase()}.png" />`;
+    else if(p?.photo) avHtml = `<img src="${p.photo}" />`;
+    div.innerHTML = `
+      <div class="avatar-ring" style="background:${COLORS[slot]}">${avHtml}</div>
+      <div class="nm">${name}</div>
+      <div class="st">${mine?'YOU ✓':(p?'Taken':'Tap to pick')}</div>
+      ${mine?`<button class="mini-btn" data-up="${slot}">Upload Face</button>`:''}
+    `;
+    div.onclick = (e)=>{
+      if(e.target.dataset.up !== undefined){
+        e.stopPropagation();
+        photoUploadSlot = slot;
+        document.getElementById('photoPicker').click();
+        return;
+      }
+      sfx.click();
+      if(p && p.owner !== clientId) return;
+      if(mySlot !== null && mySlot !== slot){
+        roomRef.child('players/' + mySlot).remove();
+      }
+      const spX = 1430 + (slot%5)*36;
+      const spY = 760 + Math.floor(slot/5)*150;
+      roomRef.child('players/' + slot).set({
+        name, color:COLORS[slot], owner:clientId, x:spX, y:spY, facing:1, alive:true, photo: p?.photo || ''
+      });
+      mySlot = slot;
     };
-    reader.readAsDataURL(file);
+    grid.appendChild(div);
+  });
+  document.getElementById('lobbyCount').textContent = `${count} / 10`;
+}
+
+document.getElementById('photoPicker').onchange = (e)=>{
+  const f = e.target.files[0]; if(!f || photoUploadSlot===null) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const im = new Image();
+    im.onload = ()=>{
+      const c = document.createElement('canvas'); c.width=120; c.height=120;
+      c.getContext('2d').drawImage(im,0,0,120,120);
+      const dataUrl = c.toDataURL('image/jpeg', .72);
+      roomRef.child(`players/${photoUploadSlot}/photo`).set(dataUrl);
+    };
+    im.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+};
+
+document.getElementById('btnStart').onclick = ()=>{
+  const players = gameState?.players || {};
+  const slots = Object.keys(players).map(Number);
+  if(slots.length < 1){ sfx.bad(); return; }
+  sfx.click();
+  const imp = slots[Math.floor(Math.random()*slots.length)];
+  const now = Date.now();
+  const upd = {
+    phase:'playing', impostorSlot:imp, tasks:{}, votes:{}, killedThisDark:{},
+    nextLightsAt: now + LIGHTS_CYCLE_MS, lightsOutEndsAt: 0, allClearAt: 0,
+    meetingReason:'', winnerMsg:'', winnerRole:''
+  };
+  slots.forEach((s,i)=>{
+    upd[`players/${s}/alive`] = true;
+    upd[`players/${s}/x`] = 1430 + (i%5)*36;
+    upd[`players/${s}/y`] = 760 + Math.floor(i/5)*150;
+  });
+  roomRef.update(upd);
+};
+
+function revealRole(){
+  const isImp = mySlot === gameState.impostorSlot;
+  const rc = document.getElementById('roleCard');
+  document.getElementById('roleEmoji').textContent = isImp ? '🗡️😈' : '💖🫖';
+  document.getElementById('roleTitle').textContent = isImp ? 'OVARIAN BETRAYER' : 'LOYAL OVARIAN MEMBER';
+  document.getElementById('roleTitle').style.color = isImp ? '#ff4757' : '#2ecc71';
+  document.getElementById('roleSub').textContent = isImp
+    ? "Shhh! You are the Impostor. Eliminate members during Lights Out by not being a loyal gossip member!"
+    : "Stay loyal! Open the glowing medical logbooks in each department before the Betrayer ruins the tea.";
+  rc.classList.add('open');
+  isImp ? sfx.dark() : sfx.good();
+  burst(isImp?'😈':'💖', 6);
+  setTimeout(()=>rc.classList.remove('open'), 2600);
+}
+
+// ─── JOYSTICK & CANVAS TAP ────────────────────────────────────
+const jz = document.getElementById('joyZone'), jk = document.getElementById('joyKnob');
+function setJoy(cx, cy){
+  const r = jz.getBoundingClientRect();
+  const mx = r.left + r.width/2, my = r.top + r.height/2;
+  let dx = cx - mx, dy = cy - my;
+  const dist = Math.hypot(dx, dy), max = 44;
+  if(dist > max){ dx = dx/dist*max; dy = dy/dist*max; }
+  jk.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  joy.dx = dx/max; joy.dy = dy/max;
+}
+jz.addEventListener('touchstart', e=>{ e.preventDefault(); const t=e.changedTouches[0]; joy.active=true; joy.id=t.identifier; setJoy(t.clientX,t.clientY); },{passive:false});
+jz.addEventListener('touchmove', e=>{ e.preventDefault(); for(const t of e.changedTouches) if(t.identifier===joy.id) setJoy(t.clientX,t.clientY); },{passive:false});
+function endJoy(){ joy.active=false; joy.dx=0; joy.dy=0; jk.style.transform='translate(-50%,-50%)'; }
+jz.addEventListener('touchend', endJoy); jz.addEventListener('touchcancel', endJoy);
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let camX = 1502, camY = 832;
+function resize(){ cv.width = window.innerWidth*devicePixelRatio; cv.height = window.innerHeight*devicePixelRatio; }
+window.addEventListener('resize', resize); resize();
+
+// Allow tapping a nearby glowing Book right on the map canvas!
+cv.addEventListener('pointerdown', e=>{
+  if(!gameState || gameState.phase !== 'playing' || mySlot === null) return;
+  const me = gameState.players?.[mySlot]; if(!me?.alive) return;
+  const dpr = devicePixelRatio, vw = cv.width/dpr, vh = cv.height/dpr;
+  const wx = e.clientX - vw/2 + camX;
+  const wy = e.clientY - vh/2 + camY;
+  const tasks = gameState.tasks || {};
+  for(const r of TASK_ROOMS){
+    if(tasks[r.id]) continue;
+    const dTap = Math.hypot(wx - r.book.x, wy - r.book.y);
+    const dMe = Math.hypot(myPos.x - r.book.x, myPos.y - r.book.y);
+    if(dTap < 55 && dMe < 115){
+      openTaskBook(r);
+      return;
+    }
+  }
+});
+
+// ─── OPENABLE BOOK TASK LOGIC ─────────────────────────────────
+function openTaskBook(room){
+  currentBookRoom = room;
+  sfx.pageTurn();
+  const wrap = document.getElementById('bookWrap');
+  wrap.classList.remove('opening');
+  document.getElementById('coverTitle').textContent = room.book.label;
+  document.getElementById('coverSub').textContent = room.name;
+  document.getElementById('bookRoom').textContent = `${room.name} · ${room.book.label}`;
+  document.getElementById('bookFeedback').textContent = '';
+
+  const item = TASK_POOL[Math.floor(Math.random()*TASK_POOL.length)];
+  const shuffled = item.opts.map((txt,idx)=>({txt, ok:idx===item.a})).sort(()=>Math.random()-.5);
+  document.getElementById('bookQ').textContent = item.q;
+  const box = document.getElementById('bookOpts');
+  box.innerHTML = '';
+  shuffled.forEach(o=>{
+    const b = document.createElement('button');
+    b.className = 'book-opt';
+    b.textContent = o.txt;
+    b.onclick = ()=>{
+      if(o.ok){
+        b.classList.add('good');
+        sfx.good(); burst('📚', 5);
+        document.getElementById('bookFeedback').style.color = '#059669';
+        document.getElementById('bookFeedback').textContent = 'Logbook signed! Gossip certified ✓';
+        roomRef.child('tasks/' + room.id).set(true).then(()=>{
+          const done = Object.keys({...gameState.tasks, [room.id]:true}).length;
+          if(done >= TASK_ROOMS.length){
+            roomRef.update({phase:'gameover', winnerRole:'loyal', winnerMsg:'All 10 medical logbooks signed! Loyalty & tea saved Barpeta!'});
+          }
+        });
+        setTimeout(()=>document.getElementById('taskModal').classList.remove('open'), 650);
+      } else {
+        b.classList.add('bad');
+        sfx.bad(); shakeScreen();
+        document.getElementById('bookFeedback').style.color = '#dc2626';
+        document.getElementById('bookFeedback').textContent = 'Wrong entry! Try another line.';
+      }
+    };
+    box.appendChild(b);
   });
 
-  document.getElementById('startBtn').onclick = () => {
-    const slots = Object.keys(roomState.players || {}); if (!slots.length) return;
-    SFX.pop();
-    const imp = slots[Math.floor(Math.random() * slots.length)];
-    const resetPlayers = {};
-    slots.forEach(s => {
-      resetPlayers[s] = {
-        ...roomState.players[s], alive:true,
-        x: 1500 + (Math.random()-0.5)*220, y: 920 + (Math.random()-0.5)*80
-      };
-    });
-    roomRef.update({
-      phase:'playing', impostorSlot:Number(imp), tasks:{}, votes:{},
-      killedThisDark:{}, lightsOutEndsAt:0, nextLightsAt: Date.now() + 10000,
-      allClearAt:0, players:resetPlayers, winnerMsg:'', winnerRole:''
-    });
-  };
-  document.getElementById('leaveBtn').onclick = () => {
-    if (roomRef && mySlot !== null) roomRef.child('players/' + mySlot).remove();
-    if (roomRef) roomRef.off(); mySlot = null; showScreen('roomScreen');
-  };
+  document.getElementById('taskModal').classList.add('open');
+  clearTimeout(bookOpenTimer);
+  bookOpenTimer = setTimeout(()=>wrap.classList.add('opening'), 140);
+}
+document.getElementById('btnCloseBook').onclick = ()=>{ sfx.click(); document.getElementById('taskModal').classList.remove('open'); };
+document.getElementById('btnTask').onclick = ()=>{
+  if(currentBookRoom) openTaskBook(currentBookRoom);
+};
 
-  document.getElementById('enterGameBtn').onclick = () => {
-    SFX.pop();
-    const me = (roomState.players || {})[mySlot];
-    if (me) { localPos.x = me.x; localPos.y = me.y; }
-    document.getElementById('hudName').textContent = NAMES[mySlot];
-    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-    document.getElementById('hudRole').textContent = isImp ? 'Betrayer' : 'Loyal Member';
-    document.getElementById('hudRole').style.color = isImp ? '#ef4444' : '#f472b6';
-    showScreen('gameScreen'); updateGameHUD(); startAutoLightsLoop();
-    lastFrame = performance.now(); cancelAnimationFrame(animId); animId = requestAnimationFrame(loop);
-  };
+// ─── MAP, KILL & MEETING ──────────────────────────────────────
+document.getElementById('btnMap').onclick = ()=>{ sfx.click(); document.getElementById('mapModal').classList.add('open'); };
+document.getElementById('btnCloseMap').onclick = ()=>{ sfx.click(); document.getElementById('mapModal').classList.remove('open'); };
 
-  function updateGameHUD() {
-    const done = Object.keys(roomState.tasks || {}).length;
-    document.getElementById('taskCount').textContent = done;
-    document.getElementById('taskFill').style.width = `${(done / 10) * 100}%`;
-    document.getElementById('aliveCount').textContent = Object.values(roomState.players || {}).filter(p => p.alive).length;
+document.getElementById('btnKill').onclick = ()=>{
+  const target = findKillTarget();
+  if(target === null) return;
+  sfx.kill(); shakeScreen(); burst('💔', 6);
+  const pname = gameState.players[target].name;
+  roomRef.child(`players/${target}/alive`).set(false);
+  roomRef.child(`killedThisDark/${target}`).set(pname);
+  checkBetrayerWin();
+};
+function findKillTarget(){
+  if(!gameState || mySlot !== gameState.impostorSlot) return null;
+  const players = gameState.players || {};
+  let best = null, bd = 120;
+  Object.keys(players).forEach(k=>{
+    const s = Number(k), p = players[s];
+    if(s===mySlot || !p.alive) return;
+    const d = Math.hypot(p.x-myPos.x, p.y-myPos.y);
+    if(d < bd){ bd=d; best=s; }
+  });
+  return best;
+}
+function checkBetrayerWin(){
+  const players = gameState.players || {};
+  let loyalAlive = 0, impAlive = false;
+  Object.keys(players).forEach(k=>{
+    const s = Number(k), p = players[s];
+    if(!p.alive) return;
+    if(s === gameState.impostorSlot) impAlive = true; else loyalAlive++;
+  });
+  if(impAlive && loyalAlive <= 1 && Object.keys(players).length > 1){
+    roomRef.update({phase:'gameover', winnerRole:'betrayer', winnerMsg:'The Ovarian Betrayer wrecked the entire gossip circle!'});
   }
+}
 
-  // === AUTO LIGHTS OUT: EVERY 10s FOR 5s ===
-  function startAutoLightsLoop() {
-    clearInterval(lightsInterval);
-    lightsInterval = setInterval(() => {
-      if (roomState.phase !== 'playing') return;
-      const now = Date.now(), endsAt = roomState.lightsOutEndsAt || 0, nextAt = roomState.nextLightsAt || 0;
-      const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-
-      if (endsAt > now) {
-        if (!wasInDark) { wasInDark = true; SFX.lightsOff(); }
-        if (!isImp) document.getElementById('lightsOutOverlay').classList.add('active');
-        document.getElementById('loCountdown').textContent = Math.max(0, Math.ceil((endsAt - now) / 1000));
-        document.getElementById('lightsTimer').textContent = 'DARK';
-      } else {
-        document.getElementById('lightsOutOverlay').classList.remove('active');
-        if (wasInDark) {
-          wasInDark = false;
-          if (isHost && lastHandledLightsEnd !== endsAt && endsAt > 0) {
-            lastHandledLightsEnd = endsAt;
-            const killed = Object.values(roomState.killedThisDark || {});
-            if (killed.length > 0) {
-              roomRef.update({ phase:'meeting', votes:{}, meetingReason: killed.join(', ') + ' got betrayed for being too loyal! 😱' });
-            } else {
-              roomRef.update({ allClearAt: now, nextLightsAt: now + 10000 });
-            }
-          }
-        }
-        document.getElementById('lightsTimer').textContent = Math.max(0, Math.ceil((nextAt - now) / 1000));
-        if (isHost && nextAt > 0 && now >= nextAt) {
-          roomRef.update({ lightsOutEndsAt: now + 5000, nextLightsAt: now + 15000, killedThisDark: {} });
-        }
-      }
-    }, 200);
-  }
-
-  // === MEETING ===
-  function renderMeeting() {
-    document.getElementById('meetingReason').textContent = roomState.meetingReason || 'Emergency Meeting!';
-    const grid = document.getElementById('voteGrid'); grid.innerHTML = '';
-    const me = (roomState.players || {})[mySlot], votes = roomState.votes || {};
-    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
-      const card = document.createElement('div');
-      card.className = 'vote-card' + (!p.alive ? ' dead' : '') + (votes[mySlot] === slot ? ' voted' : '');
-      card.innerHTML = `<div class="mini-av" style="background:${p.color};overflow:hidden;">${avatarMarkup(p.name, p.photo)}</div><div style="font-size:13px;font-weight:700;">${p.name}${!p.alive ? ' 💔' : ''}</div>`;
-      card.onclick = () => { if (!me || !me.alive || myVoted) return; SFX.pop(); myVoted = true; roomRef.child('votes/' + mySlot).set(slot); };
-      grid.appendChild(card);
-    });
-    document.getElementById('skipVoteBtn').onclick = () => { if (!me || !me.alive || myVoted) return; SFX.pop(); myVoted = true; roomRef.child('votes/' + mySlot).set('skip'); };
-    const tallyBtn = document.getElementById('tallyBtn');
-    tallyBtn.style.display = isHost ? 'inline-block' : 'none';
-    tallyBtn.onclick = resolveMeeting;
-    const aliveCount = Object.values(roomState.players || {}).filter(p => p.alive).length;
-    document.getElementById('voteStatus').textContent = `Votes cast: ${Object.keys(votes).length} / ${aliveCount}`;
-  }
-
-  function resolveMeeting() {
-    const votes = roomState.votes || {}, counts = {};
-    Object.values(votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
-    const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
-    if (!sorted.length || sorted[0][0] === 'skip' || (sorted.length > 1 && sorted[0][1] === sorted[1][1])) {
-      return roomRef.update({ phase:'playing', votes:{}, killedThisDark:{}, nextLightsAt: Date.now() + 10000 });
-    }
-    const ejectedSlot = sorted[0][0], ejected = roomState.players[ejectedSlot];
-    const updates = {}; updates[`players/${ejectedSlot}/alive`] = false;
-    if (Number(ejectedSlot) === Number(roomState.impostorSlot)) {
-      updates.phase = 'gameover'; updates.winnerRole = 'loyal';
-      updates.winnerMsg = `${ejected.name} was the Ovarian Betrayer! The Loyal Gossip Circle prevails!`;
-    } else {
-      const aliveCrew = Object.entries(roomState.players)
-        .filter(([s, p]) => p.alive && s !== ejectedSlot && Number(s) !== Number(roomState.impostorSlot)).length;
-      if (aliveCrew <= 1) {
-        updates.phase = 'gameover'; updates.winnerRole = 'betrayer';
-        updates.winnerMsg = `The Ovarian Betrayer (${roomState.players[roomState.impostorSlot].name}) infiltrated the college!`;
-      } else {
-        updates.phase = 'playing'; updates.votes = {}; updates.killedThisDark = {};
-        updates.nextLightsAt = Date.now() + 10000;
+document.getElementById('btnMeet').onclick = ()=>{
+  sfx.click();
+  const me = gameState.players?.[mySlot]; if(!me?.alive) return;
+  roomRef.update({phase:'meeting', votes:{}, meetingReason:`${me.name} rang the Common Room chaos bell!`});
+};
+function openVoteModal(){
+  const m = document.getElementById('voteModal'); m.classList.add('open');
+  document.getElementById('voteReason').textContent = gameState.meetingReason || 'Who is not a loyal gossip member?';
+  const list = document.getElementById('voteList'); list.innerHTML = '';
+  const players = gameState.players || {};
+  const votes = gameState.votes || {};
+  Object.keys(players).forEach(k=>{
+    const s = Number(k), p = players[s];
+    const b = document.createElement('button');
+    b.className = 'btn btn-dark';
+    b.style.opacity = p.alive ? 1 : .4;
+    b.textContent = p.alive ? p.name : `${p.name} 👻`;
+    b.disabled = !p.alive || !players[mySlot]?.alive;
+    b.onclick = ()=>{ sfx.click(); roomRef.child('votes/' + mySlot).set(s); };
+    list.appendChild(b);
+  });
+  const aliveSlots = Object.keys(players).filter(k=>players[k].alive);
+  if(gameState.hostId === clientId && Object.keys(votes).length >= aliveSlots.length){
+    const tally = {};
+    Object.values(votes).forEach(v=>tally[v] = (tally[v]||0)+1);
+    let top='skip', max=0, tie=false;
+    Object.keys(tally).forEach(k=>{ if(tally[k]>max){max=tally[k];top=k;tie=false;} else if(tally[k]===max){tie=true;} });
+    const upd = {phase:'playing', votes:{}, nextLightsAt:Date.now()+LIGHTS_CYCLE_MS, lightsOutEndsAt:0};
+    if(!tie && top !== 'skip'){
+      const s = Number(top);
+      upd[`players/${s}/alive`] = false;
+      if(s === gameState.impostorSlot){
+        upd.phase='gameover'; upd.winnerRole='loyal'; upd.winnerMsg=`${players[s].name} was the OVARIAN BETRAYER! Tea is safe!`;
       }
     }
-    roomRef.update(updates);
+    roomRef.update(upd);
   }
-  document.getElementById('backToLobbyBtn').onclick = () => {
-    SFX.pop();
-    if (isHost) roomRef.update({ phase:'lobby', votes:{}, tasks:{}, killedThisDark:{}, allClearAt:0, lightsOutEndsAt:0 });
-    else showScreen('lobbyScreen');
-  };
+}
+document.getElementById('btnSkip').onclick = ()=>{ sfx.click(); roomRef.child('votes/' + mySlot).set('skip'); };
 
-  // === TASKS ===
-  function currentRoom(x, y) {
-    return ROOMS.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) || null;
-  }
-  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+function showGameOver(){
+  const scr = document.getElementById('scrOver');
+  const win = gameState.winnerRole === 'loyal';
+  scr.style.backgroundImage = `url('assets/${win?'victory':'defeat'}.jpg')`;
+  document.getElementById('overEmoji').textContent = win ? '🎉🏆💖' : '😈💀💔';
+  document.getElementById('overTitle').textContent = win ? 'LOYALTY WINS!' : 'BETRAYER WINS!';
+  document.getElementById('overTitle').style.color = win ? '#2ecc71' : '#ff4757';
+  document.getElementById('overMsg').textContent = gameState.winnerMsg || '';
+  showScreen('scrOver');
+  win ? (sfx.win(), burst('🎉',10)) : (sfx.lose(), burst('💔',8), shakeScreen());
+}
+document.getElementById('btnAgain').onclick = ()=>{ sfx.click(); roomRef.update({phase:'lobby'}); showScreen('scrLobby'); };
 
-  document.getElementById('taskBtn').onclick = () => {
-    const r = currentRoom(localPos.x, localPos.y);
-    if (!r || !r.hasTask || (roomState.tasks || {})[r.id]) return;
-    SFX.pop();
-    const t = r.tasks[Math.floor(Math.random() * r.tasks.length)];
-    document.getElementById('taskDeptTitle').textContent = `${r.name} Task`;
-    document.getElementById('taskPrompt').textContent = t.q;
-    const opts = document.getElementById('taskOptions'); opts.innerHTML = '';
-    shuffle(t.o).forEach(o => {
-      const b = document.createElement('button'); b.textContent = o;
-      b.onclick = () => {
-        if (o === t.a) {
-          SFX.taskDone(); burstEmojis(['✅','✨','🍵'], 8);
-          roomRef.child('tasks/' + r.id).set(true);
-          document.getElementById('taskModal').classList.remove('active');
-          if (Object.keys(roomState.tasks || {}).length + 1 >= 10) {
-            roomRef.update({ phase:'gameover', winnerRole:'loyal', winnerMsg:'All 10 medical tasks completed! Crewmates WIN!' });
-          } else showBanner(`${r.name} task complete!`, '#22c55e', 2000);
-        } else { SFX.wrong(); b.style.background = '#ef4444'; }
-      };
-      opts.appendChild(b);
-    });
-    document.getElementById('taskModal').classList.add('active');
-  };
-  document.getElementById('closeTaskBtn').onclick = () => document.getElementById('taskModal').classList.remove('active');
+// ─── MAIN LOOP ────────────────────────────────────────────────
+let lastSync = 0, lastFrame = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now - lastFrame)/1000);
+  lastFrame = now;
+  const ts = Date.now();
 
-  // === COMMON ROOM LIVE MAP ===
-  document.getElementById('openMapBtn').onclick = () => {
-    SFX.pop(); drawMiniMap(); document.getElementById('mapModal').classList.add('active');
-  };
-  document.getElementById('closeMapBtn').onclick = () => document.getElementById('mapModal').classList.remove('active');
+  if(gameState && gameState.phase === 'playing' && mySlot !== null){
+    const players = gameState.players || {};
+    const me = players[mySlot];
+    const isImp = mySlot === gameState.impostorSlot;
 
-  function drawMiniMap() {
-    const mc = document.getElementById('miniMapCanvas'), mg = mc.getContext('2d');
-    const sx = mc.width / WORLD_W, sy = mc.height / WORLD_H;
-    mg.clearRect(0, 0, mc.width, mc.height);
-    if (MAP_IMG.complete && MAP_IMG.naturalWidth > 0) mg.drawImage(MAP_IMG, 0, 0, mc.width, mc.height);
-    else { mg.fillStyle='#1e293b'; mg.fillRect(0,0,mc.width,mc.height); }
-    ROOMS.forEach(r => {
-      if (r.hasTask && (roomState.tasks || {})[r.id]) {
-        mg.fillStyle = 'rgba(34,197,94,0.28)';
-        mg.fillRect(r.x*sx, r.y*sy, r.w*sx, r.h*sy);
-      }
-    });
-    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
-      const px = (Number(slot) === Number(mySlot) ? localPos.x : (animState[slot]?.x ?? p.x)) * sx;
-      const py = (Number(slot) === Number(mySlot) ? localPos.y : (animState[slot]?.y ?? p.y)) * sy;
-      mg.fillStyle = p.alive ? p.color : '#64748b';
-      mg.beginPath(); mg.arc(px, py, 7, 0, Math.PI*2); mg.fill();
-      mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.stroke();
-    });
-  }
-
-  // === KILL (Betray) ===
-  function findKillTarget() {
-    if (Number(mySlot) !== Number(roomState.impostorSlot)) return null;
-    const me = (roomState.players || {})[mySlot]; if (!me || !me.alive) return null;
-    let best = null, bestD = 120;
-    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
-      if (!p.alive || Number(slot) === Number(mySlot)) return;
-      const d = Math.hypot(p.x - localPos.x, p.y - localPos.y);
-      if (d < bestD) { bestD = d; best = { slot, ...p }; }
-    });
-    return best;
-  }
-  document.getElementById('killBtn').onclick = () => {
-    const t = findKillTarget(); if (!t) return;
-    SFX.betray(); screenShake(); burstEmojis(['💔','🐍','😱'], 12);
-    roomRef.child('players/' + t.slot + '/alive').set(false);
-    roomRef.child('killedThisDark/' + t.slot).set(t.name);
-    showBanner(`Betrayed ${t.name}! RUN!`, '#ef4444', 1800);
-  };
-
-  // === CONTROLS ===
-  window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
-  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
-  let joyActive = false;
-  function handleJoy(cx0, cy0) {
-    const rect = joyBase.getBoundingClientRect();
-    let dx = cx0 - (rect.left + rect.width/2), dy = cy0 - (rect.top + rect.height/2);
-    const max = 38, d = Math.hypot(dx, dy);
-    if (d > max) { dx = dx/d*max; dy = dy/d*max; }
-    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyVec.x = dx/max; joyVec.y = dy/max;
-  }
-  function endJoy() { joyActive = false; joyVec = {x:0,y:0}; joyKnob.style.transform = 'translate(0,0)'; }
-  joyBase.addEventListener('touchstart', e => { joyActive = true; handleJoy(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); });
-  joyBase.addEventListener('touchmove', e => { if (joyActive) handleJoy(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); });
-  joyBase.addEventListener('touchend', endJoy);
-  joyBase.addEventListener('mousedown', e => { joyActive = true; handleJoy(e.clientX, e.clientY); });
-  window.addEventListener('mousemove', e => { if (joyActive) handleJoy(e.clientX, e.clientY); });
-  window.addEventListener('mouseup', () => { if (joyActive) endJoy(); });
-
-  // === GAME LOOP ===
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastFrame) / 1000);
-    lastFrame = now;
-    globalTime += dt;
-    if (roomState.phase === 'playing' && mySlot !== null) {
-      update(dt, now);
-      draw();
-      if (document.getElementById('mapModal').classList.contains('active')) drawMiniMap();
-    }
-    animId = requestAnimationFrame(loop);
-  }
-
-  function update(dt, now) {
-    const me = (roomState.players || {})[mySlot];
-    if (me && me.alive) {
-      let mx = joyVec.x, my = joyVec.y;
-      if (keys['arrowleft'] || keys['a']) mx -= 1;
-      if (keys['arrowright'] || keys['d']) mx += 1;
-      if (keys['arrowup'] || keys['w']) my -= 1;
-      if (keys['arrowdown'] || keys['s']) my += 1;
-      const len = Math.hypot(mx, my);
-      if (len > 0.05) {
-        const sp = 310 * dt;
-        localPos.x = Math.max(120, Math.min(WORLD_W - 120, localPos.x + (mx/Math.max(1,len))*sp));
-        localPos.y = Math.max(180, Math.min(WORLD_H - 95, localPos.y + (my/Math.max(1,len))*sp));
-        localPos.facing = mx >= 0 ? 1 : -1;
-        localPos.moving = true;
-      } else {
-        localPos.moving = false;
-      }
-
-      if (now - lastSync > 80) {
-        lastSync = now;
-        roomRef.child('players/' + mySlot).update({ x:Math.round(localPos.x), y:Math.round(localPos.y), facing:localPos.facing });
+    // Auto Lights Out host driver (every 10s for 5s)
+    if(gameState.hostId === clientId){
+      const darkNow = ts < (gameState.lightsOutEndsAt||0);
+      if(!darkNow && (gameState.lightsOutEndsAt||0) > 0 && ts >= gameState.lightsOutEndsAt){
+        const killed = Object.values(gameState.killedThisDark||{});
+        const msg = killed.length ? `${killed.join(', ')} betrayed the gossip!! 💔` : "Everyone's alright! The gossip survives… for now. 🍵";
+        roomRef.update({lightsOutEndsAt:0, nextLightsAt:ts+LIGHTS_CYCLE_MS, killedThisDark:{}, allClearAt:ts+3500, meetingReason:msg});
+      } else if(!darkNow && ts >= (gameState.nextLightsAt||0)){
+        roomRef.update({lightsOutEndsAt:ts+LIGHTS_DUR_MS, killedThisDark:{}});
       }
     }
 
-    // Update smooth animation interpolation + footstep dust for ALL players
-    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
-      if (!animState[slot]) animState[slot] = { x:p.x, y:p.y, phase:0, moving:false, dustCd:0 };
-      const st = animState[slot];
-      const tx = Number(slot) === Number(mySlot) ? localPos.x : p.x;
-      const ty = Number(slot) === Number(mySlot) ? localPos.y : p.y;
-      const dx = tx - st.x, dy = ty - st.y;
-      const dist = Math.hypot(dx, dy);
-
-      if (Number(slot) === Number(mySlot)) {
-        st.x = tx; st.y = ty; st.moving = localPos.moving;
-      } else {
-        st.x += dx * Math.min(1, dt * 12);
-        st.y += dy * Math.min(1, dt * 12);
-        st.moving = dist > 2.5;
-      }
-
-      if (p.alive && st.moving) {
-        st.phase += dt * 15;
-        st.dustCd -= dt;
-        if (st.dustCd <= 0) {
-          spawnDust(st.x, st.y);
-          st.dustCd = 0.14;
-        }
-      } else {
-        st.phase = 0;
-      }
-    });
-
-    // Update dust particles
-    for (let i = dustParticles.length - 1; i >= 0; i--) {
-      const d = dustParticles[i];
-      d.x += d.vx * dt; d.y += d.vy * dt;
-      d.life -= dt * 2.4; d.r += dt * 8;
-      if (d.life <= 0) dustParticles.splice(i, 1);
+    const isDark = ts < (gameState.lightsOutEndsAt||0);
+    if(isDark !== lastDarkState){
+      lastDarkState = isDark;
+      if(isDark){ sfx.dark(); shakeScreen(); }
+    }
+    if(ts < (gameState.allClearAt||0) && lastBannerKey !== gameState.allClearAt){
+      lastBannerKey = gameState.allClearAt;
+      showBanner(gameState.meetingReason || "Everyone's alright! 🍵", 3400);
     }
 
-    const r = currentRoom(localPos.x, localPos.y);
-    document.getElementById('hudDept').textContent = r ? r.name : 'Corridor';
-    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-    const inDark = (roomState.lightsOutEndsAt || 0) > Date.now();
-    document.getElementById('taskBtn').style.display = (r && r.hasTask && !(roomState.tasks || {})[r.id] && !isImp && me?.alive) ? 'block' : 'none';
-    document.getElementById('openMapBtn').style.display = (r && r.isCommon) ? 'block' : 'none';
-    document.getElementById('killBtn').style.display = (isImp && inDark && findKillTarget()) ? 'block' : 'none';
-  }
+    document.getElementById('blackout').classList.toggle('on', isDark && !isImp);
+    document.getElementById('blackoutSec').textContent = Math.max(1, Math.ceil(((gameState.lightsOutEndsAt||0)-ts)/1000))+'s';
+    const lp = document.getElementById('lightsPill');
+    lp.classList.toggle('dark', isDark);
+    document.getElementById('lightsTimer').textContent = isDark
+      ? `${Math.max(1,Math.ceil(((gameState.lightsOutEndsAt||0)-ts)/1000))}s DARK`
+      : `${Math.max(0,Math.ceil(((gameState.nextLightsAt||ts)-ts)/1000))}s`;
 
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const camX = localPos.x - canvas.width/2, camY = localPos.y - canvas.height/2;
-    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-    const inDark = (roomState.lightsOutEndsAt || 0) > Date.now();
-
-    ctx.save(); ctx.translate(-camX, -camY);
-
-    ctx.fillStyle = '#334045';
-    ctx.fillRect(-400, -400, WORLD_W + 800, WORLD_H + 800);
-
-    if (MAP_IMG.complete && MAP_IMG.naturalWidth > 0) {
-      ctx.drawImage(MAP_IMG, 0, 0, WORLD_W, WORLD_H);
+    // Move local player with strict wall collision + X/Y sliding
+    if(me && (Math.abs(joy.dx) > .08 || Math.abs(joy.dy) > .08)){
+      const spd = 290 * dt;
+      const nx = myPos.x + joy.dx * spd;
+      const ny = myPos.y + joy.dy * spd;
+      if(canWalk(nx, ny)){ myPos.x = nx; myPos.y = ny; }
+      else if(canWalk(nx, myPos.y)){ myPos.x = nx; }
+      else if(canWalk(myPos.x, ny)){ myPos.y = ny; }
+      if(Math.abs(joy.dx) > .1) facing = joy.dx > 0 ? 1 : -1;
+      if(Math.random() < .3) dust.push({x:myPos.x,y:myPos.y+12,a:.6,r:4+Math.random()*4});
+    }
+    if(ts - lastSync > 75 && me){
+      lastSync = ts;
+      roomRef.child('players/'+mySlot).update({x:Math.round(myPos.x), y:Math.round(myPos.y), facing});
     }
 
-    ROOMS.forEach(r => {
-      if (r.hasTask && (roomState.tasks || {})[r.id]) {
-        ctx.fillStyle = 'rgba(34,197,94,0.18)';
-        ctx.fillRect(r.x, r.y, r.w, r.h);
-        ctx.fillStyle = '#16a34a';
-        ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('✓ DONE', r.x + r.w/2, r.y + r.h - 20);
-      }
-    });
+    // HUD & Context Action Buttons
+    const room = getRoomAt(myPos.x, myPos.y);
+    document.getElementById('hudName').textContent = me?.name || '---';
+    document.getElementById('hudRole').textContent = isImp ? 'Betrayer' : 'Loyal';
+    document.getElementById('hudRole').style.color = isImp ? '#ff4757' : '#2ecc71';
+    document.getElementById('hudRoom').textContent = room ? room.name : 'Corridor';
+    const tasks = gameState.tasks || {};
+    const done = Object.keys(tasks).length;
+    document.getElementById('hudTasks').textContent = `${done}/${TASK_ROOMS.length}`;
+    document.getElementById('taskFill').style.width = `${(done/TASK_ROOMS.length)*100}%`;
+    document.getElementById('aliveCount').textContent = Object.values(players).filter(p=>p.alive).length;
 
-    // Footstep dust puffs
-    dustParticles.forEach(d => {
-      ctx.fillStyle = `rgba(226,232,240,${d.life * 0.55})`;
-      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI*2); ctx.fill();
-    });
+    // Show OPEN BOOK ONLY when standing near that room's unfinished book!
+    let nearBook = null;
+    if(room && room.task && !tasks[room.id] && me?.alive){
+      if(Math.hypot(myPos.x - room.book.x, myPos.y - room.book.y) < 110) nearBook = room;
+    }
+    currentBookRoom = nearBook;
+    document.getElementById('btnTask').classList.toggle('show', !!nearBook);
 
-    // Characters sorted by Y
-    const list = Object.entries(roomState.players || {}).map(([slot, p]) => {
-      const st = animState[slot] || { x:p.x, y:p.y, phase:0, moving:false };
-      return {
-        slot, ...p,
-        x: st.x, y: st.y, phase: st.phase, moving: st.moving,
-        facing: Number(slot) === Number(mySlot) ? localPos.facing : (p.facing || 1)
-      };
-    }).sort((a,b) => a.y - b.y);
+    const common = ROOMS[0];
+    const nearMap = Math.hypot(myPos.x - common.mapSpot.x, myPos.y - common.mapSpot.y) < 130;
+    document.getElementById('btnMap').classList.toggle('show', nearMap);
+    document.getElementById('btnMeet').classList.toggle('show', nearMap && !!me?.alive);
+    document.getElementById('btnKill').classList.toggle('show', isImp && !!me?.alive && findKillTarget() !== null);
 
-    list.forEach(p => {
-      ctx.save(); ctx.translate(p.x, p.y);
-      if (!p.alive) {
-        ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0,8,24,13,0,0,Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('💔 ' + p.name, 0, -12); ctx.restore(); return;
-      }
+    // Smooth camera follow
+    camX += (myPos.x - camX) * .16;
+    camY += (myPos.y - camY) * .16;
 
-      // Ground shadow pulses slightly when bouncing
-      const walkBob = p.moving ? Math.abs(Math.sin(p.phase)) * -6 : Math.sin(globalTime * 3 + Number(p.slot)) * 1.5;
-      const tilt = p.moving ? Math.sin(p.phase) * 0.11 : 0;
-      const legSwing = p.moving ? Math.sin(p.phase) * 6 : 0;
-      const breatheX = p.moving ? 1 + Math.sin(p.phase*2)*0.03 : 1;
-      const breatheY = p.moving ? 1 - Math.sin(p.phase*2)*0.03 : 1 + Math.sin(globalTime * 3 + Number(p.slot)) * 0.025;
+    // Draw world
+    const dpr = devicePixelRatio, vw = cv.width/dpr, vh = cv.height/dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.fillStyle = '#0d1524'; ctx.fillRect(0,0,vw,vh);
+    ctx.save();
+    ctx.translate(vw/2 - camX, vh/2 - camY);
 
-      ctx.fillStyle = 'rgba(0,0,0,.38)';
-      ctx.beginPath(); ctx.ellipse(0, 28, 20 - (walkBob < -2 ? 3 : 0), 7, 0, 0, Math.PI*2); ctx.fill();
+    if(mapImg.complete) ctx.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
 
-      // Custom PNG from /characters/<name>.png (animated bob + tilt + flip!)
-      const charImg = CHAR_IMGS[p.slot];
-      if (charImg && charImg.complete && charImg.naturalWidth > 0) {
+    // Draw dust particles
+    for(let i=dust.length-1;i>=0;i--){
+      const p = dust[i]; p.a -= dt*1.4; p.r += dt*12;
+      if(p.a<=0){ dust.splice(i,1); continue; }
+      ctx.fillStyle = `rgba(255,255,255,${p.a*.45})`;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    }
+
+    // Draw openable task Books at exact spots inside each task room
+    TASK_ROOMS.forEach(r=>{
+      const finished = !!tasks[r.id];
+      const bx = r.book.x, by = r.book.y;
+      const bob = finished ? 0 : Math.sin(now/260 + bx)*3.5;
+      const glow = !finished && nearBook && nearBook.id === r.id;
+
+      if(!finished){
         ctx.save();
-        ctx.translate(0, walkBob);
-        ctx.rotate(tilt);
-        ctx.scale((p.facing < 0 ? -1 : 1) * breatheX, breatheY);
-        ctx.drawImage(charImg, -30, -38, 60, 68);
+        ctx.fillStyle = glow ? 'rgba(255,209,102,.5)' : 'rgba(255,209,102,.25)';
+        ctx.beginPath(); ctx.arc(bx, by, glow ? 36 : 26 + Math.sin(now/300)*4, 0, Math.PI*2); ctx.fill();
         ctx.restore();
-        ctx.fillStyle = '#0f172a'; ctx.fillRect(-34,-54,68,18);
-        ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#fff';
-        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(p.name, 0, -41);
-        ctx.restore(); return;
       }
-
-      // Drawn Among Us-style character with alternating leg swing + bounce + tilt
+      // Book sprite (closed leather logbook or open checkmark)
       ctx.save();
-      ctx.translate(0, walkBob);
-      ctx.rotate(tilt);
-      ctx.scale(breatheX, breatheY);
-
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = '#0f172a';
-      ctx.lineWidth = 2.5;
-
-      // Backpack
-      ctx.fillRect(p.facing > 0 ? -25 : 15, -10, 10, 28);
-      ctx.strokeRect(p.facing > 0 ? -25 : 15, -10, 10, 28);
-
-      // Animated Legs (alternating stride)
-      ctx.beginPath(); ctx.roundRect(-15, 13 + legSwing*0.5, 12, 13, 5); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.roundRect(3, 13 - legSwing*0.5, 12, 13, 5); ctx.fill(); ctx.stroke();
-
-      // Torso
-      ctx.beginPath(); ctx.roundRect(-20, -24, 40, 42, 20); ctx.fill(); ctx.stroke();
-
-      // Face / Visor
-      ctx.save(); ctx.beginPath(); ctx.arc(0,-8,14,0,Math.PI*2); ctx.clip();
-      const img = faceImgs[p.slot];
-      if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img,-14,-22,28,28);
-      else {
-        ctx.fillStyle='#bae6fd'; ctx.fillRect(-14,-22,28,28);
-        ctx.fillStyle='#0f172a'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-        ctx.fillText(p.name.slice(0,2).toUpperCase(), 0, -4);
+      ctx.translate(bx, by + bob);
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.beginPath(); ctx.ellipse(0, 18, 20, 7, 0, 0, Math.PI*2); ctx.fill();
+      if(finished){
+        ctx.fillStyle = '#2ecc71';
+        ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '900 16px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('✓', 0, 1);
+      } else {
+        ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.roundRect(-16,-18,32,36,5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff7e6';
+        ctx.fillRect(-10,-10,20,4); ctx.fillRect(-10,-2,16,3); ctx.fillRect(-10,5,18,3);
+        ctx.fillStyle = '#ffd166'; ctx.font = '900 11px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(glow ? 'TAP!' : 'BOOK', 0, -24);
       }
       ctx.restore();
-      ctx.beginPath(); ctx.arc(0,-8,14,0,Math.PI*2); ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.stroke();
+    });
+
+    // Draw players sorted by Y with smooth animations
+    const sorted = Object.keys(players).map(k=>({slot:Number(k), p:players[k]})).sort((a,b)=>a.p.y-b.p.y);
+    sorted.forEach(({slot,p})=>{
+      if(!p.alive && slot !== mySlot) return;
+      if(!animPlayers[slot]) animPlayers[slot] = {x:p.x, y:p.y};
+      const tx = slot===mySlot ? myPos.x : p.x;
+      const ty = slot===mySlot ? myPos.y : p.y;
+      const dx = tx - animPlayers[slot].x, dy = ty - animPlayers[slot].y;
+      animPlayers[slot].x += slot===mySlot ? dx : dx*.25;
+      animPlayers[slot].y += slot===mySlot ? dy : dy*.25;
+      const moving = slot===mySlot ? (Math.abs(joy.dx)>.08 || Math.abs(joy.dy)>.08) : (Math.hypot(dx,dy) > 1.2);
+      const t = now / 95;
+      const bob = moving ? Math.abs(Math.sin(t*1.2))*6 : Math.sin(now/380 + slot)*2.2;
+      const tilt = moving ? Math.sin(t*1.2)*.09 : 0;
+      const px = animPlayers[slot].x, py = animPlayers[slot].y;
+      const f = slot===mySlot ? facing : (p.facing||1);
+
+      ctx.save();
+      ctx.translate(px, py);
+      if(!p.alive) ctx.globalAlpha = .45;
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0,0,0,.38)';
+      ctx.beginPath(); ctx.ellipse(0, 14, 22, 8, 0, 0, Math.PI*2); ctx.fill();
+
+      // Sprite / avatar with bounce & tilt
+      ctx.save();
+      ctx.translate(0, -bob);
+      ctx.rotate(tilt);
+      ctx.scale(f, 1);
+      if(charImgs[slot]){
+        const im = charImgs[slot], h = 76, w = im.width * (h/im.height);
+        ctx.drawImage(im, -w/2, -h+16, w, h);
+      } else {
+        // Fallback bean avatar with leg swing
+        const leg = moving ? Math.sin(t*1.5)*7 : 0;
+        ctx.fillStyle = p.color; ctx.strokeStyle = '#111'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.roundRect(-14, -4+leg, 11, 18, 5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(3, -4-leg, 11, 18, 5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-20, -48, 40, 50, 18); ctx.fill(); ctx.stroke();
+        if(p.photo){
+          if(!photoImgs[slot]){ const im = new Image(); im.src = p.photo; photoImgs[slot] = im; }
+          const pim = photoImgs[slot];
+          if(pim.complete){
+            ctx.save(); ctx.beginPath(); ctx.arc(0,-29,15,0,Math.PI*2); ctx.clip();
+            ctx.drawImage(pim,-15,-44,30,30); ctx.restore();
+          }
+        } else {
+          ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.roundRect(-6,-36,22,14,7); ctx.fill(); ctx.stroke();
+        }
+      }
       ctx.restore();
 
-      // Name plate
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(-34,-48,68,18);
-      ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#fff';
-      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(p.name, 0, -35);
+      // Name tag
+      ctx.font = '800 14px -apple-system,sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(0,0,0,.6)';
+      ctx.fillText(p.name, 1, -66);
+      ctx.fillStyle = slot===mySlot ? '#ffd166' : '#ffffff';
+      ctx.fillText(p.name, 0, -67);
       ctx.restore();
     });
 
     ctx.restore();
-    if (inDark && isImp) {
-      ctx.fillStyle = 'rgba(150,0,0,.2)';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Update live map modal canvas when open
+    if(document.getElementById('mapModal').classList.contains('open')){
+      drawLiveMap();
     }
   }
-})();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function drawLiveMap(){
+  const mc = document.getElementById('mapModalCanvas'), mctx = mc.getContext('2d');
+  const mw = mc.width, mh = mc.height, sx = mw/WORLD_W, sy = mh/WORLD_H;
+  mctx.clearRect(0,0,mw,mh);
+  if(mapImg.complete) mctx.drawImage(mapImg, 0, 0, mw, mh);
+  const tasks = gameState.tasks || {};
+  TASK_ROOMS.forEach(r=>{
+    if(tasks[r.id]) return;
+    mctx.fillStyle = '#ffd166';
+    mctx.beginPath(); mctx.arc(r.book.x*sx, r.book.y*sy, 6, 0, Math.PI*2); mctx.fill();
+  });
+  Object.keys(gameState.players||{}).forEach(k=>{
+    const s = Number(k), p = gameState.players[s];
+    if(!p.alive) return;
+    mctx.fillStyle = p.color; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2;
+    mctx.beginPath(); mctx.arc(p.x*sx, p.y*sy, 7, 0, Math.PI*2); mctx.fill(); mctx.stroke();
+    mctx.font = 'bold 10px sans-serif'; mctx.fillStyle = '#fff'; mctx.textAlign = 'center';
+    mctx.fillText(p.name, p.x*sx, p.y*sy-10);
+  });
+}
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>
