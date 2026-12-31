@@ -11,9 +11,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg:#0d111a; --card:rgba(15,23,42,0.86); --accent:#38bdf8;
+      --bg:#0d111a; --card:rgba(15,23,42,0.88); --accent:#38bdf8;
       --danger:#ef4444; --ok:#22c55e; --gold:#f59e0b; --pink:#ec4899;
-      --text:#f8fafc; --muted:#cbd5e1;
+      --text:#f8fafc; --muted:#e2e8f0;
     }
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
     html, body {
@@ -28,16 +28,13 @@
       animation:fadeZoom .35s cubic-bezier(.16,1,.3,1);
     }
     .screen.active { display:flex; }
-    .bg-overlay {
-      position:absolute; inset:0; background:rgba(8,12,24,0.48); pointer-events:none;
-    }
+    .bg-overlay { position:absolute; inset:0; background:rgba(8,12,24,0.38); pointer-events:none; }
     .screen-inner {
       position:relative; z-index:2; display:flex; flex-direction:column;
       align-items:center; justify-content:center; width:100%; max-width:720px;
     }
     #welcomeScreen { background-image:url('assets/welcome.jpg'); }
-    #roomScreen { background-image:url('assets/lobby.jpg'); }
-    #lobbyScreen { background-image:url('assets/lobby.jpg'); }
+    #roomScreen, #lobbyScreen { background-image:url('assets/lobby.jpg'); }
     #overScreen.win-bg { background-image:url('assets/victory.jpg'); }
     #overScreen.lose-bg { background-image:url('assets/defeat.jpg'); }
 
@@ -51,7 +48,7 @@
     }
     @keyframes pulseGlow {
       0%,100% { transform:scale(1); box-shadow:0 0 18px rgba(34,197,94,.45); }
-      50% { transform:scale(1.05); box-shadow:0 0 36px rgba(34,197,94,.85); }
+      50% { transform:scale(1.05); box-shadow:0 0 38px rgba(34,197,94,.9); }
     }
     @keyframes dramaSlam {
       0% { opacity:0; transform:scale(2.4) rotate(-5deg); filter:blur(5px); }
@@ -60,14 +57,30 @@
     }
     @keyframes floatUp {
       0% { opacity:1; transform:translateY(0) scale(1); }
-      100% { opacity:0; transform:translateY(-140px) scale(1.6) rotate(16deg); }
+      100% { opacity:0; transform:translateY(-150px) scale(1.6) rotate(16deg); }
+    }
+    @keyframes titleFloat {
+      0%,100% { transform:translateY(0); }
+      50% { transform:translateY(-6px); }
     }
     .shake-now { animation:shake .55s ease; }
     .drama-slam { animation:dramaSlam .65s cubic-bezier(.16,1,.3,1); }
     .pulse-btn { animation:pulseGlow 1.8s infinite; }
+    .title-float { animation:titleFloat 2.8s ease-in-out infinite; }
 
-    h1, h2, h3 { margin:0 0 8px; text-align:center; text-shadow:0 3px 12px rgba(0,0,0,.85); }
-    p { margin:4px 0; color:var(--muted); text-align:center; font-size:13px; text-shadow:0 2px 8px rgba(0,0,0,.85); }
+    h1, h2, h3 { margin:0 0 8px; text-align:center; text-shadow:0 4px 16px rgba(0,0,0,.92); }
+    p { margin:4px 0; color:var(--muted); text-align:center; font-size:13px; text-shadow:0 2px 10px rgba(0,0,0,.95); }
+    .game-title {
+      font-size:32px; font-weight:900; letter-spacing:1px; color:#fff;
+      -webkit-text-stroke:1.5px #0f172a;
+      text-shadow:0 5px 0 #0f172a, 0 10px 24px rgba(0,0,0,.6);
+    }
+    .badge-pill {
+      display:inline-block; background:rgba(15,23,42,.82); border:2px solid #f472b6;
+      color:#fbcfe8; font-size:11px; font-weight:800; letter-spacing:2px;
+      padding:5px 14px; border-radius:99px; margin-bottom:14px; text-transform:uppercase;
+    }
+
     input[type="text"] {
       background:rgba(15,23,42,.92); border:2px solid #38bdf8; color:#fff;
       padding:12px 14px; border-radius:12px; font-size:17px; text-align:center;
@@ -95,7 +108,9 @@
     .p-card {
       background:rgba(15,23,42,.88); border:2px solid #334155; border-radius:14px;
       padding:8px; text-align:center; cursor:pointer; backdrop-filter:blur(4px);
+      transition:transform .15s ease;
     }
+    .p-card:active { transform:scale(.95); }
     .p-card.mine { border-color:var(--ok); box-shadow:0 0 14px rgba(34,197,94,.55); }
     .p-card.taken { opacity:.6; border-color:#f59e0b; }
     .p-avatar {
@@ -164,9 +179,6 @@
       padding:20px; width:100%; max-width:480px; text-align:center;
       animation:fadeZoom .25s ease; max-height:90vh; overflow-y:auto;
     }
-    .rules-bg {
-      background:linear-gradient(rgba(10,15,28,.82), rgba(10,15,28,.9)), url('assets/rules.jpg') center/cover;
-    }
     .task-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
 
     .vote-grid {
@@ -193,17 +205,21 @@
 
   <!-- 1. WELCOME -->
   <section id="welcomeScreen" class="screen active">
-    <div class="bg-overlay" style="background:linear-gradient(180deg, rgba(10,14,24,.2) 0%, rgba(10,14,24,.68) 100%);"></div>
-    <div class="screen-inner" style="justify-content:flex-end;height:100%;padding-bottom:36px;">
-      <button id="playWelcomeBtn" class="btn-green pulse-btn" style="font-size:20px;padding:16px 52px;border-radius:99px;">PLAY</button>
-      <button id="muteWelcomeBtn" class="btn-dark" style="margin-top:12px;padding:8px 18px;font-size:12px;">Sound: ON 🔊</button>
+    <div class="bg-overlay" style="background:linear-gradient(180deg, rgba(10,14,24,.35) 0%, rgba(10,14,24,.22) 50%, rgba(10,14,24,.72) 100%);"></div>
+    <div class="screen-inner">
+      <div class="title-float">
+        <div class="badge-pill">9 Loyal • 1 Ovarian Betrayer</div>
+        <h1 class="game-title">Welcome to<br/>Barpeta Medical College</h1>
+      </div>
+      <button id="playWelcomeBtn" class="btn-green pulse-btn" style="margin-top:24px;font-size:20px;padding:16px 52px;border-radius:99px;">PLAY</button>
+      <button id="muteWelcomeBtn" class="btn-dark" style="margin-top:14px;padding:8px 18px;font-size:12px;">Sound: ON 🔊</button>
     </div>
   </section>
 
-  <!-- 2. INSTRUCTIONS / RULES -->
+  <!-- 2. INSTRUCTIONS -->
   <div id="instructionsModal" class="modal">
-    <div class="modal-card rules-bg" style="text-align:left;">
-      <h2 style="color:#f472b6;text-align:center;">📜 Barpeta Med College — Rules</h2>
+    <div class="modal-card" style="text-align:left;">
+      <h2 style="color:#f472b6;text-align:center;">📜 The Sacred Gossip Rules</h2>
       <ul style="font-size:13px;line-height:1.65;color:#f1f5f9;padding-left:18px;margin:12px 0;">
         <li><strong>9 Loyal Ovarian Members:</strong> Complete all <strong>10 Department Tasks</strong> (visible only after walking inside each room!) or vote out the Betrayer.</li>
         <li><strong>1 Ovarian Betrayer:</strong> You can see in the dark! Tap <strong>BETRAY</strong> near someone during Lights Out, then run to another department.</li>
@@ -216,11 +232,11 @@
 
   <!-- 3. JOIN / CREATE ROOM -->
   <section id="roomScreen" class="screen">
-    <div class="bg-overlay"></div>
+    <div class="bg-overlay" style="background:rgba(8,12,24,0.55);"></div>
     <div class="screen-inner">
-      <h1 style="font-size:26px;color:#38bdf8;">Join the Circle</h1>
+      <h1 class="game-title" style="font-size:28px;color:#38bdf8;">Join the Circle</h1>
       <p>Enter your 4-digit room code or create a new room.</p>
-      <div class="row" style="margin-top:14px;">
+      <div class="row" style="margin-top:16px;">
         <input id="roomCodeInput" type="text" maxlength="6" placeholder="4829" />
         <button id="joinRoomBtn" class="btn-green">JOIN</button>
       </div>
@@ -230,7 +246,7 @@
 
   <!-- 4. SELECT YOURSELF -->
   <section id="lobbyScreen" class="screen">
-    <div class="bg-overlay" style="background:rgba(8,12,24,0.62);"></div>
+    <div class="bg-overlay" style="background:rgba(8,12,24,0.65);"></div>
     <div class="screen-inner">
       <h2 style="color:#38bdf8;">Room: <span id="lobbyCode">----</span></h2>
       <p>Tap your name to select yourself. Designs load permanently from <code>characters/</code>.</p>
@@ -249,7 +265,7 @@
     <div class="screen-inner">
       <div id="roleEmoji" style="font-size:66px;margin-bottom:6px;" class="drama-slam">👑</div>
       <p style="letter-spacing:3px;font-weight:700;">YOUR DESTINY</p>
-      <h1 id="roleTitle" class="drama-slam" style="font-size:32px;margin:8px 0;">LOYAL OVARIAN MEMBER</h1>
+      <h1 id="roleTitle" class="drama-slam game-title" style="font-size:32px;margin:8px 0;">LOYAL OVARIAN MEMBER</h1>
       <p id="roleDesc" style="max-width:340px;margin-bottom:22px;font-size:14px;"></p>
       <button id="enterGameBtn" class="btn-gold" style="font-size:16px;padding:14px 30px;">ENTER BARPETA</button>
     </div>
@@ -292,7 +308,7 @@
   <section id="voteScreen" class="screen" style="background:radial-gradient(circle at top,#3b0a0a,#0b0f19);">
     <div class="screen-inner">
       <div style="font-size:46px;" class="drama-slam">🚨</div>
-      <h1 style="color:#ef4444;" class="drama-slam">EMERGENCY GOSSIP MEETING</h1>
+      <h1 class="game-title drama-slam" style="color:#ef4444;font-size:28px;">EMERGENCY GOSSIP MEETING</h1>
       <p id="meetingReason" style="font-size:14px;color:#f8fafc;">Someone was betrayed!</p>
       <div id="voteGrid" class="vote-grid"></div>
       <div class="row">
@@ -305,9 +321,11 @@
 
   <!-- 8. VICTORY / DEFEAT -->
   <section id="overScreen" class="screen win-bg">
-    <div class="bg-overlay" style="background:linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.7));"></div>
-    <div class="screen-inner" style="justify-content:flex-end;height:100%;padding-bottom:36px;">
-      <p id="overMsg" style="font-size:16px;font-weight:700;max-width:420px;margin-bottom:16px;color:#fff;"></p>
+    <div class="bg-overlay" style="background:rgba(0,0,0,0.32);"></div>
+    <div class="screen-inner">
+      <div id="overEmoji" style="font-size:64px;" class="drama-slam">🏆</div>
+      <h1 id="overTitle" class="game-title drama-slam" style="font-size:42px;">VICTORY!</h1>
+      <p id="overMsg" style="font-size:16px;font-weight:700;max-width:420px;margin:8px 0 24px;color:#fff;"></p>
       <button id="backToLobbyBtn" class="btn-green" style="font-size:16px;padding:14px 32px;">PLAY AGAIN</button>
     </div>
   </section>
@@ -360,12 +378,9 @@
     '#ec4899','#14b8a6','#eab308','#64748b','#f97316'
   ];
 
-  // Illustrated map dimensions (matches assets/map.jpg = 2688x1512)
   const WORLD_W = 2688, WORLD_H = 1512;
-  const MAP_IMG = new Image();
-  MAP_IMG.src = 'assets/map.jpg';
+  const MAP_IMG = new Image(); MAP_IMG.src = 'assets/map.jpg';
 
-  // Permanent character designs from characters/<name>.png
   const CHAR_IMGS = {};
   NAMES.forEach((name, idx) => {
     const img = new Image();
@@ -373,7 +388,6 @@
     CHAR_IMGS[idx] = img;
   });
 
-  // Room zones aligned precisely to assets/map.jpg (2688x1512)
   const ROOMS = [
     { id:'common', name:'Common Room', hasTask:false, isCommon:true, x:1140, y:575, w:720, h:545 },
     { id:'anat', name:'Anatomy', hasTask:true, x:325, y:235, w:485, h:365,
@@ -384,33 +398,33 @@
       ]},
     { id:'elec', name:'Electrical & O2', hasTask:true, x:835, y:235, w:400, h:330,
       tasks:[
-        { q:'Normal oxygen cylinder color code (pin index):', o:['Black w/ white shoulder','All red','All yellow','All purple'], a:'Black w/ white shoulder' },
+        { q:'Normal oxygen cylinder color code:', o:['Black w/ white shoulder','All red','All yellow','All purple'], a:'Black w/ white shoulder' },
         { q:'Normal SpO2 in a healthy adult:', o:['75–80%','95–100%','60–70%','50–55%'], a:'95–100%' }
       ]},
     { id:'hall', name:'Lecture Hall', hasTask:false, x:1265, y:165, w:565, h:395 },
     { id:'lib', name:'Central Medical Library', hasTask:true, x:1855, y:225, w:520, h:325,
       tasks:[
-        { q:'Classic pharmacology textbook by Tripathi is:', o:['KD Tripathi','Gray’s','Robbins','Guyton'], a:'KD Tripathi' },
-        { q:'Standard pathology textbook by Robbins covers:', o:['Dissection','Disease','ECG','Drugs'], a:'Disease' }
+        { q:'Classic pharmacology textbook is:', o:['KD Tripathi','Gray’s','Robbins','Guyton'], a:'KD Tripathi' },
+        { q:'Standard pathology textbook Robbins covers:', o:['Dissection','Disease','ECG','Drugs'], a:'Disease' }
       ]},
     { id:'fore', name:'Forensic Medicine', hasTask:true, x:105, y:620, w:440, h:395,
       tasks:[
-        { q:'First sign of death (algor mortis) measures:', o:['Body cooling','Stiffness','Lividity','Pulse'], a:'Body cooling' },
-        { q:'Stiffening of muscles after death is called:', o:['Rigor mortis','Livor mortis','Algor mortis','Spasm'], a:'Rigor mortis' }
+        { q:'Algor mortis measures post-mortem:', o:['Body cooling','Stiffness','Lividity','Pulse'], a:'Body cooling' },
+        { q:'Stiffening of muscles after death:', o:['Rigor mortis','Livor mortis','Algor mortis','Spasm'], a:'Rigor mortis' }
       ]},
     { id:'sec', name:'Security', hasTask:true, x:725, y:885, w:345, h:240,
       tasks:[
-        { q:'First number to dial for hospital fire emergency:', o:['Sound alarm & evacuate','Take selfie','Nap','Call canteen'], a:'Sound alarm & evacuate' },
-        { q:'Best way to spot the Ovarian Betrayer:', o:['Check CCTV & alibis','Blindly guess','Hide forever','Blame Dipantar'], a:'Check CCTV & alibis' }
+        { q:'First action in a hospital fire:', o:['Sound alarm & evacuate','Take selfie','Nap','Call canteen'], a:'Sound alarm & evacuate' },
+        { q:'Best way to catch the Ovarian Betrayer:', o:['Check CCTV & alibis','Blindly guess','Hide forever','Blame Dipantar'], a:'Check CCTV & alibis' }
       ]},
     { id:'phys', name:'Physiology & Simulation', hasTask:true, x:2170, y:560, w:410, h:345,
       tasks:[
         { q:'Normal adult resting heart rate (bpm):', o:['40–50','60–100','110–130','130–160'], a:'60–100' },
-        { q:'Primary pacemaker of the human heart:', o:['AV node','SA node','Purkinje','His bundle'], a:'SA node' }
+        { q:'Primary pacemaker of the heart:', o:['AV node','SA node','Purkinje','His bundle'], a:'SA node' }
       ]},
     { id:'emer', name:'Emergency Medicine', hasTask:true, x:325, y:1035, w:450, h:395,
       tasks:[
-        { q:'CPR chest compression rate per minute:', o:['60–80','100–120','150–170','40–50'], a:'100–120' },
+        { q:'CPR chest compression rate per min:', o:['60–80','100–120','150–170','40–50'], a:'100–120' },
         { q:'First priority in trauma (ABCDE):', o:['Airway','X-ray','Tea break','Billing'], a:'Airway' }
       ]},
     { id:'phar', name:'Pharmacology', hasTask:true, x:805, y:1135, w:460, h:290,
@@ -486,6 +500,21 @@
     document.body.classList.add('shake-now');
   }
 
+  // Smooth animation state per player + dust particles
+  const animState = {}; // slot -> { x, y, phase, moving, dustCooldown }
+  const dustParticles = [];
+
+  function spawnDust(x, y) {
+    dustParticles.push({
+      x: x + (Math.random()-0.5)*14,
+      y: y + 22 + (Math.random()-0.5)*6,
+      vx: (Math.random()-0.5)*28,
+      vy: -12 - Math.random()*16,
+      r: 4 + Math.random()*5,
+      life: 1
+    });
+  }
+
   const clientId = 'c_' + Math.random().toString(36).slice(2, 10);
   let roomCode = null, roomRef = null, isHost = false, mySlot = null;
   let roomState = {
@@ -495,9 +524,10 @@
     players:{}, votes:{}, winnerMsg:'', winnerRole:''
   };
   let faceImgs = {};
-  let localPos = { x:1500, y:880, facing:1, bob:0 };
+  let localPos = { x:1500, y:880, facing:1, moving:false };
   let lastSync = 0, myVoted = false, animId = null, lastFrame = 0;
   let lastHandledLightsEnd = 0, lastAllClearSeen = 0, lightsInterval = null, wasInDark = false;
+  let globalTime = 0;
 
   const keys = {}; let joyVec = { x:0, y:0 };
   const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
@@ -593,6 +623,9 @@
       const ov = document.getElementById('overScreen');
       ov.classList.toggle('win-bg', iWon);
       ov.classList.toggle('lose-bg', !iWon);
+      document.getElementById('overEmoji').textContent = iWon ? '🏆🎉' : '💔😭';
+      document.getElementById('overTitle').textContent = iWon ? 'VICTORY!' : 'DEFEAT!';
+      document.getElementById('overTitle').style.color = iWon ? '#38bdf8' : '#ef4444';
       document.getElementById('overMsg').textContent = roomState.winnerMsg || '';
       if (prevPhase !== 'gameover') {
         if (iWon) { SFX.winMusic(); burstEmojis(['🎉','👑','✨','🏆','🍵'], 28); }
@@ -834,8 +867,8 @@
       }
     });
     Object.entries(roomState.players || {}).forEach(([slot, p]) => {
-      const px = (Number(slot) === Number(mySlot) ? localPos.x : p.x) * sx;
-      const py = (Number(slot) === Number(mySlot) ? localPos.y : p.y) * sy;
+      const px = (Number(slot) === Number(mySlot) ? localPos.x : (animState[slot]?.x ?? p.x)) * sx;
+      const py = (Number(slot) === Number(mySlot) ? localPos.y : (animState[slot]?.y ?? p.y)) * sy;
       mg.fillStyle = p.alive ? p.color : '#64748b';
       mg.beginPath(); mg.arc(px, py, 7, 0, Math.PI*2); mg.fill();
       mg.strokeStyle = '#fff'; mg.lineWidth = 2; mg.stroke();
@@ -885,9 +918,12 @@
 
   // === GAME LOOP ===
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastFrame) / 1000); lastFrame = now;
+    const dt = Math.min(0.05, (now - lastFrame) / 1000);
+    lastFrame = now;
+    globalTime += dt;
     if (roomState.phase === 'playing' && mySlot !== null) {
-      update(dt, now); draw();
+      update(dt, now);
+      draw();
       if (document.getElementById('mapModal').classList.contains('active')) drawMiniMap();
     }
     animId = requestAnimationFrame(loop);
@@ -907,13 +943,52 @@
         localPos.x = Math.max(120, Math.min(WORLD_W - 120, localPos.x + (mx/Math.max(1,len))*sp));
         localPos.y = Math.max(180, Math.min(WORLD_H - 95, localPos.y + (my/Math.max(1,len))*sp));
         localPos.facing = mx >= 0 ? 1 : -1;
-        localPos.bob += dt * 15;
-      } else localPos.bob = 0;
+        localPos.moving = true;
+      } else {
+        localPos.moving = false;
+      }
 
       if (now - lastSync > 80) {
         lastSync = now;
         roomRef.child('players/' + mySlot).update({ x:Math.round(localPos.x), y:Math.round(localPos.y), facing:localPos.facing });
       }
+    }
+
+    // Update smooth animation interpolation + footstep dust for ALL players
+    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
+      if (!animState[slot]) animState[slot] = { x:p.x, y:p.y, phase:0, moving:false, dustCd:0 };
+      const st = animState[slot];
+      const tx = Number(slot) === Number(mySlot) ? localPos.x : p.x;
+      const ty = Number(slot) === Number(mySlot) ? localPos.y : p.y;
+      const dx = tx - st.x, dy = ty - st.y;
+      const dist = Math.hypot(dx, dy);
+
+      if (Number(slot) === Number(mySlot)) {
+        st.x = tx; st.y = ty; st.moving = localPos.moving;
+      } else {
+        st.x += dx * Math.min(1, dt * 12);
+        st.y += dy * Math.min(1, dt * 12);
+        st.moving = dist > 2.5;
+      }
+
+      if (p.alive && st.moving) {
+        st.phase += dt * 15;
+        st.dustCd -= dt;
+        if (st.dustCd <= 0) {
+          spawnDust(st.x, st.y);
+          st.dustCd = 0.14;
+        }
+      } else {
+        st.phase = 0;
+      }
+    });
+
+    // Update dust particles
+    for (let i = dustParticles.length - 1; i >= 0; i--) {
+      const d = dustParticles[i];
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      d.life -= dt * 2.4; d.r += dt * 8;
+      if (d.life <= 0) dustParticles.splice(i, 1);
     }
 
     const r = currentRoom(localPos.x, localPos.y);
@@ -940,7 +1015,6 @@
       ctx.drawImage(MAP_IMG, 0, 0, WORLD_W, WORLD_H);
     }
 
-    // Subtle green checkmark glow on completed task departments
     ROOMS.forEach(r => {
       if (r.hasTask && (roomState.tasks || {})[r.id]) {
         ctx.fillStyle = 'rgba(34,197,94,0.18)';
@@ -951,14 +1025,21 @@
       }
     });
 
-    // Players
-    const list = Object.entries(roomState.players || {}).map(([slot, p]) => ({
-      slot, ...p,
-      x: Number(slot) === Number(mySlot) ? localPos.x : p.x,
-      y: Number(slot) === Number(mySlot) ? localPos.y : p.y,
-      facing: Number(slot) === Number(mySlot) ? localPos.facing : (p.facing || 1),
-      bob: Number(slot) === Number(mySlot) ? localPos.bob : 0
-    })).sort((a,b) => a.y - b.y);
+    // Footstep dust puffs
+    dustParticles.forEach(d => {
+      ctx.fillStyle = `rgba(226,232,240,${d.life * 0.55})`;
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI*2); ctx.fill();
+    });
+
+    // Characters sorted by Y
+    const list = Object.entries(roomState.players || {}).map(([slot, p]) => {
+      const st = animState[slot] || { x:p.x, y:p.y, phase:0, moving:false };
+      return {
+        slot, ...p,
+        x: st.x, y: st.y, phase: st.phase, moving: st.moving,
+        facing: Number(slot) === Number(mySlot) ? localPos.facing : (p.facing || 1)
+      };
+    }).sort((a,b) => a.y - b.y);
 
     list.forEach(p => {
       ctx.save(); ctx.translate(p.x, p.y);
@@ -968,37 +1049,71 @@
         ctx.fillText('💔 ' + p.name, 0, -12); ctx.restore(); return;
       }
 
-      ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(0,28,20,7,0,0,Math.PI*2); ctx.fill();
+      // Ground shadow pulses slightly when bouncing
+      const walkBob = p.moving ? Math.abs(Math.sin(p.phase)) * -6 : Math.sin(globalTime * 3 + Number(p.slot)) * 1.5;
+      const tilt = p.moving ? Math.sin(p.phase) * 0.11 : 0;
+      const legSwing = p.moving ? Math.sin(p.phase) * 6 : 0;
+      const breatheX = p.moving ? 1 + Math.sin(p.phase*2)*0.03 : 1;
+      const breatheY = p.moving ? 1 - Math.sin(p.phase*2)*0.03 : 1 + Math.sin(globalTime * 3 + Number(p.slot)) * 0.025;
 
+      ctx.fillStyle = 'rgba(0,0,0,.38)';
+      ctx.beginPath(); ctx.ellipse(0, 28, 20 - (walkBob < -2 ? 3 : 0), 7, 0, 0, Math.PI*2); ctx.fill();
+
+      // Custom PNG from /characters/<name>.png (animated bob + tilt + flip!)
       const charImg = CHAR_IMGS[p.slot];
       if (charImg && charImg.complete && charImg.naturalWidth > 0) {
-        ctx.save(); ctx.translate(0, Math.sin(p.bob || 0) * 3);
-        if (p.facing < 0) ctx.scale(-1, 1);
+        ctx.save();
+        ctx.translate(0, walkBob);
+        ctx.rotate(tilt);
+        ctx.scale((p.facing < 0 ? -1 : 1) * breatheX, breatheY);
         ctx.drawImage(charImg, -30, -38, 60, 68);
         ctx.restore();
-        ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#0f172a';
-        ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(p.name, 0, -44);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(-34,-54,68,18);
+        ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#fff';
+        ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.name, 0, -41);
         ctx.restore(); return;
       }
 
-      ctx.translate(0, Math.sin(p.bob || 0) * 3);
+      // Drawn Among Us-style character with alternating leg swing + bounce + tilt
+      ctx.save();
+      ctx.translate(0, walkBob);
+      ctx.rotate(tilt);
+      ctx.scale(breatheX, breatheY);
+
       ctx.fillStyle = p.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+
+      // Backpack
       ctx.fillRect(p.facing > 0 ? -25 : 15, -10, 10, 28);
-      ctx.beginPath(); ctx.roundRect(-20,-24,40,44,20); ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#0f172a'; ctx.stroke();
-      ctx.fillRect(-15,15,12,11); ctx.fillRect(3,15,12,11);
+      ctx.strokeRect(p.facing > 0 ? -25 : 15, -10, 10, 28);
+
+      // Animated Legs (alternating stride)
+      ctx.beginPath(); ctx.roundRect(-15, 13 + legSwing*0.5, 12, 13, 5); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(3, 13 - legSwing*0.5, 12, 13, 5); ctx.fill(); ctx.stroke();
+
+      // Torso
+      ctx.beginPath(); ctx.roundRect(-20, -24, 40, 42, 20); ctx.fill(); ctx.stroke();
+
+      // Face / Visor
       ctx.save(); ctx.beginPath(); ctx.arc(0,-8,14,0,Math.PI*2); ctx.clip();
       const img = faceImgs[p.slot];
       if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img,-14,-22,28,28);
-      else { ctx.fillStyle='#bae6fd'; ctx.fillRect(-14,-22,28,28); ctx.fillStyle='#0f172a'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center'; ctx.fillText(p.name.slice(0,2).toUpperCase(),0,-4); }
+      else {
+        ctx.fillStyle='#bae6fd'; ctx.fillRect(-14,-22,28,28);
+        ctx.fillStyle='#0f172a'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(p.name.slice(0,2).toUpperCase(), 0, -4);
+      }
       ctx.restore();
       ctx.beginPath(); ctx.arc(0,-8,14,0,Math.PI*2); ctx.strokeStyle='#0f172a'; ctx.lineWidth=2; ctx.stroke();
+      ctx.restore();
 
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(-34,-45,68,18);
+      // Name plate
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-34,-48,68,18);
       ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#fff';
       ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(p.name, 0, -32);
+      ctx.fillText(p.name, 0, -35);
       ctx.restore();
     });
 
