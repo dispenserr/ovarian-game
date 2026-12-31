@@ -261,26 +261,26 @@
     }
     .emoji-btn:active { transform: scale(0.88); }
 
-    /* ALERT TOAST */
+    /* GLOBAL ALERT TOAST (VISIBLE ON ALL SCREENS) */
     #toast {
       position: fixed;
-      top: max(76px, calc(env(safe-area-inset-top) + 64px));
+      top: max(18px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
-      z-index: 40;
-      background: rgba(15,23,42,0.94);
+      z-index: 120;
+      background: rgba(15,23,42,0.96);
       border: 2px solid #22c55e;
       border-radius: 16px;
       padding: 10px 16px;
       font-size: 14px;
       font-weight: 800;
       text-align: center;
-      max-width: 86vw;
+      max-width: 88vw;
       display: none;
       pointer-events: none;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     }
-    #toast.red { border-color: #ef4444; background: rgba(69,10,10,0.95); }
+    #toast.red { border-color: #ef4444; background: rgba(69,10,10,0.97); }
 
     /* ROLE REVEAL SPLASH */
     #roleSplash {
@@ -518,6 +518,9 @@
 </head>
 <body>
 
+  <!-- GLOBAL TOAST -->
+  <div id="toast"></div>
+
   <!-- WELCOME -->
   <section id="welcomeScreen" class="screen active" style="background-image:url('assets/welcome.jpg');">
     <div class="bg-overlay"></div>
@@ -590,6 +593,7 @@
 
       <div class="row">
         <button class="btn green" id="startGameBtn" style="flex:1;">START GAME</button>
+        <button class="btn amber sm" id="soloTestBtn">Test Solo</button>
         <button class="btn slate sm" id="leaveLobbyBtn">Leave</button>
       </div>
     </div>
@@ -611,8 +615,6 @@
       <div id="hudAlive" style="color:#e2e8f0;font-weight:700;">Alive: 10</div>
       <button id="muteBtn" class="btn slate sm" style="margin-top:4px;padding:4px 9px;font-size:11px;">🔊</button>
     </div>
-
-    <div id="toast"></div>
 
     <div id="joyZone"><div id="joyKnob"></div></div>
 
@@ -737,19 +739,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // ---------- iOS SAFARI ZOOM & GESTURE LOCK ----------
+    // ---------- iOS SAFARI PINCH/DOUBLE-TAP ZOOM LOCK (NO CLICK SWALLOWING) ----------
     ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
       document.addEventListener(ev, e => e.preventDefault(), { passive: false });
     });
     document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
-    let lastTouchEndTs = 0;
-    document.addEventListener('touchend', e => {
-      const now = Date.now();
-      const tag = (e.target && e.target.tagName) || '';
-      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-      if (now - lastTouchEndTs <= 300) e.preventDefault();
-      lastTouchEndTs = now;
-    }, { passive: false });
     document.addEventListener('touchstart', e => {
       if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
@@ -787,11 +781,9 @@
     const PLAYER_R = 20;
     const MEETING_SPOT = { x: 1505, y: 815 };
 
-    // Load illustrated map image
     const mapImg = new Image();
     mapImg.src = 'assets/map.jpg';
 
-    // Load permanent friend sprites
     const SPRITES = {};
     NAMES.forEach(n => {
       const im = new Image();
@@ -801,36 +793,36 @@
 
     // ---------- PIXEL-VERIFIED WALKABLES FOR assets/map.jpg (2688x1512) ----------
     const WALKABLES = [
-      { x: 332, y: 245, w: 448, h: 330 },   // Anatomy
-      { x: 372, y: 560, w: 82,  h: 85  },   // Anatomy SW door -> Forensic
-      { x: 590, y: 560, w: 108, h: 120 },   // Anatomy SE door -> West Hall
-      { x: 804, y: 245, w: 390, h: 315 },   // Electrical & O2
-      { x: 922, y: 545, w: 96,  h: 120 },   // Electrical S door -> West Hall
-      { x: 1220, y: 220, w: 575, h: 330 },  // Lecture Hall
-      { x: 1445, y: 530, w: 120, h: 120 },  // Lecture Hall S door -> Common
-      { x: 1825, y: 245, w: 540, h: 295 },  // Central Medical Library
-      { x: 1998, y: 525, w: 96,  h: 130 },  // Library S door -> East Hall
-      { x: 125, y: 615, w: 415, h: 375 },   // Forensic Medicine
-      { x: 525, y: 745, w: 80,  h: 110 },   // Forensic E door -> West Hall
-      { x: 580, y: 625, w: 120, h: 420 },   // West Hall vertical
-      { x: 535, y: 745, w: 690, h: 105 },   // West Hall horizontal -> Common
-      { x: 912, y: 620, w: 120, h: 145 },   // West Hall up -> Electrical
-      { x: 912, y: 830, w: 110, h: 120 },   // West Hall down -> Security
-      { x: 805, y: 925, w: 255, h: 155 },   // Security
-      { x: 1200, y: 690, w: 615, h: 255 },  // Common Room horizontal
-      { x: 1320, y: 605, w: 375, h: 430 },  // Common Room vertical
-      { x: 1445, y: 1020, w: 120, h: 110 }, // Common Room S door -> Dean's
-      { x: 1790, y: 745, w: 220, h: 105 },  // Common Room E -> East Hall
-      { x: 1990, y: 590, w: 130, h: 530 },  // East Hall vertical
-      { x: 2095, y: 710, w: 80,  h: 115 },  // East Hall E door -> Physiology
-      { x: 2155, y: 580, w: 410, h: 330 },  // Physiology & Simulation
-      { x: 2330, y: 895, w: 115, h: 115 },  // Phys S door -> Surgery
-      { x: 330, y: 1045, w: 448, h: 380 },  // Emergency Medicine
-      { x: 804, y: 1105, w: 455, h: 320 },  // Pharmacology
-      { x: 1235, y: 1230, w: 70,  h: 95 },  // Pharm <-> Dean passage
-      { x: 1280, y: 1105, w: 400, h: 320 }, // Dean's Office
-      { x: 1702, y: 1105, w: 425, h: 320 }, // Pathology
-      { x: 2155, y: 980, w: 410, h: 300 }   // Surgery / OR
+      { x: 332, y: 245, w: 448, h: 330 },
+      { x: 372, y: 560, w: 82,  h: 85  },
+      { x: 590, y: 560, w: 108, h: 120 },
+      { x: 804, y: 245, w: 390, h: 315 },
+      { x: 922, y: 545, w: 96,  h: 120 },
+      { x: 1220, y: 220, w: 575, h: 330 },
+      { x: 1445, y: 530, w: 120, h: 120 },
+      { x: 1825, y: 245, w: 540, h: 295 },
+      { x: 1998, y: 525, w: 96,  h: 130 },
+      { x: 125, y: 615, w: 415, h: 375 },
+      { x: 525, y: 745, w: 80,  h: 110 },
+      { x: 580, y: 625, w: 120, h: 420 },
+      { x: 535, y: 745, w: 690, h: 105 },
+      { x: 912, y: 620, w: 120, h: 145 },
+      { x: 912, y: 830, w: 110, h: 120 },
+      { x: 805, y: 925, w: 255, h: 155 },
+      { x: 1200, y: 690, w: 615, h: 255 },
+      { x: 1320, y: 605, w: 375, h: 430 },
+      { x: 1445, y: 1020, w: 120, h: 110 },
+      { x: 1790, y: 745, w: 220, h: 105 },
+      { x: 1990, y: 590, w: 130, h: 530 },
+      { x: 2095, y: 710, w: 80,  h: 115 },
+      { x: 2155, y: 580, w: 410, h: 330 },
+      { x: 2330, y: 895, w: 115, h: 115 },
+      { x: 330, y: 1045, w: 448, h: 380 },
+      { x: 804, y: 1105, w: 455, h: 320 },
+      { x: 1235, y: 1230, w: 70,  h: 95 },
+      { x: 1280, y: 1105, w: 400, h: 320 },
+      { x: 1702, y: 1105, w: 425, h: 320 },
+      { x: 2155, y: 980, w: 410, h: 300 }
     ];
 
     const ROOM_LABELS = [
@@ -944,8 +936,8 @@
     let lastBookFxSeen = {};
     let floatingClouds = [];
     let dustParticles = [];
-    let playerMotion = {}; // tracks remote moving state & last dust spawn
-    let blackoutFade = 0;  // smooth 0..1 flashlight blackout transition
+    let playerMotion = {};
+    let blackoutFade = 0;
     let joyVec = { x: 0, y: 0 };
     let keysDown = {};
     let toastTimer = null;
@@ -981,27 +973,27 @@
 
     // ---------- ROLE REVEAL SPLASH ----------
     function triggerRoleReveal(imp, playerName) {
-      const sp = $('roleSplash');
-      const sprite = $('roleSplashSprite');
-      const title = $('roleSplashTitle');
-      const sub = $('roleSplashSub');
-      sp.className = 'active ' + (imp ? 'betrayer' : 'loyal');
-      sprite.src = `characters/${playerName.toLowerCase()}.png`;
-      sprite.onerror = () => { sprite.style.display = 'none'; };
-      sprite.style.display = 'block';
-      if (imp) {
-        title.textContent = 'OVARIAN BETRAYER';
-        title.style.color = '#f87171';
-        sub.textContent = 'Eliminate members, slip through vents, and erase their signed logbooks before they finish.';
-      } else {
-        title.textContent = 'LOYAL MEMBER';
-        title.style.color = '#4ade80';
-        sub.textContent = 'Complete all 10 BMCH logbooks, survive the blackouts, and expose the Betrayer!';
-      }
-      sfxRoleReveal(imp);
-      setTimeout(() => {
-        sp.classList.remove('active');
-      }, 3200);
+      try {
+        const sp = $('roleSplash');
+        const sprite = $('roleSplashSprite');
+        const title = $('roleSplashTitle');
+        const sub = $('roleSplashSub');
+        sp.className = 'active ' + (imp ? 'betrayer' : 'loyal');
+        sprite.src = `characters/${playerName.toLowerCase()}.png`;
+        sprite.onerror = () => { sprite.style.display = 'none'; };
+        sprite.style.display = 'block';
+        if (imp) {
+          title.textContent = 'OVARIAN BETRAYER';
+          title.style.color = '#f87171';
+          sub.textContent = 'Eliminate members, slip through vents, and erase their signed logbooks before they finish.';
+        } else {
+          title.textContent = 'LOYAL MEMBER';
+          title.style.color = '#4ade80';
+          sub.textContent = 'Complete all 10 BMCH logbooks, survive the blackouts, and expose the Betrayer!';
+        }
+        sfxRoleReveal(imp);
+        setTimeout(() => sp.classList.remove('active'), 3200);
+      } catch {}
     }
 
     // ---------- DUST PARTICLES ----------
@@ -1056,6 +1048,8 @@
           }
         }
         onRoomUpdate();
+      }, err => {
+        showToast('Sync error: ' + err.message, true);
       });
     }
 
@@ -1076,6 +1070,8 @@
         mySlot = null;
         attachRoom(code);
         showScreen('lobbyScreen');
+      }).catch(err => {
+        showToast('Could not create room: ' + err.message, true);
       });
     }
 
@@ -1086,7 +1082,7 @@
         mySlot = null;
         attachRoom(code);
         showScreen('lobbyScreen');
-      });
+      }).catch(err => showToast('Join failed: ' + err.message, true));
     }
 
     function claimSlot(slot) {
@@ -1110,18 +1106,24 @@
         facing: 1,
         alive: true,
         lastBeat: Date.now()
-      });
+      }).catch(err => showToast('Pick failed: ' + err.message, true));
     }
 
-    function startGame() {
-      if (!roomRef || !roomData || !isHost()) return;
+    function startGame(allowSolo = false) {
+      unlockAudio();
+      if (!roomRef || !roomData) return showToast('Not connected to room yet', true);
+      if (!isHost()) return showToast('Only the host can start the game', true);
       const activeSlots = Object.keys(roomData.players || {}).map(Number);
-      if (activeSlots.length < 2) return showToast('Need at least 2 players!', true);
-      const impSlot = activeSlots[Math.floor(Math.random() * activeSlots.length)];
+      if (activeSlots.length === 0) return showToast('Tap your name first!', true);
+      if (!allowSolo && activeSlots.length < 2) {
+        return showToast('Need at least 2 players (or tap Test Solo)!', true);
+      }
+      const impSlot = allowSolo ? -1 : activeSlots[Math.floor(Math.random() * activeSlots.length)];
       const now = Date.now();
       const s = roomData.settings || { lightsCycle: 10, killCooldown: 12, walkSpeed: 10 };
       const updates = {
         phase: 'playing',
+        soloMode: !!allowSolo,
         gameId: 'g_' + now,
         impostorSlot: impSlot,
         tasks: {},
@@ -1145,7 +1147,7 @@
         updates[`players/${slot}/y`] = Math.round(MEETING_SPOT.y + Math.sin(ang) * 95);
         updates[`stats/${slot}`] = { tasks: 0, sabotages: 0, kills: 0, votes: 0 };
       });
-      roomRef.update(updates);
+      roomRef.update(updates).catch(err => showToast('Start failed: ' + err.message, true));
     }
 
     // ---------- ON ROOM UPDATE ----------
@@ -1155,6 +1157,7 @@
       $('hostTag').textContent = isHost() ? 'HOST' : 'PLAYER';
       $('hostSettings').style.display = (isHost() && roomData.phase === 'lobby') ? 'block' : 'none';
       $('startGameBtn').style.display = isHost() ? 'inline-flex' : 'none';
+      $('soloTestBtn').style.display = isHost() ? 'inline-flex' : 'none';
 
       const st = roomData.settings || { lightsCycle: 10, killCooldown: 12, walkSpeed: 10 };
       $('lblLights').textContent = st.lightsCycle + 's';
@@ -1175,11 +1178,10 @@
       } else if (roomData.phase === 'playing') {
         showScreen('gameScreen');
         $('meetingModal').classList.remove('active');
-        // Show role reveal splash once per new game
         if (roomData.gameId && roomData.gameId !== lastRevealGameId && myPlayer()) {
           lastRevealGameId = roomData.gameId;
-          localX = myPlayer().x;
-          localY = myPlayer().y;
+          localX = myPlayer().x ?? MEETING_SPOT.x;
+          localY = myPlayer().y ?? (MEETING_SPOT.y + 120);
           triggerRoleReveal(isImpostor(), myPlayer().name);
         }
         if (!loopStarted) { loopStarted = true; requestAnimationFrame(gameLoop); }
@@ -1278,6 +1280,7 @@
     }
 
     function checkWinConditions() {
+      if (roomData.soloMode) return;
       const ps = roomData.players || {};
       const slots = Object.keys(ps).map(Number);
       if (slots.length < 2) return;
@@ -1530,13 +1533,11 @@
       c.save();
       c.globalAlpha = isGhost ? 0.48 : 1;
 
-      // Grounded dynamic shadow
       c.fillStyle = isGhost ? 'rgba(99,102,241,0.22)' : 'rgba(0,0,0,0.40)';
       c.beginPath();
       c.ellipse(x, y + 20, 19 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
       c.fill();
 
-      // Sprite with walk bob & slight tilt
       const img = SPRITES[p.name];
       c.save();
       c.translate(x, y - bob);
@@ -1555,7 +1556,6 @@
       }
       c.restore();
 
-      // Nameplate
       c.font = 'bold 12px -apple-system, sans-serif';
       c.textAlign = 'center';
       c.fillStyle = 'rgba(15,23,42,0.78)';
@@ -1564,7 +1564,6 @@
       c.fillStyle = isGhost ? '#c7d2fe' : '#fde047';
       c.fillText(p.name, x, y - 41 - bob * 0.5);
 
-      // Emoji reaction
       if (p.react && p.react.ts && (now - p.react.ts < 2800)) {
         const floatY = y - 66 - ((now - p.react.ts) / 2800) * 18;
         c.font = '24px sans-serif';
@@ -1625,7 +1624,6 @@
           localMoving = false;
         }
 
-        // Local footstep dust
         if (localMoving && !meGhost) {
           const pm = playerMotion[mySlot] || { lastDust: 0 };
           if (now - pm.lastDust > 110) {
@@ -1635,7 +1633,6 @@
           playerMotion[mySlot] = pm;
         }
 
-        // Sync position & heartbeat
         if (mySlot !== null && now - lastSyncTs > 95) {
           lastSyncTs = now;
           roomRef.child(`players/${mySlot}`).update({
@@ -1646,7 +1643,6 @@
           });
         }
 
-        // Host failover check
         if (roomData.players && now - lastBeatTs > 2500) {
           lastBeatTs = now;
           const hostEntry = Object.values(roomData.players).find(p => p && p.owner === roomData.hostId);
@@ -1656,7 +1652,6 @@
           }
         }
 
-        // Host auto lights-out cycle
         if (isHost()) {
           const cycleMs = (((roomData.settings && roomData.settings.lightsCycle) || 10) * 1000);
           if (roomData.lightsOutEndsAt && now > roomData.lightsOutEndsAt) {
@@ -1666,12 +1661,10 @@
           }
         }
 
-        // Smooth flashlight blackout target
         const darkOn = roomData.lightsOutEndsAt && now < roomData.lightsOutEndsAt;
         const targetBlack = (darkOn && me && me.alive && !isImpostor()) ? 1 : 0;
         blackoutFade += (targetBlack - blackoutFade) * Math.min(1, dt * 5.5);
 
-        // HUD updates
         const doneCount = Object.keys(roomData.tasks || {}).filter(k => roomData.tasks[k]).length;
         const rName = currentRoomName(localX, localY);
         const roleTxt = meGhost ? '<span class="role-badge role-ghost">Ghost</span>' : (isImpostor() ? '<span class="role-badge role-betrayer">Betrayer</span>' : '<span class="role-badge role-loyal">Loyal</span>');
@@ -1683,7 +1676,6 @@
         const aliveCount = Object.values(roomData.players || {}).filter(p => p && p.alive).length;
         $('hudAlive').textContent = `Alive: ${aliveCount}`;
 
-        // Contextual buttons
         const nearBook = TASK_ROOMS.find(r => dist(localX, localY, r.bx, r.by) < 72);
         const showBook = nearBook && me && me.alive && (!isImpostor() ? !(roomData.tasks && roomData.tasks[nearBook.id]) : !!(roomData.tasks && roomData.tasks[nearBook.id]));
         $('useBookBtn').style.display = showBook ? 'inline-flex' : 'none';
@@ -1713,7 +1705,6 @@
           $('killBtn').style.display = 'none';
         }
 
-        // Render canvas
         const vw = window.innerWidth, vh = window.innerHeight;
         ctx.clearRect(0, 0, vw, vh);
         ctx.fillStyle = '#0f172a';
@@ -1725,11 +1716,8 @@
         ctx.save();
         ctx.translate(-camX, -camY);
 
-        if (mapImg.complete && mapImg.naturalWidth > 0) {
-          ctx.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
-        }
+        if (mapImg.complete && mapImg.naturalWidth > 0) ctx.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
 
-        // Subtle doorway indicator for Pharmacology <-> Dean passage
         ctx.fillStyle = 'rgba(251,191,36,0.32)';
         ctx.fillRect(1235, 1230, 70, 95);
         ctx.font = 'bold 14px sans-serif';
@@ -1737,14 +1725,12 @@
         ctx.fillStyle = '#fef08a';
         ctx.fillText('⇄', 1270, 1282);
 
-        // Books
         TASK_ROOMS.forEach(r => {
           const done = !!(roomData.tasks && roomData.tasks[r.id]);
           const hp = (roomData.taskHp && roomData.taskHp[r.id] !== undefined) ? roomData.taskHp[r.id] : 10;
           drawBookIcon(ctx, r, done, hp);
         });
 
-        // Bodies (spilled chai)
         if (roomData.bodies) {
           Object.values(roomData.bodies).forEach(b => {
             if (!b) return;
@@ -1757,7 +1743,6 @@
           });
         }
 
-        // Footstep dust particles (under characters)
         dustParticles = dustParticles.filter(d => now - d.born < d.life);
         dustParticles.forEach(d => {
           const t = (now - d.born) / d.life;
@@ -1772,7 +1757,6 @@
           ctx.restore();
         });
 
-        // Players (sorted by Y for clean depth overlap)
         const ps = roomData.players || {};
         const drawList = Object.entries(ps)
           .filter(([k, p]) => p && (p.alive || meGhost))
@@ -1805,7 +1789,6 @@
           drawPlayerSprite(ctx, item.p, item.px, item.py, item.pf, !item.p.alive, item.moving, item.slot * 1.1);
         });
 
-        // Floating book text clouds
         floatingClouds = floatingClouds.filter(f => now - f.born < 2200);
         floatingClouds.forEach(f => {
           const age = (now - f.born) / 2200;
@@ -1829,7 +1812,6 @@
 
         ctx.restore();
 
-        // ---------- FLASHLIGHT BLACKOUT CONE (Screen Space) ----------
         if (blackoutFade > 0.02) {
           const sx = localX - camX;
           const sy = localY - camY;
@@ -1951,7 +1933,8 @@
     $('backWelcomeBtn').onclick = () => showScreen('welcomeScreen');
     $('createRoomBtn').onclick = createRoom;
     $('joinRoomBtn').onclick = () => joinRoom($('roomCodeInput').value.trim());
-    $('startGameBtn').onclick = startGame;
+    $('startGameBtn').onclick = () => startGame(false);
+    $('soloTestBtn').onclick = () => startGame(true);
     $('leaveLobbyBtn').onclick = () => { if (roomRef) roomRef.off(); showScreen('welcomeScreen'); };
     $('playAgainBtn').onclick = () => { if (isHost()) roomRef.update({ phase: 'lobby', tasks: {}, taskHp: {}, bodies: {}, votes: {}, eject: null }); };
     $('homeBtn').onclick = () => { if (roomRef) roomRef.off(); showScreen('welcomeScreen'); };
