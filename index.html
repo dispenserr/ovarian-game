@@ -91,7 +91,7 @@
     .p-card.mine { border-color:var(--ok); box-shadow:0 0 14px rgba(34,197,94,.45); }
     .p-card.taken { opacity:.55; border-color:#f59e0b; }
     .p-avatar {
-      width:50px; height:50px; border-radius:50%; margin:0 auto 5px;
+      width:54px; height:54px; border-radius:50%; margin:0 auto 5px;
       display:flex; align-items:center; justify-content:center;
       font-weight:800; color:#0f172a; overflow:hidden; border:2px solid #fff;
     }
@@ -177,7 +177,7 @@
     .vote-card.dead { opacity:.38; pointer-events:none; }
     .vote-card.voted { border-color:var(--ok); box-shadow:0 0 10px rgba(34,197,94,.4); }
     .vote-card img, .mini-av {
-      width:36px; height:36px; border-radius:50%; object-fit:cover; flex-shrink:0;
+      width:38px; height:38px; border-radius:50%; object-fit:cover; flex-shrink:0;
       display:flex; align-items:center; justify-content:center; font-weight:800; color:#0f172a;
     }
     .fx-layer { position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden; }
@@ -194,12 +194,8 @@
     <p style="max-width:320px;margin:10px 0 22px;font-size:14px;color:#cbd5e1;">
       9 Loyal Ovarian Members.<br/>1 Dramatic Ovarian Betrayer.<br/>One corridor full of dangerous gossip.
     </p>
-    <button id="playWelcomeBtn" class="btn-pink pulse-btn" style="font-size:18px;padding:16px 46px;border-radius:99px;">
-      PLAY
-    </button>
-    <button id="muteWelcomeBtn" class="btn-dark" style="margin-top:16px;padding:8px 16px;font-size:12px;">
-      Sound: ON 🔊
-    </button>
+    <button id="playWelcomeBtn" class="btn-pink pulse-btn" style="font-size:18px;padding:16px 46px;border-radius:99px;">PLAY</button>
+    <button id="muteWelcomeBtn" class="btn-dark" style="margin-top:16px;padding:8px 16px;font-size:12px;">Sound: ON 🔊</button>
   </section>
 
   <!-- 2. INSTRUCTIONS MODAL -->
@@ -207,14 +203,12 @@
     <div class="modal-card" style="text-align:left;">
       <h2 style="color:#f472b6;text-align:center;">📜 The Sacred Gossip Rules</h2>
       <ul style="font-size:13px;line-height:1.6;color:#e2e8f0;padding-left:18px;margin:12px 0;">
-        <li><strong>9 Loyal Ovarian Members:</strong> Complete all <strong>10 Department Tasks</strong> (they only appear <em>after</em> you walk through the room’s door!) or vote out the Betrayer.</li>
-        <li><strong>1 Ovarian Betrayer:</strong> You are a disloyal gossip snake 🐍. When the lights go out, you can still see! Tap <strong>BETRAY</strong> near someone to eliminate them, then run away acting innocent.</li>
-        <li><strong>Auto Lights Out:</strong> Every <strong>10 seconds</strong>, the college goes pitch black for <strong>5 seconds</strong>! If someone got betrayed, an <strong>Emergency Meeting</strong> starts immediately. If nobody died, everyone breathes safely.</li>
+        <li><strong>9 Loyal Ovarian Members:</strong> Complete all <strong>10 Department Tasks</strong> (visible only <em>after</em> you walk through the room’s door!) or vote out the Betrayer.</li>
+        <li><strong>1 Ovarian Betrayer:</strong> When the lights go out, you can still see! Tap <strong>BETRAY</strong> near someone, then sprint away acting innocent.</li>
+        <li><strong>Auto Lights Out:</strong> Every <strong>10 seconds</strong>, the college goes pitch black for <strong>5 seconds</strong>! If someone died, an <strong>Emergency Meeting</strong> starts immediately.</li>
         <li><strong>Common Room Map:</strong> Walk to the center <strong>Common Room</strong> and tap <strong>OPEN MAP</strong> to see every friend’s live position!</li>
       </ul>
-      <button id="closeInstructionsBtn" class="btn-green" style="width:100%;font-size:15px;">
-        Close Instructions & Enter
-      </button>
+      <button id="closeInstructionsBtn" class="btn-green" style="width:100%;font-size:15px;">Close Instructions & Enter</button>
     </div>
   </div>
 
@@ -232,7 +226,7 @@
   <!-- 4. SELECT YOURSELF (LOBBY) -->
   <section id="lobbyScreen" class="screen">
     <h2 style="color:#38bdf8;">Room: <span id="lobbyCode">----</span></h2>
-    <p>Tap your name to select yourself & upload your real face!</p>
+    <p>Tap your name to select yourself. Permanent designs load from <code>characters/</code> automatically!</p>
     <div id="playerGrid" class="grid-players"></div>
     <div class="row">
       <button id="startBtn" class="btn-green" disabled>START GAME (Host)</button>
@@ -353,7 +347,15 @@
     '#ec4899','#14b8a6','#eab308','#64748b','#f97316'
   ];
 
-  // === AUDIO ENGINE (Overdramatic SFX & Music) ===
+  // Preload permanent character PNGs from /characters/<lowercase_name>.png
+  const CHAR_IMGS = {};
+  NAMES.forEach((name, idx) => {
+    const img = new Image();
+    img.src = `characters/${name.toLowerCase()}.png`;
+    CHAR_IMGS[idx] = img;
+  });
+
+  // === AUDIO ENGINE ===
   let audioCtx = null, muted = false;
   function getCtx() {
     if (muted) return null;
@@ -378,21 +380,12 @@
     betrayerRole: () => [146,138,110,98].forEach((f,i) => note(f, 0.5, 'sawtooth', 0.05, i*0.14)),
     lightsOff: () => { note(220, 0.35, 'sawtooth', 0.05, 0); note(110, 0.45, 'triangle', 0.07, 0.15); },
     lightsOn: () => { note(440, 0.12, 'sine', 0.08, 0); note(660, 0.18, 'sine', 0.06, 0.07); },
-    betray: () => {
-      note(165, 0.25, 'sawtooth', 0.09, 0);
-      note(155, 0.28, 'sawtooth', 0.09, 0.18);
-      note(110, 0.65, 'sawtooth', 0.11, 0.38);
-    },
+    betray: () => { note(165,0.25,'sawtooth',0.09,0); note(155,0.28,'sawtooth',0.09,0.18); note(110,0.65,'sawtooth',0.11,0.38); },
     taskDone: () => [523,659,784,1046].forEach((f,i) => note(f, 0.22, 'sine', 0.08, i*0.08)),
-    wrong: () => { note(180, 0.2, 'square', 0.06, 0); note(140, 0.25, 'square', 0.06, 0.12); },
-    alarm: () => { for (let i=0; i<3; i++) { note(720, 0.22, 'sawtooth', 0.06, i*0.35); note(520, 0.22, 'sawtooth', 0.06, i*0.35+0.16); } },
-    winMusic: () => {
-      const seq = [523,523,659,784,659,784,1046];
-      seq.forEach((f,i) => note(f, i===6?0.9:0.22, 'triangle', 0.1, i*0.14));
-    },
-    loseMusic: () => {
-      [392,370,349,311,262].forEach((f,i) => note(f, i===4?1.1:0.35, 'sawtooth', 0.06, i*0.28));
-    }
+    wrong: () => { note(180,0.2,'square',0.06,0); note(140,0.25,'square',0.06,0.12); },
+    alarm: () => { for (let i=0;i<3;i++){ note(720,0.22,'sawtooth',0.06,i*0.35); note(520,0.22,'sawtooth',0.06,i*0.35+0.16); } },
+    winMusic: () => [523,523,659,784,659,784,1046].forEach((f,i) => note(f, i===6?0.9:0.22, 'triangle', 0.1, i*0.14)),
+    loseMusic: () => [392,370,349,311,262].forEach((f,i) => note(f, i===4?1.1:0.35, 'sawtooth', 0.06, i*0.28))
   };
 
   function toggleMute() {
@@ -403,7 +396,6 @@
   document.getElementById('muteWelcomeBtn').onclick = toggleMute;
   document.getElementById('hudMuteBtn').onclick = toggleMute;
 
-  // Dramatic floating emoji burst
   function burstEmojis(emojis, count = 16) {
     const layer = document.getElementById('fxLayer');
     for (let i = 0; i < count; i++) {
@@ -423,22 +415,17 @@
     document.body.classList.add('shake-now');
   }
 
-  // === SEPARATE ROOMS + SMALL CORRIDORS + DOORS (NO single big box!) ===
+  // === SEPARATE ROOMS + SMALL CORRIDORS + DOORS ===
   const WORLD_W = 2200, WORLD_H = 1480;
-
-  // 10 Task Rooms + 3 No-Task Rooms + 1 Central Common Room
   const ROOMS = [
-    // Central Common Room (has the Live Map Table!)
     { id:'common', name:'Common Room', hasTask:false, x:920, y:600, w:360, h:280, col:'#e8dfd1', doorSides:['top','bottom','left','right'], isCommon:true },
-
-    // Top Row (4 Task Departments)
-    { id:'anat', name:'Anatomy',      hasTask:true, x:120,  y:100, w:300, h:230, col:'#d8cfc2', doorSides:['bottom'],
+    { id:'anat', name:'Anatomy', hasTask:true, x:120, y:100, w:300, h:230, col:'#d8cfc2', doorSides:['bottom'],
       tasks:[
         { q:'Bones in the adult human skull (axial):', o:['22','28','14','33'], a:'22' },
         { q:'Longest bone in the human body:', o:['Tibia','Femur','Humerus','Radius'], a:'Femur' },
         { q:'Which nerve causes “Saturday night palsy”?', o:['Ulnar','Median','Radial','Sciatic'], a:'Radial' }
       ]},
-    { id:'phys', name:'Physiology',   hasTask:true, x:640,  y:100, w:300, h:230, col:'#cbd9e6', doorSides:['bottom'],
+    { id:'phys', name:'Physiology', hasTask:true, x:640, y:100, w:300, h:230, col:'#cbd9e6', doorSides:['bottom'],
       tasks:[
         { q:'Normal adult resting heart rate (bpm):', o:['40–50','60–100','110–130','130–160'], a:'60–100' },
         { q:'Primary pacemaker of the human heart:', o:['AV node','SA node','Purkinje','His bundle'], a:'SA node' },
@@ -456,46 +443,40 @@
         { q:'“Grape-like clusters” on Gram stain:', o:['Streptococci','Staphylococci','Bacilli','Vibrio'], a:'Staphylococci' },
         { q:'Most common cause of UTI:', o:['E. coli','S. aureus','Candida','HSV'], a:'E. coli' }
       ]},
-
-    // Left Wing (1 Task Dept + 1 No-Task Library)
     { id:'phar', name:'Pharmacology', hasTask:true, x:120, y:560, w:280, h:250, col:'#e1d1d9', doorSides:['right'],
       tasks:[
         { q:'Antidote for opioid overdose:', o:['Atropine','Naloxone','Protamine','NAC'], a:'Naloxone' },
         { q:'Drug of choice for anaphylaxis:', o:['Cetirizine','Adrenaline','Aspirin','Diazepam'], a:'Adrenaline' },
         { q:'Antidote for paracetamol toxicity:', o:['NAC','Vitamin K','Flumazenil','Atropine'], a:'NAC' }
       ]},
-    { id:'lib',  name:'Library',      hasTask:false, x:120, y:900, w:280, h:190, col:'#dfd3c3', doorSides:['right'] },
-
-    // Right Wing (1 Task Dept + 2 No-Task Rooms)
-    { id:'path', name:'Pathology',    hasTask:true, x:1760, y:560, w:280, h:250, col:'#dcd1e8', doorSides:['left'],
+    { id:'lib', name:'Library', hasTask:false, x:120, y:900, w:280, h:190, col:'#dfd3c3', doorSides:['right'] },
+    { id:'path', name:'Pathology', hasTask:true, x:1760, y:560, w:280, h:250, col:'#dcd1e8', doorSides:['left'],
       tasks:[
         { q:'Classic cell in Hodgkin lymphoma:', o:['Reed-Sternberg','Kupffer','Betz','Goblet'], a:'Reed-Sternberg' },
         { q:'“Nutmeg liver” is seen in:', o:['Viral hepatitis','Chronic venous congestion','Cirrhosis','Fatty liver'], a:'Chronic venous congestion' },
         { q:'Caseating necrosis is classic for:', o:['Infarction','Tuberculosis','Pancreatitis','Gout'], a:'Tuberculosis' }
       ]},
     { id:'cant', name:'Canteen (Tea Stall)', hasTask:false, x:1760, y:900, w:280, h:190, col:'#f0dfcc', doorSides:['left'] },
-    { id:'hall', name:'Lecture Hall',        hasTask:false, x:1760, y:390, w:280, h:120, col:'#d5e0e6', doorSides:['left'] },
-
-    // Bottom Row (4 Task Departments)
-    { id:'med',  name:'Medicine',     hasTask:true, x:120,  y:1170, w:300, h:220, col:'#cadce3', doorSides:['top'],
+    { id:'hall', name:'Lecture Hall', hasTask:false, x:1760, y:390, w:280, h:120, col:'#d5e0e6', doorSides:['left'] },
+    { id:'med', name:'Medicine', hasTask:true, x:120, y:1170, w:300, h:220, col:'#cadce3', doorSides:['top'],
       tasks:[
         { q:'Normal fasting blood glucose (mg/dL):', o:['< 100','140–180','> 200','30–50'], a:'< 100' },
         { q:'Which vitamin helps blood clotting?', o:['Vit A','Vit K','Vit D','Vit B12'], a:'Vit K' },
         { q:'Normal adult respiratory rate (/min):', o:['4–8','12–20','30–40','45–55'], a:'12–20' }
       ]},
-    { id:'surg', name:'Surgery',      hasTask:true, x:640,  y:1170, w:300, h:220, col:'#b9d4db', doorSides:['top'],
+    { id:'surg', name:'Surgery', hasTask:true, x:640, y:1170, w:300, h:220, col:'#b9d4db', doorSides:['top'],
       tasks:[
         { q:'Sterilize surgical instruments with:', o:['Autoclave','Freezer','Paint','Fan'], a:'Autoclave' },
         { q:'McBurney’s point tenderness suggests:', o:['Appendicitis','Gastritis','Gallstone','UTI'], a:'Appendicitis' },
         { q:'Classic triangle for gallbladder surgery:', o:['Calot’s','Femoral','Hesselbach’s','Scarpa’s'], a:'Calot’s' }
       ]},
-    { id:'peds', name:'Pediatrics',   hasTask:true, x:1160, y:1170, w:300, h:220, col:'#d8e6cc', doorSides:['top'],
+    { id:'peds', name:'Pediatrics', hasTask:true, x:1160, y:1170, w:300, h:220, col:'#d8e6cc', doorSides:['top'],
       tasks:[
         { q:'BCG vaccine protects against:', o:['Polio','Tuberculosis','Measles','Tetanus'], a:'Tuberculosis' },
         { q:'Koplik spots are seen in:', o:['Mumps','Measles','Rubella','Chickenpox'], a:'Measles' },
         { q:'ORS primarily treats:', o:['Fever','Dehydration','Rash','Cough'], a:'Dehydration' }
       ]},
-    { id:'emer', name:'Emergency',    hasTask:true, x:1720, y:1170, w:300, h:220, col:'#e6cccc', doorSides:['top'],
+    { id:'emer', name:'Emergency', hasTask:true, x:1720, y:1170, w:300, h:220, col:'#e6cccc', doorSides:['top'],
       tasks:[
         { q:'CPR chest compression rate/min:', o:['60–80','100–120','150–170','40–50'], a:'100–120' },
         { q:'First step in airway emergency:', o:['X-ray','Check airway','Give water','Take BP'], a:'Check airway' },
@@ -503,30 +484,24 @@
       ]}
   ];
 
-  // Small connecting corridors & doorways (player can ONLY walk inside Rooms + Corridors!)
   const CORRIDORS = [
-    // Main outer loop ring
-    { x:470, y:390, w:1210, h:95 },   // North corridor
-    { x:470, y:1005, w:1210, h:95 },  // South corridor
-    { x:470, y:390, w:95, h:710 },    // West corridor
-    { x:1585, y:390, w:95, h:710 },   // East corridor
-    // Spokes connecting Common Room to outer ring
-    { x:1055, y:485, w:90, h:115 },   // Common North spoke
-    { x:1055, y:880, w:90, h:125 },   // Common South spoke
-    { x:565, y:695, w:355, h:90 },    // Common West spoke
-    { x:1280, y:695, w:305, h:90 },   // Common East spoke
-    // Doorways to Top rooms
-    { x:230, y:330, w:80, h:110 }, { x:470, y:390, w:80, h:50 }, // bridge Anat
+    { x:470, y:390, w:1210, h:95 },
+    { x:470, y:1005, w:1210, h:95 },
+    { x:470, y:390, w:95, h:710 },
+    { x:1585, y:390, w:95, h:710 },
+    { x:1055, y:485, w:90, h:115 },
+    { x:1055, y:880, w:90, h:125 },
+    { x:565, y:695, w:355, h:90 },
+    { x:1280, y:695, w:305, h:90 },
+    { x:230, y:330, w:80, h:110 }, { x:470, y:390, w:80, h:50 },
     { x:230, y:390, w:260, h:70 },
     { x:750, y:330, w:80, h:60 },
     { x:1270, y:330, w:80, h:60 },
     { x:1830, y:330, w:80, h:110 }, { x:1660, y:390, w:250, h:70 },
-    // Doorways to Bottom rooms
     { x:230, y:1030, w:260, h:70 }, { x:230, y:1090, w:80, h:80 },
     { x:750, y:1100, w:80, h:70 },
     { x:1270, y:1100, w:80, h:70 },
     { x:1660, y:1030, w:250, h:70 }, { x:1830, y:1090, w:80, h:80 },
-    // Doorways to Left & Right rooms
     { x:400, y:645, w:70, h:80 },
     { x:400, y:955, w:70, h:80 },
     { x:1680, y:645, w:80, h:80 },
@@ -538,12 +513,10 @@
     ...ROOMS.map(r => ({ x:r.x+16, y:r.y+16, w:r.w-32, h:r.h-32 })),
     ...CORRIDORS
   ];
-
   function canWalkAt(x, y) {
     return WALKABLES.some(w => x >= w.x && x <= w.x + w.w && y >= w.y && y <= w.y + w.h);
   }
 
-  // Corridor props (BMW bins, stretchers, water coolers, plants, benches, fire extinguishers)
   const PROPS = [
     { type:'bench', x:700, y:415 }, { type:'bench', x:1400, y:415 },
     { type:'bench', x:700, y:1075 }, { type:'bench', x:1400, y:1075 },
@@ -567,8 +540,7 @@
   let faceImgs = {};
   let localPos = { x:1100, y:740, facing:1, bob:0 };
   let lastSync = 0, myVoted = false, animId = null, lastFrame = 0;
-  let lastHandledLightsEnd = 0, lastAllClearSeen = 0, lightsInterval = null;
-  let wasInDark = false;
+  let lastHandledLightsEnd = 0, lastAllClearSeen = 0, lightsInterval = null, wasInDark = false;
 
   const keys = {}; let joyVec = { x:0, y:0 };
   const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d');
@@ -588,21 +560,24 @@
     bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
   }
 
+  function avatarMarkup(name, idx, uploadedPhoto) {
+    if (uploadedPhoto) return `<img src="${uploadedPhoto}" alt="${name}" />`;
+    const customSrc = `characters/${name.toLowerCase()}.png`;
+    return `<img src="${customSrc}" alt="${name}" onerror="this.replaceWith(document.createTextNode('${name.slice(0,2).toUpperCase()}'))" />`;
+  }
+
   // === WELCOME → INSTRUCTIONS → ROOM CODE ===
   document.getElementById('playWelcomeBtn').onclick = () => {
-    SFX.pop();
-    document.getElementById('instructionsModal').classList.add('active');
+    SFX.pop(); document.getElementById('instructionsModal').classList.add('active');
   };
   document.getElementById('closeInstructionsBtn').onclick = () => {
-    SFX.pop();
-    document.getElementById('instructionsModal').classList.remove('active');
+    SFX.pop(); document.getElementById('instructionsModal').classList.remove('active');
     showScreen('roomScreen');
   };
 
   // === ROOM CONNECTION ===
   document.getElementById('createRoomBtn').onclick = () => {
-    SFX.pop();
-    connectRoom(String(Math.floor(1000 + Math.random() * 9000)), true);
+    SFX.pop(); connectRoom(String(Math.floor(1000 + Math.random() * 9000)), true);
   };
   document.getElementById('joinRoomBtn').onclick = () => {
     SFX.pop();
@@ -642,15 +617,13 @@
       document.getElementById('lightsOutOverlay').classList.remove('active');
     } else if (p === 'playing' && prevPhase !== 'playing') {
       if (mySlot === null) return;
-      if (prevPhase === 'meeting') {
-        myVoted = false; showScreen('gameScreen'); updateGameHUD(); return;
-      }
+      if (prevPhase === 'meeting') { myVoted = false; showScreen('gameScreen'); updateGameHUD(); return; }
       const isImp = Number(mySlot) === Number(roomState.impostorSlot);
       document.getElementById('roleEmoji').textContent = isImp ? '🐍' : '👑';
       document.getElementById('roleTitle').textContent = isImp ? 'OVARIAN BETRAYER' : 'LOYAL OVARIAN MEMBER';
       document.getElementById('roleTitle').style.color = isImp ? '#ef4444' : '#f472b6';
       document.getElementById('roleDesc').textContent = isImp
-        ? 'You are NOT a loyal gossip member! When the lights auto-shut for 5s, betray someone & run away screaming innocence!'
+        ? 'You are NOT a loyal gossip member! When lights auto-shut for 5s, betray someone & run away screaming innocence!'
         : 'Protect the tea! Finish all 10 department tasks or catch the Ovarian Betrayer in a vote!';
       isImp ? SFX.betrayerRole() : SFX.loyalRole();
       burstEmojis(isImp ? ['🐍','💔','🔥'] : ['👑','🍵','✨'], 12);
@@ -694,11 +667,11 @@
       card.className = 'p-card' + (mine ? ' mine' : taken ? ' taken' : '');
       card.innerHTML = `
         <div class="p-avatar" style="background:${COLORS[idx]};">
-          ${p && p.photo ? `<img src="${p.photo}" alt="${name}" />` : name.slice(0,2).toUpperCase()}
+          ${avatarMarkup(name, idx, p && p.photo)}
         </div>
         <div class="p-name">${name}</div>
         <div class="p-tag">${mine ? 'You' : taken ? 'Joined' : 'Tap to pick'}</div>
-        ${mine ? `<button class="upload-btn" type="button">Upload Face</button>` : ''}
+        ${mine ? `<button class="upload-btn" type="button">Override Face</button>` : ''}
       `;
       card.onclick = (e) => {
         if (e.target.classList.contains('upload-btn')) { document.getElementById('faceInput').click(); return; }
@@ -818,14 +791,9 @@
             }
           }
         }
-        const secToNext = Math.max(0, Math.ceil((nextAt - now) / 1000));
-        document.getElementById('lightsTimer').textContent = secToNext;
+        document.getElementById('lightsTimer').textContent = Math.max(0, Math.ceil((nextAt - now) / 1000));
         if (isHost && nextAt > 0 && now >= nextAt) {
-          roomRef.update({
-            lightsOutEndsAt: now + 5000,
-            nextLightsAt: now + 15000,
-            killedThisDark: {}
-          });
+          roomRef.update({ lightsOutEndsAt: now + 5000, nextLightsAt: now + 15000, killedThisDark: {} });
         }
       }
     }, 200);
@@ -842,7 +810,9 @@
       const card = document.createElement('div');
       card.className = 'vote-card' + (!p.alive ? ' dead' : '') + (votes[mySlot] === slot ? ' voted' : '');
       card.innerHTML = `
-        ${p.photo ? `<img src="${p.photo}" />` : `<div class="mini-av" style="background:${p.color};">${p.name.slice(0,2).toUpperCase()}</div>`}
+        <div class="mini-av" style="background:${p.color};overflow:hidden;">
+          ${avatarMarkup(p.name, Number(slot), p.photo)}
+        </div>
         <div style="font-size:13px;font-weight:700;">${p.name}${!p.alive ? ' 💔' : ''}</div>
       `;
       card.onclick = () => {
@@ -874,15 +844,13 @@
     const updates = {};
     updates[`players/${ejectedSlot}/alive`] = false;
     if (Number(ejectedSlot) === Number(roomState.impostorSlot)) {
-      updates.phase = 'gameover';
-      updates.winnerRole = 'loyal';
+      updates.phase = 'gameover'; updates.winnerRole = 'loyal';
       updates.winnerMsg = `${ejected.name} was the Ovarian Betrayer! The Loyal Gossip Circle prevails!`;
     } else {
       const aliveCrew = Object.entries(roomState.players)
         .filter(([s, p]) => p.alive && s !== ejectedSlot && Number(s) !== Number(roomState.impostorSlot)).length;
       if (aliveCrew <= 1) {
-        updates.phase = 'gameover';
-        updates.winnerRole = 'betrayer';
+        updates.phase = 'gameover'; updates.winnerRole = 'betrayer';
         updates.winnerMsg = `The Ovarian Betrayer (${roomState.players[roomState.impostorSlot].name}) broke the whole gossip circle!`;
       } else {
         updates.phase = 'playing'; updates.votes = {}; updates.killedThisDark = {};
@@ -898,13 +866,11 @@
     else showScreen('lobbyScreen');
   };
 
-  // === TASKS (only inside specific room + randomized question & options!) ===
+  // === TASKS ===
   function currentRoom(x, y) {
     return ROOMS.find(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) || null;
   }
-  function shuffle(arr) {
-    return [...arr].sort(() => Math.random() - 0.5);
-  }
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 
   document.getElementById('taskBtn').onclick = () => {
     const r = currentRoom(localPos.x, localPos.y);
@@ -918,16 +884,13 @@
       const b = document.createElement('button'); b.textContent = o;
       b.onclick = () => {
         if (o === t.a) {
-          SFX.taskDone();
-          burstEmojis(['✅','✨','🍵'], 8);
+          SFX.taskDone(); burstEmojis(['✅','✨','🍵'], 8);
           roomRef.child('tasks/' + r.id).set(true);
           document.getElementById('taskModal').classList.remove('active');
           if (Object.keys(roomState.tasks || {}).length + 1 >= 10) {
             roomRef.update({ phase:'gameover', winnerRole:'loyal', winnerMsg:'All 10 department tasks done! Loyal Ovarian Members WIN!' });
           } else showBanner(`${r.name} task complete!`, '#22c55e', 2000);
-        } else {
-          SFX.wrong(); b.style.background = '#ef4444';
-        }
+        } else { SFX.wrong(); b.style.background = '#ef4444'; }
       };
       opts.appendChild(b);
     });
@@ -937,9 +900,7 @@
 
   // === COMMON ROOM LIVE MAP ===
   document.getElementById('openMapBtn').onclick = () => {
-    SFX.pop();
-    drawMiniMap();
-    document.getElementById('mapModal').classList.add('active');
+    SFX.pop(); drawMiniMap(); document.getElementById('mapModal').classList.add('active');
   };
   document.getElementById('closeMapBtn').onclick = () => document.getElementById('mapModal').classList.remove('active');
 
@@ -1048,7 +1009,6 @@
     document.getElementById('hudDept').textContent = r ? r.name : 'Corridor';
     const isImp = Number(mySlot) === Number(roomState.impostorSlot);
     const inDark = (roomState.lightsOutEndsAt || 0) > Date.now();
-    // Tasks visible ONLY after entering that specific room through the door!
     document.getElementById('taskBtn').style.display = (r && r.hasTask && !(roomState.tasks || {})[r.id] && !isImp && me?.alive) ? 'block' : 'none';
     document.getElementById('openMapBtn').style.display = (r && r.isCommon) ? 'block' : 'none';
     document.getElementById('killBtn').style.display = (isImp && inDark && findKillTarget()) ? 'block' : 'none';
@@ -1065,27 +1025,23 @@
     ctx.fillStyle = (inDark && isImp) ? '#111418' : '#253137';
     ctx.fillRect(-300, -300, WORLD_W+600, WORLD_H+600);
 
-    // Corridors
     CORRIDORS.forEach(c => {
       ctx.fillStyle = '#9aa8b0'; ctx.fillRect(c.x, c.y, c.w, c.h);
       ctx.strokeStyle = '#1b242a'; ctx.lineWidth = 4; ctx.strokeRect(c.x, c.y, c.w, c.h);
     });
 
-    // Rooms
     ROOMS.forEach(r => {
       const done = (roomState.tasks || {})[r.id];
       ctx.fillStyle = r.col; ctx.fillRect(r.x, r.y, r.w, r.h);
       ctx.strokeStyle = done ? '#22c55e' : r.isCommon ? '#38bdf8' : '#1b242a';
       ctx.lineWidth = 8; ctx.strokeRect(r.x, r.y, r.w, r.h);
 
-      // Erase doorway edges for smooth visual doors
       ctx.fillStyle = r.col;
       if (r.doorSides.includes('top'))    ctx.fillRect(r.x+r.w/2-38, r.y-6, 76, 12);
       if (r.doorSides.includes('bottom')) ctx.fillRect(r.x+r.w/2-38, r.y+r.h-6, 76, 12);
       if (r.doorSides.includes('left'))   ctx.fillRect(r.x-6, r.y+r.h/2-38, 12, 76);
       if (r.doorSides.includes('right'))  ctx.fillRect(r.x+r.w-6, r.y+r.h/2-38, 12, 76);
 
-      // Central Common Room Map Table
       if (r.isCommon) {
         ctx.fillStyle = '#0f172a'; ctx.fillRect(r.x+r.w/2-55, r.y+r.h/2-35, 110, 70);
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.strokeRect(r.x+r.w/2-55, r.y+r.h/2-35, 110, 70);
@@ -1102,7 +1058,6 @@
       }
     });
 
-    // Corridor Props
     PROPS.forEach(p => {
       ctx.save(); ctx.translate(p.x, p.y);
       if (p.type === 'bench') { ctx.fillStyle = '#6e472b'; ctx.fillRect(-30,-8,60,16); }
@@ -1116,7 +1071,6 @@
       ctx.restore();
     });
 
-    // Players
     const list = Object.entries(roomState.players || {}).map(([slot, p]) => ({
       slot, ...p,
       x: Number(slot) === Number(mySlot) ? localPos.x : p.x,
@@ -1132,7 +1086,26 @@
         ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('💔 ' + p.name, 0, -10); ctx.restore(); return;
       }
+
+      // Ground shadow
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0,26,18,6,0,0,Math.PI*2); ctx.fill();
+
+      // Use permanent custom PNG from /characters/<name>.png if present!
+      const charImg = CHAR_IMGS[p.slot];
+      if (charImg && charImg.complete && charImg.naturalWidth > 0) {
+        ctx.save();
+        ctx.translate(0, Math.sin(p.bob || 0) * 3);
+        if (p.facing < 0) ctx.scale(-1, 1);
+        ctx.drawImage(charImg, -28, -36, 56, 64);
+        ctx.restore();
+        ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#0f172a';
+        ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.name, 0, -42);
+        ctx.restore();
+        return;
+      }
+
+      // Fallback drawn Among Us-style body + uploaded face / initials
       ctx.translate(0, Math.sin(p.bob || 0) * 3);
       ctx.fillStyle = p.color;
       ctx.fillRect(p.facing > 0 ? -24 : 14, -10, 10, 26);
