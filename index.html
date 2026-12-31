@@ -16,7 +16,8 @@
     --paper:#fff8e8; --paper2:#f6ebd2; --ink:#2d2219; --leather:#6d2837;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  html,body{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  button,.btn,.act-btn,.react-btn,.stk,.mini-btn,.book-opt,.sw-btn,.sab-pad{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   input{-webkit-user-select:text;user-select:text}
   .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20;background-size:cover;background-position:center;transition:opacity .3s ease}
   .screen.active{display:flex;animation:fadeIn .35s ease}
@@ -160,7 +161,7 @@
   .stickers{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px}
   .stk{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
   .chat-form{display:flex;gap:8px}
-  .chat-input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.5);color:#fff;font-size:14px;outline:none}
+  .chat-input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.5);color:#fff;font-size:16px;outline:none}
   .chat-send{padding:10px 14px;border:none;border-radius:12px;background:var(--pink);color:#fff;font-weight:800;font-size:14px}
 </style>
 </head>
@@ -403,7 +404,6 @@ const COLORS = ["#ff4757","#3b82f6","#2ecc71","#f59e0b","#a855f7","#ec4899","#14
 const LIGHTS_DUR_MS = 5000, MEET_COOLDOWN_MS = 15000, MEET_DUR_MS = 45000, TASK_MAX_HP = 10;
 const STICKERS = ["SUS 👀","NOT ME ✋","CAP 🧢","CHECK CCTV 📹","WHO?! 🍵"];
 
-// Every ROOM, CORRIDOR & DOOR drives BOTH drawing AND wall collision!
 const ROOMS = [
   {id:'common', name:'Common Room',       x:1180,y:600, w:600,h:440, floor:'#dfd9c8', tile:'#cfc7b1', task:false, mapSpot:{x:1480,y:820}},
   {id:'hall',   name:'Lecture Hall',      x:1220,y:140, w:520,h:400, floor:'#e7a56f', tile:'#d48d55', task:false},
@@ -422,33 +422,32 @@ const ROOMS = [
 const TASK_ROOMS = ROOMS.filter(r=>r.task);
 
 const CORRIDORS = [
-  {x:560, y:600, w:120, h:400}, // West vertical
-  {x:560, y:740, w:620, h:120}, // West horizontal -> Common Room
-  {x:910, y:600, w:120, h:150}, // Electrical spur
-  {x:1780,y:740, w:170, h:120}, // Common Room -> East horizontal
-  {x:1950,y:600, w:120, h:480}  // East vertical
+  {x:560, y:600, w:120, h:400},
+  {x:560, y:740, w:620, h:120},
+  {x:910, y:600, w:120, h:150},
+  {x:1780,y:740, w:170, h:120},
+  {x:1950,y:600, w:120, h:480}
 ];
 
 const DOORS = [
-  {x:350, y:540, w:100, h:60,  dir:'v'}, // Anatomy <-> Forensic
-  {x:570, y:540, w:100, h:60,  dir:'v'}, // Anatomy <-> West Corridor
-  {x:920, y:540, w:100, h:60,  dir:'v'}, // Electrical <-> West Spur
-  {x:1430,y:540, w:100, h:60,  dir:'v'}, // Lecture Hall <-> Common Room
-  {x:1960,y:540, w:100, h:60,  dir:'v'}, // Library <-> East Corridor
-  {x:500, y:750, w:60,  h:100, dir:'h'}, // Forensic <-> West Corridor
-  {x:570, y:1000,w:100, h:60,  dir:'v'}, // West Corridor <-> Emergency
-  {x:900, y:860, w:100, h:60,  dir:'v'}, // West Horizontal <-> Security
-  {x:1145,y:750, w:70,  h:100, dir:'h'}, // West Horizontal <-> Common Room
-  {x:1745,y:750, w:70,  h:100, dir:'h'}, // Common Room <-> East Horizontal
-  {x:1430,y:1040,w:100, h:60,  dir:'v'}, // Common Room <-> Dean's Office
-  {x:2070,y:750, w:60,  h:100, dir:'h'}, // East Corridor <-> Physiology
-  {x:1960,y:1060,w:100, h:60,  dir:'v'}, // East Corridor <-> Pathology
-  {x:2290,y:920, w:100, h:60,  dir:'v'}, // Physiology <-> Surgery
-  {x:720, y:1210,w:60,  h:100, dir:'h'}, // Emergency <-> Pharmacology
-  {x:1200,y:1210,w:60,  h:100, dir:'h'}  // Pharmacology <-> Dean's Office
+  {x:350, y:540, w:100, h:60,  dir:'v'},
+  {x:570, y:540, w:100, h:60,  dir:'v'},
+  {x:920, y:540, w:100, h:60,  dir:'v'},
+  {x:1430,y:540, w:100, h:60,  dir:'v'},
+  {x:1960,y:540, w:100, h:60,  dir:'v'},
+  {x:500, y:750, w:60,  h:100, dir:'h'},
+  {x:570, y:1000,w:100, h:60,  dir:'v'},
+  {x:900, y:860, w:100, h:60,  dir:'v'},
+  {x:1145,y:750, w:70,  h:100, dir:'h'},
+  {x:1745,y:750, w:70,  h:100, dir:'h'},
+  {x:1430,y:1040,w:100, h:60,  dir:'v'},
+  {x:2070,y:750, w:60,  h:100, dir:'h'},
+  {x:1960,y:1060,w:100, h:60,  dir:'v'},
+  {x:2290,y:920, w:100, h:60,  dir:'v'},
+  {x:720, y:1210,w:60,  h:100, dir:'h'},
+  {x:1200,y:1210,w:60,  h:100, dir:'h'}
 ];
 
-// AUTOMATIC collision boxes generated from exact same coordinates!
 const WALKABLES = [
   ...ROOMS.map(r=>({x:r.x+16, y:r.y+16, w:r.w-32, h:r.h-32})),
   ...CORRIDORS.map(c=>({x:c.x+10, y:c.y+10, w:c.w-20, h:c.h-20})),
@@ -517,7 +516,6 @@ function getCfg(){
   };
 }
 
-// Preload permanent friend sprites
 const charImgs = {}, photoImgs = {};
 NAMES.forEach((n,i)=>{
   const im = new Image();
@@ -527,11 +525,9 @@ NAMES.forEach((n,i)=>{
 
 // ─── CODE-RENDERED MAP ARTWORK ────────────────────────────────
 function drawCodeMap(c){
-  // Outer campus background
   c.fillStyle = '#334047';
   c.fillRect(0, 0, WORLD_W, WORLD_H);
 
-  // Subtle green ambulance yard bottom-left
   c.fillStyle = '#6c9159';
   c.fillRect(0, 1020, 230, 480);
   c.fillStyle = '#4f5d66';
@@ -540,13 +536,11 @@ function drawCodeMap(c){
   c.beginPath(); c.roundRect(45, 1170, 115, 72, 12); c.fill(); c.stroke();
   c.fillStyle = '#ef4444'; c.fillRect(92, 1188, 18, 36); c.fillRect(83, 1197, 36, 18);
 
-  // Dark thick outer wall shell behind corridors & rooms
   c.fillStyle = '#1f2933';
   CORRIDORS.forEach(r=>c.fillRect(r.x-16, r.y-16, r.w+32, r.h+32));
   ROOMS.forEach(r=>c.fillRect(r.x-16, r.y-16, r.w+32, r.h+32));
   DOORS.forEach(d=>c.fillRect(d.x-10, d.y-10, d.w+20, d.h+20));
 
-  // Corridors (bright medical tile grid)
   CORRIDORS.forEach(r=>{
     c.fillStyle = '#d8e0e6';
     c.fillRect(r.x, r.y, r.w, r.h);
@@ -555,31 +549,24 @@ function drawCodeMap(c){
     for(let y=r.y; y<=r.y+r.h; y+=40){ c.beginPath(); c.moveTo(r.x,y); c.lineTo(r.x+r.w,y); c.stroke(); }
   });
 
-  // Rooms (floors, tile grid, trim wall & labels)
   ROOMS.forEach(r=>{
     c.fillStyle = r.floor;
     c.fillRect(r.x, r.y, r.w, r.h);
     c.strokeStyle = r.tile; c.lineWidth = 2;
     for(let x=r.x; x<=r.x+r.w; x+=48){ c.beginPath(); c.moveTo(x,r.y); c.lineTo(x,r.y+r.h); c.stroke(); }
     for(let y=r.y; y<=r.y+r.h; y+=48){ c.beginPath(); c.moveTo(r.x,y); c.lineTo(r.x+r.w,y); c.stroke(); }
-
-    // Top inner accent wall strip
     c.fillStyle = 'rgba(0,0,0,.12)';
     c.fillRect(r.x, r.y, r.w, 28);
-
-    // Room label
     c.fillStyle = 'rgba(15,23,42,.62)';
     c.font = '900 22px -apple-system,sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(r.name, r.x + r.w/2, r.y + r.h/2 + (r.id==='common' ? 140 : 0));
   });
 
-  // Sliding silver DOORS with hazard stripes
   DOORS.forEach(d=>{
     c.fillStyle = '#cbd5e1'; c.strokeStyle = '#334155'; c.lineWidth = 4;
     c.fillRect(d.x, d.y, d.w, d.h);
     c.strokeRect(d.x, d.y, d.w, d.h);
-    // Yellow/black hazard frame edges
     c.fillStyle = '#facc15';
     if(d.dir === 'v'){
       c.fillRect(d.x-10, d.y, 10, d.h); c.fillRect(d.x+d.w, d.y, 10, d.h);
@@ -594,13 +581,11 @@ function drawCodeMap(c){
     }
   });
 
-  // Common Room Emergency Meeting Table + chairs + vending machines
   const cx = 1480, cy = 820;
   c.fillStyle = '#ef4444'; c.strokeStyle = '#1e293b'; c.lineWidth = 5;
   c.fillRect(1202, 622, 42, 68); c.strokeRect(1202, 622, 42, 68);
   c.fillStyle = '#8b5cf6';
   c.fillRect(1716, 622, 42, 68); c.strokeRect(1716, 622, 42, 68);
-
   c.fillStyle = '#3b82f6'; c.strokeStyle = '#1e293b'; c.lineWidth = 6;
   c.beginPath(); c.arc(cx, cy, 88, 0, Math.PI*2); c.fill(); c.stroke();
   c.fillStyle = '#1e3a8a';
@@ -610,13 +595,11 @@ function drawCodeMap(c){
   c.fillStyle = '#fff'; c.font = '900 12px -apple-system,sans-serif'; c.textAlign='center';
   c.fillText('EMERGENCY', cx, cy+42);
 
-  // Decorative room props (tables/desks near books)
   TASK_ROOMS.forEach(r=>{
     c.fillStyle = '#8d6e63'; c.strokeStyle = '#3e2723'; c.lineWidth = 3;
     c.beginPath(); c.roundRect(r.book.x-42, r.book.y-24, 84, 52, 8); c.fill(); c.stroke();
   });
 
-  // Lecture Hall curved desk rows
   c.strokeStyle = '#92400e'; c.lineWidth = 14; c.lineCap = 'round';
   for(let i=0;i<3;i++){
     c.beginPath(); c.arc(1480, 170, 110 + i*72, 0.35, Math.PI-0.35); c.stroke();
@@ -624,17 +607,14 @@ function drawCodeMap(c){
   c.fillStyle = '#f8fafc'; c.strokeStyle = '#334155'; c.lineWidth = 4;
   c.fillRect(1400, 152, 160, 26); c.strokeRect(1400, 152, 160, 26);
 
-  // Dean's desk
   c.fillStyle = '#7c4a2d'; c.strokeStyle = '#3b2112'; c.lineWidth = 4;
   c.beginPath(); c.roundRect(1410, 1280, 140, 56, 8); c.fill(); c.stroke();
 
-  // Library shelves
   for(let i=0;i<4;i++){
     c.fillStyle = '#7c4a2d'; c.strokeStyle = '#3b2112'; c.lineWidth = 3;
     c.fillRect(1830 + i*110, 195, 88, 28); c.strokeRect(1830 + i*110, 195, 88, 28);
   }
 
-  // Painted red VENTS right at the exact VENTS positions
   VENTS.forEach(v=>{
     c.fillStyle = '#64748b'; c.strokeStyle = '#ef4444'; c.lineWidth = 4;
     c.beginPath(); c.roundRect(v.x-24, v.y-18, 48, 36, 7); c.fill(); c.stroke();
@@ -1058,12 +1038,17 @@ function openTaskBook(room){
     const bar = document.createElement('div'); bar.className = 'scrub-bar';
     const fill = document.createElement('div'); fill.className = 'scrub-fill'; bar.appendChild(fill);
     const btn = document.createElement('button'); btn.className = 'btn btn-blue'; btn.textContent = '🫧 SCRUB (0 / 8)';
-    btn.onclick = ()=>{
+    let lastScrub = 0;
+    function doScrub(e){
+      if(e) e.preventDefault();
+      const t = Date.now(); if(t - lastScrub < 65 || btn.disabled) return; lastScrub = t;
       count++; sfx.click();
       fill.style.width = `${Math.min(100, count/8*100)}%`;
       btn.textContent = `🫧 SCRUB (${count} / 8)`;
       if(count >= 8){ btn.disabled = true; completeBookTask(room); }
-    };
+    }
+    btn.addEventListener('touchstart', doScrub, {passive:false});
+    btn.addEventListener('pointerdown', e=>{ if(e.pointerType !== 'touch') doScrub(e); });
     area.appendChild(bar); area.appendChild(btn);
   } else {
     document.getElementById('bookQ').textContent = '💉 Slide into the GREEN zone (70–90%) & tap INJECT!';
@@ -1120,7 +1105,19 @@ function applyEraserSwipe(){
   }
 }
 
-document.getElementById('btnEraseTap').onclick = applyEraserSwipe;
+// Fast touch-safe Eraser button (no iOS double-tap zoom!)
+const eraseBtn = document.getElementById('btnEraseTap');
+let lastEraseTap = 0;
+function triggerEraseFast(e){
+  if(e) e.preventDefault();
+  const now = Date.now();
+  if(now - lastEraseTap < 65) return;
+  lastEraseTap = now;
+  applyEraserSwipe();
+}
+eraseBtn.addEventListener('touchstart', triggerEraseFast, {passive:false});
+eraseBtn.addEventListener('pointerdown', e=>{ if(e.pointerType !== 'touch') triggerEraseFast(e); });
+
 const sabPad = document.getElementById('sabPad');
 sabPad.addEventListener('pointerdown', e=>{ swipeLastX = e.clientX; eraseSwipeReady = true; });
 sabPad.addEventListener('pointermove', e=>{
@@ -1598,6 +1595,20 @@ function drawLiveMap(){
     mctx.fillText(p.name, p.x*sx, p.y*sy-10);
   });
 }
+
+// Prevent iOS Safari pinch-zoom and double-tap zoom
+['gesturestart','gesturechange','gestureend','dblclick'].forEach(ev=>{
+  document.addEventListener(ev, e=>e.preventDefault(), {passive:false});
+});
+document.addEventListener('touchstart', e=>{
+  if(e.touches.length > 1) e.preventDefault();
+}, {passive:false});
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e=>{
+  const now = Date.now();
+  if(now - lastTouchEnd <= 300) e.preventDefault();
+  lastTouchEnd = now;
+}, {passive:false});
 
 requestAnimationFrame(loop);
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
