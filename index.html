@@ -7,7 +7,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <title>Barpeta Medical College — Among Us</title>
-  <!-- Firebase v10 Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -19,7 +18,7 @@
     * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
     html, body {
       margin:0; padding:0; width:100%; height:100%; overflow:hidden;
-      background:var(--bg); color:var(--text);
+      background:#1b2429; color:var(--text);
       font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .screen {
@@ -71,7 +70,7 @@
       border-radius:8px; background:#1e293b; color:#cbd5e1;
     }
 
-    #gameScreen { padding:0; }
+    #gameScreen { padding:0; background:#232e33; }
     canvas { display:block; width:100%; height:100%; touch-action:none; }
     .hud-top {
       position:fixed; top:env(safe-area-inset-top, 10px); left:10px; right:10px;
@@ -79,7 +78,7 @@
       pointer-events:none; z-index:10; gap:8px;
     }
     .hud-box {
-      background:rgba(11,16,32,.84); border:1px solid rgba(255,255,255,.15);
+      background:rgba(15,23,32,.86); border:1px solid rgba(255,255,255,.18);
       border-radius:12px; padding:8px 12px; font-size:12px; pointer-events:auto;
     }
     .task-bar { width:130px; height:9px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:4px; }
@@ -88,12 +87,12 @@
     .joy-base {
       position:fixed; bottom:max(20px, env(safe-area-inset-bottom)); left:20px;
       width:110px; height:110px; border-radius:50%;
-      background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.28);
+      background:rgba(255,255,255,.14); border:2px solid rgba(255,255,255,.32);
       z-index:15; touch-action:none;
     }
     .joy-knob {
       position:absolute; left:31px; top:31px; width:48px; height:48px;
-      border-radius:50%; background:rgba(255,255,255,.65);
+      border-radius:50%; background:rgba(255,255,255,.7);
     }
     .action-btns {
       position:fixed; bottom:max(24px, env(safe-area-inset-bottom)); right:20px;
@@ -186,7 +185,7 @@
     <div class="hud-top">
       <div class="hud-box">
         <div><strong id="hudName">-</strong> • <span id="hudRole">Crewmate</span></div>
-        <div style="color:#94a3b8;font-size:11px;">Dept: <span id="hudDept">Corridor</span></div>
+        <div style="color:#94a3b8;font-size:11px;">Area: <span id="hudDept">Courtyard Corridor</span></div>
         <div style="margin-top:3px;font-size:11px;">Tasks: <span id="taskCount">0</span> / 10</div>
         <div class="task-bar"><div id="taskFill" class="task-fill"></div></div>
       </div>
@@ -271,47 +270,55 @@
     '#ec4899','#14b8a6','#eab308','#64748b','#f97316'
   ];
 
-  const WORLD_W = 1800, WORLD_H = 1100;
+  // Courtyard-ring medical college campus inspired by Skeld + Medical College floor plan
+  const WORLD_W = 2000, WORLD_H = 1320;
+  const COURTYARD = { x: 740, y: 450, w: 520, h: 420 };
+  const WALK_OUTER = { x: 110, y: 90, w: 1780, h: 1140 };
+
   const DEPARTMENTS = [
-    { id:'anat', name:'Anatomy',      x:100,  y:80,  w:280, h:220, col:'#1e293b', task:'Bones in the human skull (axial):', opts:['22','28','14','33'], ans:'22' },
-    { id:'phys', name:'Physiology',   x:460,  y:80,  w:280, h:220, col:'#172554', task:'Normal adult heart rate (bpm):', opts:['40–50','60–100','110–130','130–160'], ans:'60–100' },
-    { id:'bioc', name:'Biochemistry', x:820,  y:80,  w:280, h:220, col:'#1e1b4b', task:'Main energy currency of the cell:', opts:['DNA','ATP','RNA','NAD'], ans:'ATP' },
-    { id:'micr', name:'Microbiology', x:1180, y:80,  w:280, h:220, col:'#132a13', task:'Stain for Mycobacterium TB:', opts:['Gram','Ziehl-Neelsen','India Ink','PAS'], ans:'Ziehl-Neelsen' },
-    { id:'path', name:'Pathology',    x:1500, y:80,  w:220, h:220, col:'#3b0764', task:'Classic cell in Hodgkin lymphoma:', opts:['Reed-Sternberg','Kupffer','Betz','Goblet'], ans:'Reed-Sternberg' },
-    { id:'phar', name:'Pharmacology', x:100,  y:760, w:280, h:220, col:'#3f1d2e', task:'Antidote for opioid overdose:', opts:['Atropine','Naloxone','Protamine','NAC'], ans:'Naloxone' },
-    { id:'med',  name:'Medicine',     x:460,  y:760, w:280, h:220, col:'#0f293a', task:'Normal fasting blood glucose (mg/dL):', opts:['< 100','140–180','> 200','30–50'], ans:'< 100' },
-    { id:'surg', name:'Surgery',      x:820,  y:760, w:280, h:220, col:'#2a1a17', task:'Sterilize surgical instruments with:', opts:['Paint','Autoclave','Freeze','Blow dry'], ans:'Autoclave' },
-    { id:'peds', name:'Pediatrics',   x:1180, y:760, w:280, h:220, col:'#142d2d', task:'BCG vaccine protects against:', opts:['Polio','Tuberculosis','Measles','Tetanus'], ans:'Tuberculosis' },
-    { id:'emer', name:'Emergency',    x:1500, y:760, w:220, h:220, col:'#3f1111', task:'CPR chest compression rate/min:', opts:['60–80','100–120','150–170','40–50'], ans:'100–120' }
+    // Top Wing
+    { id:'anat', name:'Anatomy',      x:150,  y:110, w:360, h:220, col:'#d8cfc2', accent:'#7c5f46', door:'bottom', task:'Bones in the human skull (axial):', opts:['22','28','14','33'], ans:'22' },
+    { id:'phys', name:'Physiology',   x:610,  y:110, w:360, h:220, col:'#cbd9e6', accent:'#3b6f9c', door:'bottom', task:'Normal adult heart rate (bpm):', opts:['40–50','60–100','110–130','130–160'], ans:'60–100' },
+    { id:'bioc', name:'Biochemistry', x:1070, y:110, w:360, h:220, col:'#d2d0e3', accent:'#5a4e99', door:'bottom', task:'Main energy currency of the cell:', opts:['DNA','ATP','RNA','NAD'], ans:'ATP' },
+    { id:'micr', name:'Microbiology', x:1530, y:110, w:320, h:220, col:'#c9ded0', accent:'#2d7a4d', door:'bottom', task:'Stain for Mycobacterium TB:', opts:['Gram','Ziehl-Neelsen','India Ink','PAS'], ans:'Ziehl-Neelsen' },
+    // Left Wing
+    { id:'phar', name:'Pharmacology', x:150,  y:500, w:340, h:320, col:'#e1d1d9', accent:'#8c3b64', door:'right', task:'Antidote for opioid overdose:', opts:['Atropine','Naloxone','Protamine','NAC'], ans:'Naloxone' },
+    // Right Wing
+    { id:'path', name:'Pathology',    x:1510, y:500, w:340, h:320, col:'#dcd1e8', accent:'#6a3d9a', door:'left', task:'Classic cell in Hodgkin lymphoma:', opts:['Reed-Sternberg','Kupffer','Betz','Goblet'], ans:'Reed-Sternberg' },
+    // Bottom Wing
+    { id:'med',  name:'Medicine',     x:150,  y:990, w:360, h:220, col:'#cadce3', accent:'#2a6b82', door:'top', task:'Normal fasting blood glucose (mg/dL):', opts:['< 100','140–180','> 200','30–50'], ans:'< 100' },
+    { id:'surg', name:'Surgery',      x:610,  y:990, w:360, h:220, col:'#b9d4db', accent:'#1f5b6b', door:'top', task:'Sterilize surgical instruments with:', opts:['Paint','Autoclave','Freeze','Blow dry'], ans:'Autoclave' },
+    { id:'peds', name:'Pediatrics',   x:1070, y:990, w:360, h:220, col:'#d8e6cc', accent:'#528238', door:'top', task:'BCG vaccine protects against:', opts:['Polio','Tuberculosis','Measles','Tetanus'], ans:'Tuberculosis' },
+    { id:'emer', name:'Emergency',    x:1530, y:990, w:320, h:220, col:'#e6cccc', accent:'#a62626', door:'top', task:'CPR chest compression rate/min:', opts:['60–80','100–120','150–170','40–50'], ans:'100–120' }
+  ];
+
+  // Small medical college props placed around corridors
+  const CORRIDOR_PROPS = [
+    { type:'bench', x:560, y:355 }, { type:'bench', x:1020, y:355 }, { type:'bench', x:1460, y:355 },
+    { type:'bench', x:560, y:945 }, { type:'bench', x:1020, y:945 }, { type:'bench', x:1460, y:945 },
+    { type:'cooler', x:520, y:430 }, { type:'cooler', x:1455, y:870 },
+    { type:'extinguisher', x:555, y:450 }, { type:'extinguisher', x:1430, y:450 },
+    { type:'extinguisher', x:555, y:870 }, { type:'extinguisher', x:1430, y:955 },
+    { type:'notice', x:900, y:435 }, { type:'notice', x:1090, y:885 },
+    { type:'bmw', x:530, y:620 }, { type:'bmw', x:1450, y:620 },
+    { type:'stretcher', x:650, y:405 }, { type:'stretcher', x:1290, y:915 },
+    { type:'wheelchair', x:1420, y:405 }, { type:'wheelchair', x:610, y:905 },
+    { type:'electrical', x:510, y:760 },
+    { type:'plant', x:705, y:430 }, { type:'plant', x:1290, y:430 },
+    { type:'plant', x:705, y:885 }, { type:'plant', x:1290, y:885 }
   ];
 
   const clientId = 'c_' + Math.random().toString(36).slice(2, 10);
-  let roomCode = null;
-  let roomRef = null;
-  let isHost = false;
-  let mySlot = null;
+  let roomCode = null, roomRef = null, isHost = false, mySlot = null;
   let roomState = {
-    phase: 'lobby',
-    hostId: null,
-    impostorSlot: null,
-    lightsOutEndsAt: 0,
-    allClearAt: 0,
-    killedThisDark: {},
-    meetingReason: '',
-    tasks: {},
-    players: {},
-    votes: {},
-    winnerMsg: ''
+    phase:'lobby', hostId:null, impostorSlot:null, lightsOutEndsAt:0,
+    allClearAt:0, killedThisDark:{}, meetingReason:'', tasks:{},
+    players:{}, votes:{}, winnerMsg:''
   };
   let faceImgs = {};
-  let localPos = { x: WORLD_W/2, y: WORLD_H/2, facing: 1 };
-  let lastSync = 0;
-  let myVoted = false;
-  let lightsTick = null;
-  let animId = null;
-  let lastFrame = 0;
-  let lastHandledLightsEnd = 0;
-  let lastAllClearSeen = 0;
+  let localPos = { x: 1000, y: 390, facing: 1, bob: 0 };
+  let lastSync = 0, myVoted = false, lightsTick = null, animId = null, lastFrame = 0;
+  let lastHandledLightsEnd = 0, lastAllClearSeen = 0;
 
   const keys = {};
   let joyVec = { x: 0, y: 0 };
@@ -329,22 +336,19 @@
   let bannerTimer = null;
   function showBanner(msg, color = '#22c55e', ms = 3000) {
     const b = document.getElementById('banner');
-    b.textContent = msg;
-    b.style.borderColor = color;
+    b.textContent = msg; b.style.borderColor = color;
     b.classList.add('show');
     clearTimeout(bannerTimer);
     bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
   }
 
-  // === JOIN / CREATE ROOM ===
+  // === ROOM CONNECTION ===
   document.getElementById('createRoomBtn').onclick = () => {
-    const code = String(Math.floor(1000 + Math.random() * 9000));
-    connectRoom(code, true);
+    connectRoom(String(Math.floor(1000 + Math.random() * 9000)), true);
   };
   document.getElementById('joinRoomBtn').onclick = () => {
     const code = document.getElementById('roomCodeInput').value.trim();
-    if (!code) return;
-    connectRoom(code, false);
+    if (code) connectRoom(code, false);
   };
 
   function connectRoom(code, createAsHost) {
@@ -354,38 +358,23 @@
 
     if (createAsHost) {
       roomRef.set({
-        phase: 'lobby',
-        hostId: clientId,
-        lightsOutEndsAt: 0,
-        allClearAt: 0,
-        tasks: {},
-        players: {},
-        votes: {},
-        killedThisDark: {},
-        winnerMsg: '',
-        impostorSlot: null
+        phase:'lobby', hostId:clientId, lightsOutEndsAt:0, allClearAt:0,
+        tasks:{}, players:{}, votes:{}, killedThisDark:{}, winnerMsg:'', impostorSlot:null
       });
     }
 
     roomRef.on('value', snap => {
       const val = snap.val();
-      if (!val) {
-        alert('Room not found!');
-        roomRef.off();
-        return;
-      }
+      if (!val) { alert('Room not found!'); roomRef.off(); return; }
       const prevPhase = roomState.phase;
       roomState = val;
       isHost = (roomState.hostId === clientId);
 
       Object.entries(roomState.players || {}).forEach(([slot, p]) => {
         if (p.photo && (!faceImgs[slot] || faceImgs[slot].src !== p.photo)) {
-          const img = new Image();
-          img.src = p.photo;
-          faceImgs[slot] = img;
+          const img = new Image(); img.src = p.photo; faceImgs[slot] = img;
         }
       });
-
       handlePhaseSync(prevPhase);
     });
   }
@@ -393,21 +382,12 @@
   function handlePhaseSync(prevPhase) {
     const p = roomState.phase;
     if (p === 'lobby') {
-      myVoted = false;
-      renderLobby();
-      showScreen('lobbyScreen');
+      myVoted = false; renderLobby(); showScreen('lobbyScreen');
       document.getElementById('lightsOutOverlay').classList.remove('active');
     } else if (p === 'playing' && prevPhase !== 'playing') {
-      if (mySlot === null) {
-        showBanner('Game already started without you!', '#f59e0b');
-        return;
-      }
+      if (mySlot === null) { showBanner('Game already started!', '#f59e0b'); return; }
       if (prevPhase === 'meeting') {
-        myVoted = false;
-        showScreen('gameScreen');
-        updateGameHUD();
-        checkLightsOutState();
-        return;
+        myVoted = false; showScreen('gameScreen'); updateGameHUD(); checkLightsOutState(); return;
       }
       const isImp = (Number(mySlot) === Number(roomState.impostorSlot));
       document.getElementById('roleTitle').textContent = isImp ? 'IMPOSTOR' : 'CREWMATE';
@@ -417,16 +397,14 @@
         : 'Finish all 10 department tasks or vote out the Impostor!';
       showScreen('roleScreen');
     } else if (p === 'playing') {
-      updateGameHUD();
-      checkLightsOutState();
+      updateGameHUD(); checkLightsOutState();
       if (roomState.allClearAt && roomState.allClearAt > lastAllClearSeen) {
         lastAllClearSeen = roomState.allClearAt;
         showBanner("Everyone's alright!", '#22c55e', 3000);
       }
     } else if (p === 'meeting') {
       document.getElementById('lightsOutOverlay').classList.remove('active');
-      renderMeeting();
-      showScreen('voteScreen');
+      renderMeeting(); showScreen('voteScreen');
     } else if (p === 'gameover') {
       document.getElementById('lightsOutOverlay').classList.remove('active');
       document.getElementById('overMsg').textContent = roomState.winnerMsg || '';
@@ -455,18 +433,14 @@
       `;
       card.onclick = (e) => {
         if (e.target.classList.contains('upload-btn')) {
-          document.getElementById('faceInput').click();
-          return;
+          document.getElementById('faceInput').click(); return;
         }
         if (taken) return;
-        if (mySlot !== null && mySlot !== idx) {
-          roomRef.child('players/' + mySlot).remove();
-        }
+        if (mySlot !== null && mySlot !== idx) roomRef.child('players/' + mySlot).remove();
         mySlot = idx;
         roomRef.child('players/' + idx).set({
           name, color: COLORS[idx], owner: clientId,
-          x: WORLD_W/2 + (Math.random()-0.5)*160,
-          y: WORLD_H/2 + (Math.random()-0.5)*80,
+          x: 1000 + (Math.random()-0.5)*260, y: 390 + (Math.random()-0.5)*40,
           facing: 1, alive: true, photo: (p && p.photo) || ''
         });
       };
@@ -474,25 +448,21 @@
     });
 
     const count = Object.keys(joined).length;
-    const startBtn = document.getElementById('startBtn');
-    startBtn.disabled = !(isHost && count >= 2 && mySlot !== null);
+    document.getElementById('startBtn').disabled = !(isHost && count >= 2 && mySlot !== null);
     document.getElementById('hostHint').textContent = isHost
       ? `You are Host (${count}/10 joined). Share room code ${roomCode}!`
       : `Waiting for Host to start (${count}/10 joined)…`;
   }
 
   document.getElementById('faceInput').addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
+    const file = e.target.files[0]; e.target.value = '';
     if (!file || mySlot === null) return;
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = c.height = 96;
-        const g = c.getContext('2d');
-        const m = Math.min(img.width, img.height);
+        const c = document.createElement('canvas'); c.width = c.height = 96;
+        const g = c.getContext('2d'), m = Math.min(img.width, img.height);
         g.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, 96, 96);
         roomRef.child('players/' + mySlot + '/photo').set(c.toDataURL('image/jpeg', 0.72));
       };
@@ -508,33 +478,22 @@
     const resetPlayers = {};
     slots.forEach(s => {
       resetPlayers[s] = {
-        ...roomState.players[s],
-        alive: true,
-        x: WORLD_W/2 + (Math.random()-0.5)*200,
-        y: WORLD_H/2 + (Math.random()-0.5)*100
+        ...roomState.players[s], alive:true,
+        x: 1000 + (Math.random()-0.5)*300, y: 390 + (Math.random()-0.5)*40
       };
     });
     roomRef.update({
-      phase: 'playing',
-      impostorSlot: Number(imp),
-      tasks: {},
-      votes: {},
-      killedThisDark: {},
-      lightsOutEndsAt: 0,
-      allClearAt: 0,
-      players: resetPlayers,
-      winnerMsg: ''
+      phase:'playing', impostorSlot:Number(imp), tasks:{}, votes:{},
+      killedThisDark:{}, lightsOutEndsAt:0, allClearAt:0, players:resetPlayers, winnerMsg:''
     });
   };
 
   document.getElementById('leaveBtn').onclick = () => {
     if (roomRef && mySlot !== null) roomRef.child('players/' + mySlot).remove();
     if (roomRef) roomRef.off();
-    mySlot = null;
-    showScreen('roomScreen');
+    mySlot = null; showScreen('roomScreen');
   };
 
-  // === ENTER GAME ===
   document.getElementById('enterGameBtn').onclick = () => {
     const me = (roomState.players || {})[mySlot];
     if (me) { localPos.x = me.x; localPos.y = me.y; }
@@ -554,33 +513,26 @@
     const done = Object.keys(roomState.tasks || {}).length;
     document.getElementById('taskCount').textContent = done;
     document.getElementById('taskFill').style.width = `${(done / 10) * 100}%`;
-    const alive = Object.values(roomState.players || {}).filter(p => p.alive).length;
-    document.getElementById('aliveCount').textContent = alive;
+    document.getElementById('aliveCount').textContent = Object.values(roomState.players || {}).filter(p => p.alive).length;
   }
 
-  // === 10-SECOND LIGHTS OUT ===
+  // === LIGHTS OUT (10s) ===
   document.getElementById('hostLightsBtn').onclick = () => {
     if (!isHost) return;
-    roomRef.update({
-      lightsOutEndsAt: Date.now() + 10000,
-      killedThisDark: {}
-    });
+    roomRef.update({ lightsOutEndsAt: Date.now() + 10000, killedThisDark: {} });
   };
 
   function checkLightsOutState() {
     const endsAt = roomState.lightsOutEndsAt || 0;
     const isImp = Number(mySlot) === Number(roomState.impostorSlot);
-    const active = endsAt > Date.now();
-
-    if (active) {
+    if (endsAt > Date.now()) {
       if (!isImp) document.getElementById('lightsOutOverlay').classList.add('active');
       if (!lightsTick) {
         lightsTick = setInterval(() => {
           const left = Math.ceil((roomState.lightsOutEndsAt - Date.now()) / 1000);
           document.getElementById('loCountdown').textContent = Math.max(0, left);
           if (left <= 0) {
-            clearInterval(lightsTick);
-            lightsTick = null;
+            clearInterval(lightsTick); lightsTick = null;
             document.getElementById('lightsOutOverlay').classList.remove('active');
             if (isHost && lastHandledLightsEnd !== roomState.lightsOutEndsAt) {
               lastHandledLightsEnd = roomState.lightsOutEndsAt;
@@ -597,17 +549,13 @@
   function finishLightsOut() {
     const killed = Object.values(roomState.killedThisDark || {});
     if (killed.length > 0) {
-      roomRef.update({
-        phase: 'meeting',
-        votes: {},
-        meetingReason: killed.join(', ') + ' was killed during Lights Out!'
-      });
+      roomRef.update({ phase:'meeting', votes:{}, meetingReason: killed.join(', ') + ' was killed during Lights Out!' });
     } else {
       roomRef.update({ allClearAt: Date.now() });
     }
   }
 
-  // === MEETING / VOTING ===
+  // === MEETING ===
   function renderMeeting() {
     document.getElementById('meetingReason').textContent = roomState.meetingReason || 'Emergency Meeting!';
     const grid = document.getElementById('voteGrid');
@@ -624,18 +572,15 @@
       `;
       card.onclick = () => {
         if (!me || !me.alive || myVoted) return;
-        myVoted = true;
-        roomRef.child('votes/' + mySlot).set(slot);
+        myVoted = true; roomRef.child('votes/' + mySlot).set(slot);
       };
       grid.appendChild(card);
     });
 
     document.getElementById('skipVoteBtn').onclick = () => {
       if (!me || !me.alive || myVoted) return;
-      myVoted = true;
-      roomRef.child('votes/' + mySlot).set('skip');
+      myVoted = true; roomRef.child('votes/' + mySlot).set('skip');
     };
-
     const tallyBtn = document.getElementById('tallyBtn');
     tallyBtn.style.display = isHost ? 'inline-block' : 'none';
     tallyBtn.onclick = resolveMeeting;
@@ -646,19 +591,16 @@
   }
 
   function resolveMeeting() {
-    const votes = roomState.votes || {};
-    const counts = {};
+    const votes = roomState.votes || {}, counts = {};
     Object.values(votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
     const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
 
     if (!sorted.length || sorted[0][0] === 'skip' || (sorted.length > 1 && sorted[0][1] === sorted[1][1])) {
-      return roomRef.update({ phase: 'playing', votes: {}, killedThisDark: {} });
+      return roomRef.update({ phase:'playing', votes:{}, killedThisDark:{} });
     }
-    const ejectedSlot = sorted[0][0];
-    const ejected = roomState.players[ejectedSlot];
+    const ejectedSlot = sorted[0][0], ejected = roomState.players[ejectedSlot];
     const updates = {};
     updates[`players/${ejectedSlot}/alive`] = false;
-
     if (Number(ejectedSlot) === Number(roomState.impostorSlot)) {
       updates.phase = 'gameover';
       updates.winnerMsg = `${ejected.name} was the Impostor! Crewmates WIN!`;
@@ -669,16 +611,14 @@
         updates.phase = 'gameover';
         updates.winnerMsg = `Impostor (${roomState.players[roomState.impostorSlot].name}) WINS!`;
       } else {
-        updates.phase = 'playing';
-        updates.votes = {};
-        updates.killedThisDark = {};
+        updates.phase = 'playing'; updates.votes = {}; updates.killedThisDark = {};
       }
     }
     roomRef.update(updates);
   }
 
   document.getElementById('backToLobbyBtn').onclick = () => {
-    if (isHost) roomRef.update({ phase: 'lobby', votes: {}, tasks: {}, killedThisDark: {}, allClearAt: 0 });
+    if (isHost) roomRef.update({ phase:'lobby', votes:{}, tasks:{}, killedThisDark:{}, allClearAt:0 });
     else showScreen('lobbyScreen');
   };
 
@@ -692,24 +632,17 @@
     if (!d || (roomState.tasks || {})[d.id]) return;
     document.getElementById('taskDeptTitle').textContent = `${d.name} Task`;
     document.getElementById('taskPrompt').textContent = d.task;
-    const opts = document.getElementById('taskOptions');
-    opts.innerHTML = '';
+    const opts = document.getElementById('taskOptions'); opts.innerHTML = '';
     d.opts.forEach(o => {
-      const b = document.createElement('button');
-      b.textContent = o;
+      const b = document.createElement('button'); b.textContent = o;
       b.onclick = () => {
         if (o === d.ans) {
           roomRef.child('tasks/' + d.id).set(true);
           document.getElementById('taskModal').classList.remove('active');
-          const done = Object.keys(roomState.tasks || {}).length + 1;
-          if (done >= 10) {
-            roomRef.update({ phase: 'gameover', winnerMsg: 'All 10 department tasks completed! Crewmates WIN!' });
-          } else {
-            showBanner(`${d.name} complete!`, '#22c55e', 2000);
-          }
-        } else {
-          b.style.background = '#ef4444';
-        }
+          if (Object.keys(roomState.tasks || {}).length + 1 >= 10) {
+            roomRef.update({ phase:'gameover', winnerMsg:'All 10 department tasks completed! Crewmates WIN!' });
+          } else showBanner(`${d.name} task done!`, '#22c55e', 2000);
+        } else b.style.background = '#ef4444';
       };
       opts.appendChild(b);
     });
@@ -717,7 +650,7 @@
   };
   document.getElementById('closeTaskBtn').onclick = () => document.getElementById('taskModal').classList.remove('active');
 
-  // === KILL (Impostor during Lights Out) ===
+  // === KILL ===
   function findKillTarget() {
     if (Number(mySlot) !== Number(roomState.impostorSlot)) return null;
     const me = (roomState.players || {})[mySlot];
@@ -732,17 +665,15 @@
   }
 
   document.getElementById('killBtn').onclick = () => {
-    const t = findKillTarget();
-    if (!t) return;
+    const t = findKillTarget(); if (!t) return;
     roomRef.child('players/' + t.slot + '/alive').set(false);
     roomRef.child('killedThisDark/' + t.slot).set(t.name);
     showBanner(`Killed ${t.name}! Run away!`, '#ef4444', 1800);
   };
 
-  // === CONTROLS (Touch + Mouse + Keyboard) ===
+  // === CONTROLS ===
   window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-
   const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
   let joyActive = false;
   function handleJoy(cx0, cy0) {
@@ -772,6 +703,21 @@
     animId = requestAnimationFrame(loop);
   }
 
+  function clampOutOfCourtyard(nx, ny) {
+    const pad = 20;
+    const c = COURTYARD;
+    if (nx > c.x - pad && nx < c.x + c.w + pad && ny > c.y - pad && ny < c.y + c.h + pad) {
+      const dl = Math.abs(nx - (c.x - pad)), dr = Math.abs((c.x + c.w + pad) - nx);
+      const dt = Math.abs(ny - (c.y - pad)), db = Math.abs((c.y + c.h + pad) - ny);
+      const m = Math.min(dl, dr, dt, db);
+      if (m === dl) nx = c.x - pad;
+      else if (m === dr) nx = c.x + c.w + pad;
+      else if (m === dt) ny = c.y - pad;
+      else ny = c.y + c.h + pad;
+    }
+    return { x: nx, y: ny };
+  }
+
   function update(dt, now) {
     const me = (roomState.players || {})[mySlot];
     if (me && me.alive) {
@@ -782,28 +728,30 @@
       if (keys['arrowdown'] || keys['s']) my += 1;
       const len = Math.hypot(mx, my);
       if (len > 0.05) {
-        localPos.x = Math.max(40, Math.min(WORLD_W-40, localPos.x + (mx/Math.max(1,len))*245*dt));
-        localPos.y = Math.max(40, Math.min(WORLD_H-40, localPos.y + (my/Math.max(1,len))*245*dt));
+        let nx = Math.max(WALK_OUTER.x + 28, Math.min(WALK_OUTER.x + WALK_OUTER.w - 28, localPos.x + (mx/Math.max(1,len))*245*dt));
+        let ny = Math.max(WALK_OUTER.y + 28, Math.min(WALK_OUTER.y + WALK_OUTER.h - 28, localPos.y + (my/Math.max(1,len))*245*dt));
+        const safe = clampOutOfCourtyard(nx, ny);
+        localPos.x = safe.x; localPos.y = safe.y;
         localPos.facing = mx >= 0 ? 1 : -1;
+        localPos.bob += dt * 14;
+      } else {
+        localPos.bob = 0;
       }
       if (now - lastSync > 80) {
         lastSync = now;
-        roomRef.child('players/' + mySlot).update({
-          x: Math.round(localPos.x),
-          y: Math.round(localPos.y),
-          facing: localPos.facing
-        });
+        roomRef.child('players/' + mySlot).update({ x:Math.round(localPos.x), y:Math.round(localPos.y), facing:localPos.facing });
       }
     }
 
     const dept = currentDept(localPos.x, localPos.y);
-    document.getElementById('hudDept').textContent = dept ? dept.name : 'Corridor';
+    document.getElementById('hudDept').textContent = dept ? dept.name : 'Courtyard Corridor';
     const isImp = Number(mySlot) === Number(roomState.impostorSlot);
     const inDark = (roomState.lightsOutEndsAt || 0) > Date.now();
     document.getElementById('taskBtn').style.display = (dept && !(roomState.tasks || {})[dept.id] && !isImp && me?.alive) ? 'block' : 'none';
     document.getElementById('killBtn').style.display = (isImp && inDark && findKillTarget()) ? 'block' : 'none';
   }
 
+  // === DRAWING: CAMPUS, DEPARTMENTS & CORRIDOR DETAILS ===
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const camX = localPos.x - canvas.width/2, camY = localPos.y - canvas.height/2;
@@ -813,79 +761,256 @@
     ctx.save();
     ctx.translate(-camX, -camY);
 
-    ctx.fillStyle = (inDark && isImp) ? '#12151f' : '#1b2436';
-    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+    // Outer slate backdrop (Skeld-style)
+    ctx.fillStyle = (inDark && isImp) ? '#14191c' : '#2d3a3f';
+    ctx.fillRect(-300, -300, WORLD_W + 600, WORLD_H + 600);
 
-    ctx.fillStyle = 'rgba(56,189,248,.16)';
-    ctx.font = 'bold 40px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('BARPETA MEDICAL COLLEGE', WORLD_W/2, WORLD_H/2 + 12);
+    // Outer College Building Floor (checkered medical corridor tiles)
+    const o = WALK_OUTER;
+    ctx.fillStyle = '#9aa8b0';
+    ctx.fillRect(o.x, o.y, o.w, o.h);
+    const tile = 44;
+    for (let x = o.x; x < o.x + o.w; x += tile) {
+      for (let y = o.y; y < o.y + o.h; y += tile) {
+        if (((x - o.x)/tile + (y - o.y)/tile) % 2 === 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.12)';
+          ctx.fillRect(x, y, tile, tile);
+        }
+      }
+    }
+    // Outer thick wall border
+    ctx.strokeStyle = '#182026';
+    ctx.lineWidth = 18;
+    ctx.strokeRect(o.x - 9, o.y - 9, o.w + 18, o.h + 18);
 
-    DEPARTMENTS.forEach(d => {
-      const done = (roomState.tasks || {})[d.id];
-      ctx.fillStyle = d.col;
-      ctx.fillRect(d.x, d.y, d.w, d.h);
-      ctx.strokeStyle = done ? '#22c55e' : '#38bdf8';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(d.x, d.y, d.w, d.h);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText(d.name, d.x + d.w/2, d.y + 30);
-      ctx.fillStyle = done ? '#22c55e' : '#f59e0b';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(done ? '✓ TASK DONE' : '★ TASK', d.x + d.w/2, d.y + d.h - 14);
-    });
+    // Central Green Courtyard (inspired by college plan)
+    drawCourtyard();
 
+    // Corridor Directional Signs on floor
+    ctx.fillStyle = 'rgba(24,32,38,0.45)';
+    ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('← PHARMACOLOGY   •   NORTH ACADEMIC CORRIDOR   •   MICROBIOLOGY →', 1000, 392);
+    ctx.fillText('← MEDICINE   •   HOSPITAL CLINICAL CORRIDOR   •   EMERGENCY →', 1000, 932);
+
+    // 10 Detailed Departments
+    DEPARTMENTS.forEach(d => drawDepartment(d));
+
+    // Corridor Small Details (benches, coolers, BMW bins, stretchers, etc.)
+    CORRIDOR_PROPS.forEach(p => drawCorridorProp(p));
+
+    // Characters sorted by Y
     const list = Object.entries(roomState.players || {}).map(([slot, p]) => ({
       slot, ...p,
       x: Number(slot) === Number(mySlot) ? localPos.x : p.x,
       y: Number(slot) === Number(mySlot) ? localPos.y : p.y,
-      facing: Number(slot) === Number(mySlot) ? localPos.facing : (p.facing || 1)
+      facing: Number(slot) === Number(mySlot) ? localPos.facing : (p.facing || 1),
+      bob: Number(slot) === Number(mySlot) ? localPos.bob : 0
     })).sort((a,b) => a.y - b.y);
-
-    list.forEach(p => {
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      if (!p.alive) {
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.ellipse(0, 8, 22, 12, 0, 0, Math.PI*2); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.font = 'bold 12px sans-serif';
-        ctx.fillText('✖ ' + p.name, 0, -10);
-        ctx.restore();
-        return;
-      }
-      ctx.fillStyle = 'rgba(0,0,0,.35)';
-      ctx.beginPath(); ctx.ellipse(0, 26, 18, 6, 0, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = p.color;
-      ctx.fillRect(p.facing > 0 ? -24 : 14, -10, 10, 26);
-      ctx.beginPath(); ctx.roundRect(-18, -22, 36, 40, 18); ctx.fill();
-      ctx.lineWidth = 2.5; ctx.strokeStyle = '#0f172a'; ctx.stroke();
-      ctx.fillRect(-14, 14, 11, 10); ctx.fillRect(3, 14, 11, 10);
-
-      ctx.save();
-      ctx.beginPath(); ctx.arc(0, -8, 13, 0, Math.PI*2); ctx.clip();
-      const img = faceImgs[p.slot];
-      if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -13, -21, 26, 26);
-      else {
-        ctx.fillStyle = '#bae6fd'; ctx.fillRect(-13, -21, 26, 26);
-        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif';
-        ctx.fillText(p.name.slice(0,2).toUpperCase(), 0, -4);
-      }
-      ctx.restore();
-      ctx.beginPath(); ctx.arc(0, -8, 13, 0, Math.PI*2); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-
-      ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#f1f5f9';
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(p.name, 0, -30);
-      ctx.restore();
-    });
+    list.forEach(drawCharacter);
 
     ctx.restore();
     if (inDark && isImp) {
-      ctx.fillStyle = 'rgba(120,0,0,.18)';
+      ctx.fillStyle = 'rgba(130,0,0,.16)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+  }
+
+  function drawCourtyard() {
+    const c = COURTYARD;
+    // Lawn base
+    ctx.fillStyle = '#4e8a4e';
+    ctx.fillRect(c.x, c.y, c.w, c.h);
+    // Stone walkway cross
+    ctx.fillStyle = '#c4beae';
+    ctx.fillRect(c.x + c.w/2 - 24, c.y, 48, c.h);
+    ctx.fillRect(c.x, c.y + c.h/2 - 24, c.w, 48);
+    // Center emblem circle / fountain
+    ctx.fillStyle = '#92b8c9';
+    ctx.beginPath(); ctx.arc(c.x + c.w/2, c.y + c.h/2, 54, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#6c7a82'; ctx.lineWidth = 8; ctx.stroke();
+    ctx.fillStyle = '#183823';
+    ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('BARPETA MEDICAL COLLEGE', c.x + c.w/2, c.y + c.h/2 - 68);
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText('CENTRAL COURTYARD', c.x + c.w/2, c.y + c.h/2 + 78);
+    // Corner trees
+    [[c.x+65,c.y+65],[c.x+c.w-65,c.y+65],[c.x+65,c.y+c.h-65],[c.x+c.w-65,c.y+c.h-65]].forEach(([tx,ty]) => {
+      ctx.fillStyle = 'rgba(0,0,0,0.22)';
+      ctx.beginPath(); ctx.arc(tx+5, ty+6, 32, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#2f6632';
+      ctx.beginPath(); ctx.arc(tx, ty, 30, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#438545';
+      ctx.beginPath(); ctx.arc(tx-8, ty-7, 16, 0, Math.PI*2); ctx.fill();
+    });
+    // Low brick/stone border wall around courtyard
+    ctx.strokeStyle = '#2d373d'; ctx.lineWidth = 10;
+    ctx.strokeRect(c.x, c.y, c.w, c.h);
+  }
+
+  function drawDepartment(d) {
+    const done = (roomState.tasks || {})[d.id];
+    // Floor fill
+    ctx.fillStyle = d.col;
+    ctx.fillRect(d.x, d.y, d.w, d.h);
+
+    // Subtle interior furniture based on department
+    ctx.save();
+    if (d.id === 'anat') {
+      // Dissection tables
+      ctx.fillStyle = '#a3a8ab';
+      ctx.fillRect(d.x+35, d.y+75, 110, 48); ctx.fillRect(d.x+195, d.y+75, 110, 48);
+      ctx.fillStyle = '#e8e4da';
+      ctx.fillRect(d.x+50, d.y+88, 80, 22); ctx.fillRect(d.x+210, d.y+88, 80, 22);
+    } else if (d.id === 'phys' || d.id === 'bioc') {
+      // Lab benches + equipment
+      ctx.fillStyle = '#606d75';
+      ctx.fillRect(d.x+30, d.y+65, 280, 34);
+      ctx.fillStyle = '#22c55e'; ctx.fillRect(d.x+55, d.y+74, 24, 14);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(d.x+135, d.y+74, 30, 14);
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(d.x+220, d.y+74, 24, 14);
+    } else if (d.id === 'micr' || d.id === 'path') {
+      // Microscope counters + incubators
+      ctx.fillStyle = '#4c5f56';
+      ctx.fillRect(d.x+28, d.y+72, d.w-56, 38);
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(d.x+65+i*62, d.y+91, 9, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle = '#2d4039'; ctx.fillRect(d.x+32, d.y+138, 70, 38);
+    } else if (d.id === 'phar') {
+      // Medicine rack shelves
+      for (let r = 0; r < 3; r++) {
+        ctx.fillStyle = '#694158'; ctx.fillRect(d.x+36, d.y+70+r*64, 220, 26);
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(d.x+48, d.y+76+r*64, 20, 14);
+        ctx.fillStyle = '#86efac'; ctx.fillRect(d.x+95, d.y+76+r*64, 20, 14);
+        ctx.fillStyle = '#93c5fd'; ctx.fillRect(d.x+145, d.y+76+r*64, 20, 14);
+      }
+    } else if (d.id === 'surg') {
+      // OT Table + Overhead lamp ring
+      ctx.fillStyle = '#4f6d75'; ctx.fillRect(d.x+120, d.y+82, 120, 52);
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(d.x+180, d.y+108, 30, 0, Math.PI*2); ctx.stroke();
+    } else if (d.id === 'emer' || d.id === 'med' || d.id === 'peds') {
+      // Hospital beds with pillows
+      for (let b = 0; b < 2; b++) {
+        const bx = d.x + 36 + b * 145;
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(bx, d.y+74, 96, 52);
+        ctx.fillStyle = d.id === 'emer' ? '#ef4444' : d.accent;
+        ctx.fillRect(bx, d.y+96, 96, 30);
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(bx+8, d.y+79, 26, 14);
+      }
+    }
+    ctx.restore();
+
+    // Crisp Skeld-style room walls
+    ctx.strokeStyle = done ? '#22c55e' : '#1b242a';
+    ctx.lineWidth = 9;
+    ctx.strokeRect(d.x, d.y, d.w, d.h);
+
+    // Open doorway gap matching floor
+    ctx.fillStyle = d.col;
+    if (d.door === 'bottom') ctx.fillRect(d.x + d.w/2 - 38, d.y + d.h - 6, 76, 14);
+    if (d.door === 'top')    ctx.fillRect(d.x + d.w/2 - 38, d.y - 8, 76, 14);
+    if (d.door === 'left')   ctx.fillRect(d.x - 8, d.y + d.h/2 - 38, 14, 76);
+    if (d.door === 'right')  ctx.fillRect(d.x + d.w - 6, d.y + d.h/2 - 38, 14, 76);
+
+    // Doorway sanitizer stand dot
+    ctx.fillStyle = '#0ea5e9';
+    if (d.door === 'bottom') ctx.fillRect(d.x + d.w/2 + 44, d.y + d.h - 4, 10, 10);
+    if (d.door === 'top')    ctx.fillRect(d.x + d.w/2 + 44, d.y - 6, 10, 10);
+
+    // Room Header Label
+    ctx.fillStyle = '#141c22';
+    ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(d.name.toUpperCase(), d.x + d.w/2, d.y + 30);
+
+    // Task Status Badge
+    ctx.fillStyle = done ? '#15803d' : '#b45309';
+    ctx.fillRect(d.x + d.w/2 - 52, d.y + d.h - 32, 104, 20);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(done ? '✓ TASK DONE' : '★ TASK HERE', d.x + d.w/2, d.y + d.h - 18);
+  }
+
+  function drawCorridorProp(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (p.type === 'bench') {
+      ctx.fillStyle = '#6e472b'; ctx.fillRect(-36, -9, 72, 18);
+      ctx.strokeStyle = '#3b2414'; ctx.lineWidth = 2; ctx.strokeRect(-36, -9, 72, 18);
+    } else if (p.type === 'cooler') {
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(-14, -14, 28, 28);
+      ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(0, -2, 8, 0, Math.PI*2); ctx.fill();
+    } else if (p.type === 'extinguisher') {
+      ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
+    } else if (p.type === 'notice') {
+      ctx.fillStyle = '#855e3c'; ctx.fillRect(-26, -6, 52, 12);
+      ctx.fillStyle = '#fef9c3'; ctx.fillRect(-20, -3, 14, 6);
+      ctx.fillStyle = '#dbeafe'; ctx.fillRect(0, -3, 14, 6);
+    } else if (p.type === 'bmw') {
+      // Classic Indian hospital Yellow, Red, Blue, Black waste bins
+      ['#facc15','#ef4444','#3b82f6','#1f2937'].forEach((col, i) => {
+        ctx.fillStyle = col; ctx.fillRect(-24 + i*13, -7, 11, 14);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1; ctx.strokeRect(-24 + i*13, -7, 11, 14);
+      });
+    } else if (p.type === 'stretcher') {
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-28, -12, 56, 24);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(-24, -9, 36, 18);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(-28, -12, 56, 24);
+    } else if (p.type === 'wheelchair') {
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(-10, -10, 20, 20);
+      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI*2); ctx.stroke();
+    } else if (p.type === 'electrical') {
+      ctx.fillStyle = '#334155'; ctx.fillRect(-18, -22, 36, 44);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('⚡', 0, 6);
+    } else if (p.type === 'plant') {
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(0, -2, 11, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawCharacter(p) {
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const bob = p.alive ? Math.sin(p.bob || 0) * 3 : 0;
+
+    if (!p.alive) {
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.ellipse(0, 8, 22, 12, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✖ ' + p.name, 0, -10);
+      ctx.restore(); return;
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.ellipse(0, 26, 18, 6, 0, 0, Math.PI*2); ctx.fill();
+    ctx.translate(0, bob);
+
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.facing > 0 ? -24 : 14, -10, 10, 26);
+    ctx.beginPath(); ctx.roundRect(-18, -22, 36, 40, 18); ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+    ctx.fillRect(-14, 14, 11, 10); ctx.fillRect(3, 14, 11, 10);
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, -8, 13, 0, Math.PI*2); ctx.clip();
+    const img = faceImgs[p.slot];
+    if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -13, -21, 26, 26);
+    else {
+      ctx.fillStyle = '#bae6fd'; ctx.fillRect(-13, -21, 26, 26);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(p.name.slice(0,2).toUpperCase(), 0, -4);
+    }
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(0, -8, 13, 0, Math.PI*2); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+    ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#0f172a';
+    ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(p.name, 0, -30);
+    ctx.restore();
   }
 })();
 </script>
