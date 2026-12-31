@@ -7,190 +7,192 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="manifest.json" />
   <title>Barpeta Medical College — Among Us</title>
+  <!-- Firebase v10 Compat SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #141c33;
-      --accent: #38bdf8;
-      --danger: #ef4444;
-      --ok: #22c55e;
-      --gold: #f59e0b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
+      --bg:#0b1020; --card:#141c33; --accent:#38bdf8;
+      --danger:#ef4444; --ok:#22c55e; --gold:#f59e0b;
+      --text:#f1f5f9; --muted:#94a3b8;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
     html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: var(--bg); color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      margin:0; padding:0; width:100%; height:100%; overflow:hidden;
+      background:var(--bg); color:var(--text);
+      font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .screen {
-      position: fixed; inset: 0; display: none; flex-direction: column;
-      align-items: center; justify-content: center; padding: 14px;
-      overflow-y: auto; background: var(--bg);
+      position:fixed; inset:0; display:none; flex-direction:column;
+      align-items:center; justify-content:center; padding:14px;
+      overflow-y:auto; background:var(--bg);
     }
-    .screen.active { display: flex; }
-    h1, h2, h3 { margin: 0 0 8px; text-align: center; }
-    p { margin: 4px 0; color: var(--muted); text-align: center; font-size: 13px; }
+    .screen.active { display:flex; }
+    h1, h2, h3 { margin:0 0 8px; text-align:center; }
+    p { margin:4px 0; color:var(--muted); text-align:center; font-size:13px; }
+    input[type="text"] {
+      background:#0f172a; border:1px solid #334155; color:#fff;
+      padding:11px 14px; border-radius:10px; font-size:15px; text-align:center;
+      width:150px; letter-spacing:3px; font-weight:700;
+    }
     button {
-      border: 0; border-radius: 12px; padding: 12px 18px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-      color: #fff; background: #2563eb; transition: transform .1s, opacity .15s;
+      border:0; border-radius:12px; padding:12px 18px; font-size:14px; font-weight:700;
+      cursor:pointer; color:#fff; background:#2563eb;
     }
-    button:active { transform: scale(.96); }
-    button:disabled { opacity: .4; cursor: not-allowed; }
-    .btn-green { background: var(--ok); color: #052e16; }
-    .btn-red { background: var(--danger); }
-    .btn-gold { background: var(--gold); color: #1f1300; }
-    .btn-dark { background: #1e293b; border: 1px solid #334155; }
+    button:active { transform:scale(.96); }
+    button:disabled { opacity:.4; cursor:not-allowed; }
+    .btn-green { background:var(--ok); color:#052e16; }
+    .btn-red { background:var(--danger); }
+    .btn-gold { background:var(--gold); color:#1f1300; }
+    .btn-dark { background:#1e293b; border:1px solid #334155; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin:8px 0; }
 
-    /* Lobby */
     .grid-players {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      width: 100%; max-width: 680px; margin: 12px 0;
+      display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
+      width:100%; max-width:680px; margin:10px 0;
     }
-    @media (min-width: 560px) { .grid-players { grid-template-columns: repeat(5, 1fr); } }
+    @media (min-width:560px) { .grid-players { grid-template-columns:repeat(5, 1fr); } }
     .p-card {
-      background: var(--card); border: 2px solid #263354; border-radius: 14px;
-      padding: 8px; text-align: center; cursor: pointer; position: relative;
+      background:var(--card); border:2px solid #263354; border-radius:14px;
+      padding:8px; text-align:center; cursor:pointer;
     }
-    .p-card.selected { border-color: var(--ok); box-shadow: 0 0 14px rgba(34,197,94,.4); }
+    .p-card.mine { border-color:var(--ok); box-shadow:0 0 12px rgba(34,197,94,.4); }
+    .p-card.taken { opacity:.55; border-color:#f59e0b; }
     .p-avatar {
-      width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 6px;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: #0f172a; overflow: hidden; border: 2px solid #fff;
+      width:50px; height:50px; border-radius:50%; margin:0 auto 5px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; color:#0f172a; overflow:hidden; border:2px solid #fff;
     }
-    .p-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .p-name { font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-avatar img { width:100%; height:100%; object-fit:cover; }
+    .p-name { font-size:12px; font-weight:700; }
+    .p-tag { font-size:10px; color:#94a3b8; margin-top:2px; }
     .upload-btn {
-      margin-top: 5px; width: 100%; padding: 5px; font-size: 10px;
-      border-radius: 8px; background: #1e293b; color: #cbd5e1;
+      margin-top:5px; width:100%; padding:5px; font-size:10px;
+      border-radius:8px; background:#1e293b; color:#cbd5e1;
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; align-items: center; }
 
-    /* Game HUD */
-    #gameScreen { padding: 0; }
-    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #gameScreen { padding:0; }
+    canvas { display:block; width:100%; height:100%; touch-action:none; }
     .hud-top {
-      position: fixed; top: env(safe-area-inset-top, 10px); left: 10px; right: 10px;
-      display: flex; justify-content: space-between; align-items: flex-start;
-      pointer-events: none; z-index: 10; gap: 8px;
+      position:fixed; top:env(safe-area-inset-top, 10px); left:10px; right:10px;
+      display:flex; justify-content:space-between; align-items:flex-start;
+      pointer-events:none; z-index:10; gap:8px;
     }
     .hud-box {
-      background: rgba(11,16,32,.82); border: 1px solid rgba(255,255,255,.15);
-      border-radius: 12px; padding: 8px 12px; font-size: 12px; backdrop-filter: blur(6px);
-      pointer-events: auto;
+      background:rgba(11,16,32,.84); border:1px solid rgba(255,255,255,.15);
+      border-radius:12px; padding:8px 12px; font-size:12px; pointer-events:auto;
     }
-    .task-bar { width: 140px; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
-    .task-fill { height: 100%; width: 0%; background: var(--ok); transition: width .25s; }
+    .task-bar { width:130px; height:9px; background:#1e293b; border-radius:99px; overflow:hidden; margin-top:4px; }
+    .task-fill { height:100%; width:0%; background:var(--ok); transition:width .25s; }
 
-    /* Touch Controls */
     .joy-base {
-      position: fixed; bottom: max(20px, env(safe-area-inset-bottom)); left: 20px;
-      width: 110px; height: 110px; border-radius: 50%;
-      background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.28);
-      z-index: 15; touch-action: none;
+      position:fixed; bottom:max(20px, env(safe-area-inset-bottom)); left:20px;
+      width:110px; height:110px; border-radius:50%;
+      background:rgba(255,255,255,.12); border:2px solid rgba(255,255,255,.28);
+      z-index:15; touch-action:none;
     }
     .joy-knob {
-      position: absolute; left: 31px; top: 31px; width: 48px; height: 48px;
-      border-radius: 50%; background: rgba(255,255,255,.65);
+      position:absolute; left:31px; top:31px; width:48px; height:48px;
+      border-radius:50%; background:rgba(255,255,255,.65);
     }
     .action-btns {
-      position: fixed; bottom: max(24px, env(safe-area-inset-bottom)); right: 20px;
-      display: flex; flex-direction: column; gap: 10px; z-index: 15;
+      position:fixed; bottom:max(24px, env(safe-area-inset-bottom)); right:20px;
+      display:flex; flex-direction:column; gap:10px; z-index:15;
     }
-    .action-btns button {
-      min-width: 96px; padding: 14px 16px; border-radius: 50px;
-      box-shadow: 0 6px 18px rgba(0,0,0,.45);
-    }
+    .action-btns button { min-width:96px; padding:14px 16px; border-radius:50px; }
 
-    /* Lights Out Overlay */
     #lightsOutOverlay {
-      position: fixed; inset: 0; background: #000; z-index: 25;
-      display: none; flex-direction: column; align-items: center; justify-content: center;
-      pointer-events: auto;
+      position:fixed; inset:0; background:#000; z-index:25;
+      display:none; flex-direction:column; align-items:center; justify-content:center;
     }
-    #lightsOutOverlay.active { display: flex; }
-    #lightsOutOverlay h1 { color: var(--danger); font-size: 36px; letter-spacing: 3px; }
-    #lightsOutOverlay .sec { color: #f8fafc; font-size: 28px; font-weight: 800; margin-top: 8px; }
+    #lightsOutOverlay.active { display:flex; }
+    #lightsOutOverlay h1 { color:var(--danger); font-size:36px; letter-spacing:3px; }
+    #lightsOutOverlay .sec { font-size:30px; font-weight:800; margin-top:8px; }
 
-    /* Banner */
     #banner {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: rgba(20,28,51,.95); border: 2px solid var(--ok);
-      padding: 12px 22px; border-radius: 14px; font-weight: 800; font-size: 16px;
-      z-index: 30; display: none; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.6);
+      position:fixed; top:76px; left:50%; transform:translateX(-50%);
+      background:rgba(20,28,51,.96); border:2px solid var(--ok);
+      padding:12px 22px; border-radius:14px; font-weight:800; font-size:16px;
+      z-index:30; display:none; text-align:center;
     }
-    #banner.show { display: block; }
+    #banner.show { display:block; }
 
-    /* Modal */
     .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,.78); z-index: 40;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:40;
+      display:none; align-items:center; justify-content:center; padding:16px;
     }
-    .modal.active { display: flex; }
+    .modal.active { display:flex; }
     .modal-card {
-      background: var(--card); border: 1px solid #334155; border-radius: 18px;
-      padding: 20px; width: 100%; max-width: 420px; text-align: center;
+      background:var(--card); border:1px solid #334155; border-radius:18px;
+      padding:20px; width:100%; max-width:420px; text-align:center;
     }
-    .task-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .task-options { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
 
-    /* Meeting / Vote */
     .vote-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-      width: 100%; max-width: 600px; margin: 12px 0;
+      display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;
+      width:100%; max-width:600px; margin:12px 0;
     }
-    @media (min-width: 560px) { .vote-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width:560px) { .vote-grid { grid-template-columns:repeat(3, 1fr); } }
     .vote-card {
-      background: var(--card); border: 2px solid #263354; border-radius: 12px;
-      padding: 10px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+      background:var(--card); border:2px solid #263354; border-radius:12px;
+      padding:10px; display:flex; align-items:center; gap:8px; cursor:pointer;
     }
-    .vote-card.dead { opacity: .4; pointer-events: none; }
+    .vote-card.dead { opacity:.4; pointer-events:none; }
+    .vote-card.voted { border-color:var(--ok); }
     .vote-card img, .mini-av {
-      width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; font-weight: 800; color: #0f172a;
+      width:34px; height:34px; border-radius:50%; object-fit:cover; flex-shrink:0;
+      display:flex; align-items:center; justify-content:center; font-weight:800; color:#0f172a;
     }
   </style>
 </head>
 <body>
 
-  <!-- LOBBY SCREEN -->
-  <section id="lobbyScreen" class="screen active">
+  <!-- JOIN / CREATE ROOM -->
+  <section id="roomScreen" class="screen active">
     <h1 style="font-size:24px;color:#38bdf8;">Barpeta Medical College</h1>
-    <p>Pick your name & upload friends' faces, then enter the college.</p>
-    <div id="playerGrid" class="grid-players"></div>
-    <div class="row" style="margin-top:6px;">
-      <label style="font-size:12px;color:#cbd5e1;display:flex;align-items:center;gap:6px;background:#141c33;padding:8px 12px;border-radius:10px;">
-        <input id="forceImpChk" type="checkbox" /> Test as Impostor
-      </label>
-      <button id="startBtn" class="btn-green">START GAME</button>
+    <p>Live Multiplayer Among Us (iPhone PWA)</p>
+    <div class="row" style="margin-top:16px;">
+      <input id="roomCodeInput" type="text" maxlength="6" placeholder="4829" />
+      <button id="joinRoomBtn" class="btn-green">JOIN ROOM</button>
     </div>
+    <button id="createRoomBtn" class="btn-dark" style="margin-top:6px;">Create New Room (Host)</button>
+    <p id="fbStatus" style="margin-top:14px;color:#22c55e;font-size:12px;">Connected to Firebase</p>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobbyScreen" class="screen">
+    <h2 style="color:#38bdf8;">Room: <span id="lobbyCode">----</span></h2>
+    <p>Tap your name to claim it & upload your face. Wait for friends to join.</p>
+    <div id="playerGrid" class="grid-players"></div>
+    <div class="row">
+      <button id="startBtn" class="btn-green" disabled>START GAME (Host)</button>
+      <button id="leaveBtn" class="btn-dark">Leave</button>
+    </div>
+    <p id="hostHint" style="font-size:11px;margin-top:6px;"></p>
     <input id="faceInput" type="file" accept="image/*" style="display:none;" />
   </section>
 
   <!-- ROLE REVEAL -->
   <section id="roleScreen" class="screen">
-    <p id="roleSub" style="font-size:14px;">YOUR ROLE</p>
+    <p>YOUR SECRET ROLE</p>
     <h1 id="roleTitle" style="font-size:40px;margin:8px 0;">CREWMATE</h1>
     <p id="roleDesc" style="max-width:340px;margin-bottom:18px;"></p>
     <button id="enterGameBtn" class="btn-green">ENTER COLLEGE</button>
   </section>
 
-  <!-- GAME SCREEN -->
+  <!-- GAME -->
   <section id="gameScreen" class="screen">
     <canvas id="gameCanvas"></canvas>
-
     <div class="hud-top">
       <div class="hud-box">
-        <div><strong id="hudName">-</strong> • <span id="hudRole" style="color:#22c55e;">Crewmate</span></div>
-        <div style="color:#94a3b8;font-size:11px;margin-top:2px;">Dept: <span id="hudDept">Corridor</span></div>
-        <div style="margin-top:4px;font-size:11px;">Tasks: <span id="taskCount">0</span> / 10</div>
+        <div><strong id="hudName">-</strong> • <span id="hudRole">Crewmate</span></div>
+        <div style="color:#94a3b8;font-size:11px;">Dept: <span id="hudDept">Corridor</span></div>
+        <div style="margin-top:3px;font-size:11px;">Tasks: <span id="taskCount">0</span> / 10</div>
         <div class="task-bar"><div id="taskFill" class="task-fill"></div></div>
       </div>
       <div class="hud-box" style="text-align:right;">
-        <div style="font-size:11px;color:#f59e0b;">Next Lights Out: <strong id="lightsTimer">20</strong>s</div>
-        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Alive: <strong id="aliveCount">10</strong></div>
-        <button id="triggerLightsBtn" class="btn-dark" style="margin-top:6px;padding:5px 9px;font-size:10px;">Lights Out Now</button>
+        <div style="font-size:11px;color:#f59e0b;">Alive: <strong id="aliveCount">0</strong></div>
+        <button id="hostLightsBtn" class="btn-red" style="display:none;margin-top:6px;padding:5px 9px;font-size:10px;">LIGHTS OUT (10s)</button>
       </div>
     </div>
 
@@ -209,19 +211,23 @@
     </div>
   </section>
 
-  <!-- MEETING / VOTE SCREEN -->
+  <!-- MEETING -->
   <section id="voteScreen" class="screen">
     <h1 style="color:#ef4444;">EMERGENCY MEETING</h1>
-    <p id="meetingReason">Someone was found dead!</p>
+    <p id="meetingReason">Someone was killed during Lights Out!</p>
     <div id="voteGrid" class="vote-grid"></div>
-    <button id="skipVoteBtn" class="btn-dark">SKIP VOTE</button>
+    <div class="row">
+      <button id="skipVoteBtn" class="btn-dark">SKIP VOTE</button>
+      <button id="tallyBtn" class="btn-green" style="display:none;">END VOTE (Host)</button>
+    </div>
+    <p id="voteStatus" style="margin-top:8px;"></p>
   </section>
 
-  <!-- GAME OVER SCREEN -->
+  <!-- GAME OVER -->
   <section id="overScreen" class="screen">
-    <h1 id="overTitle" style="font-size:34px;">VICTORY</h1>
+    <h1 id="overTitle" style="font-size:34px;">GAME OVER</h1>
     <p id="overMsg" style="font-size:15px;max-width:340px;margin:10px 0 20px;"></p>
-    <button id="playAgainBtn" class="btn-green">PLAY AGAIN</button>
+    <button id="backToLobbyBtn" class="btn-green">BACK TO LOBBY</button>
   </section>
 
   <!-- TASK MODAL -->
@@ -238,11 +244,23 @@
 (() => {
   'use strict';
 
+  const firebaseConfig = {
+    apiKey: "AIzaSyBzM9ye_yazvDm5sNtM9C5S6yIIpKsHkfk",
+    authDomain: "bmch-amongus.firebaseapp.com",
+    databaseURL: "https://bmch-amongus-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "bmch-amongus",
+    storageBucket: "bmch-amongus.firebasestorage.app",
+    messagingSenderId: "15592823328",
+    appId: "1:15592823328:web:34a8a5bc71f27a7f9b7a45",
+    measurementId: "G-H66Q5QHEHT"
+  };
+
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
-  const STORAGE_FACES = 'bmch_amongus_faces_v1';
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
 
   const NAMES = [
     'Dipantar', 'Tanmayee', 'Punam', 'Bramajani', 'Jurina',
@@ -253,58 +271,53 @@
     '#ec4899','#14b8a6','#eab308','#64748b','#f97316'
   ];
 
-  // 10 Medical College Departments spread across 2D world (1800 x 1100)
   const WORLD_W = 1800, WORLD_H = 1100;
   const DEPARTMENTS = [
-    { id:'anat', name:'Anatomy',      x:100,  y:80,  w:280, h:220, col:'#1e293b', task:'Count the bones in the human skull (axial):', opts:['22','28','14','33'], ans:'22' },
-    { id:'phys', name:'Physiology',   x:460,  y:80,  w:280, h:220, col:'#172554', task:'Normal adult resting heart rate (bpm):', opts:['40–50','60–100','110–130','130–160'], ans:'60–100' },
+    { id:'anat', name:'Anatomy',      x:100,  y:80,  w:280, h:220, col:'#1e293b', task:'Bones in the human skull (axial):', opts:['22','28','14','33'], ans:'22' },
+    { id:'phys', name:'Physiology',   x:460,  y:80,  w:280, h:220, col:'#172554', task:'Normal adult heart rate (bpm):', opts:['40–50','60–100','110–130','130–160'], ans:'60–100' },
     { id:'bioc', name:'Biochemistry', x:820,  y:80,  w:280, h:220, col:'#1e1b4b', task:'Main energy currency of the cell:', opts:['DNA','ATP','RNA','NAD'], ans:'ATP' },
-    { id:'micr', name:'Microbiology', x:1180, y:80,  w:280, h:220, col:'#132a13', task:'Stain used to identify Mycobacterium TB:', opts:['Gram','Ziehl-Neelsen','India Ink','PAS'], ans:'Ziehl-Neelsen' },
-    { id:'path', name:'Pathology',    x:1500, y:80,  w:220, h:220, col:'#3b0764', task:'Classic cell seen in Hodgkin lymphoma:', opts:['Reed-Sternberg','Kupffer','Betz','Goblet'], ans:'Reed-Sternberg' },
+    { id:'micr', name:'Microbiology', x:1180, y:80,  w:280, h:220, col:'#132a13', task:'Stain for Mycobacterium TB:', opts:['Gram','Ziehl-Neelsen','India Ink','PAS'], ans:'Ziehl-Neelsen' },
+    { id:'path', name:'Pathology',    x:1500, y:80,  w:220, h:220, col:'#3b0764', task:'Classic cell in Hodgkin lymphoma:', opts:['Reed-Sternberg','Kupffer','Betz','Goblet'], ans:'Reed-Sternberg' },
     { id:'phar', name:'Pharmacology', x:100,  y:760, w:280, h:220, col:'#3f1d2e', task:'Antidote for opioid overdose:', opts:['Atropine','Naloxone','Protamine','NAC'], ans:'Naloxone' },
-    { id:'med',  name:'Medicine',     x:460,  y:760, w:280, h:220, col:'#0f293a', task:'Normal adult fasting blood glucose (mg/dL):', opts:['< 100','140–180','> 200','30–50'], ans:'< 100' },
-    { id:'surg', name:'Surgery',      x:820,  y:760, w:280, h:220, col:'#2a1a17', task:'First step in sterilizing surgical instruments:', opts:['Paint','Autoclave','Freeze','Blow dry'], ans:'Autoclave' },
-    { id:'peds', name:'Pediatrics',   x:1180, y:760, w:280, h:220, col:'#142d2d', task:'BCG vaccine is given to protect against:', opts:['Polio','Tuberculosis','Measles','Tetanus'], ans:'Tuberculosis' },
-    { id:'emer', name:'Emergency',    x:1500, y:760, w:220, h:220, col:'#3f1111', task:'In CPR, chest compression rate per minute:', opts:['60–80','100–120','150–170','40–50'], ans:'100–120' }
+    { id:'med',  name:'Medicine',     x:460,  y:760, w:280, h:220, col:'#0f293a', task:'Normal fasting blood glucose (mg/dL):', opts:['< 100','140–180','> 200','30–50'], ans:'< 100' },
+    { id:'surg', name:'Surgery',      x:820,  y:760, w:280, h:220, col:'#2a1a17', task:'Sterilize surgical instruments with:', opts:['Paint','Autoclave','Freeze','Blow dry'], ans:'Autoclave' },
+    { id:'peds', name:'Pediatrics',   x:1180, y:760, w:280, h:220, col:'#142d2d', task:'BCG vaccine protects against:', opts:['Polio','Tuberculosis','Measles','Tetanus'], ans:'Tuberculosis' },
+    { id:'emer', name:'Emergency',    x:1500, y:760, w:220, h:220, col:'#3f1111', task:'CPR chest compression rate/min:', opts:['60–80','100–120','150–170','40–50'], ans:'100–120' }
   ];
 
-  // Saved faces
-  let faces = {};
-  try { faces = JSON.parse(localStorage.getItem(STORAGE_FACES) || '{}'); } catch {}
-  function saveFaces() {
-    try { localStorage.setItem(STORAGE_FACES, JSON.stringify(faces)); } catch {}
-  }
-
-  let selectedId = 0;
-  let pendingUploadId = null;
-
-  // Game state
-  let players = [];
-  let myPlayer = null;
-  let impostor = null;
-  let completedTasks = new Set();
-  let gameActive = false;
-  let lightsOut = false;
-  let lightsOutRemaining = 0;
-  let nextLightsCountdown = 20;
-  let killedThisDark = [];
-  let lastFrame = 0;
-  let animId = null;
-  let loopTimer = null;
-  let bannerTimeout = null;
+  const clientId = 'c_' + Math.random().toString(36).slice(2, 10);
+  let roomCode = null;
+  let roomRef = null;
+  let isHost = false;
+  let mySlot = null;
+  let roomState = {
+    phase: 'lobby',
+    hostId: null,
+    impostorSlot: null,
+    lightsOutEndsAt: 0,
+    allClearAt: 0,
+    killedThisDark: {},
+    meetingReason: '',
+    tasks: {},
+    players: {},
+    votes: {},
+    winnerMsg: ''
+  };
   let faceImgs = {};
+  let localPos = { x: WORLD_W/2, y: WORLD_H/2, facing: 1 };
+  let lastSync = 0;
+  let myVoted = false;
+  let lightsTick = null;
+  let animId = null;
+  let lastFrame = 0;
+  let lastHandledLightsEnd = 0;
+  let lastAllClearSeen = 0;
 
-  // Input
   const keys = {};
   let joyVec = { x: 0, y: 0 };
-
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
-
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
   window.addEventListener('resize', resize);
   resize();
 
@@ -313,263 +326,370 @@
     document.getElementById(id).classList.add('active');
   }
 
-  function showBanner(msg, borderColor = '#22c55e', ms = 3000) {
+  let bannerTimer = null;
+  function showBanner(msg, color = '#22c55e', ms = 3000) {
     const b = document.getElementById('banner');
     b.textContent = msg;
-    b.style.borderColor = borderColor;
+    b.style.borderColor = color;
     b.classList.add('show');
-    clearTimeout(bannerTimeout);
-    bannerTimeout = setTimeout(() => b.classList.remove('show'), ms);
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => b.classList.remove('show'), ms);
   }
 
-  function loadFaceImg(idx) {
-    if (!faces[idx]) { delete faceImgs[idx]; return; }
-    const img = new Image();
-    img.src = faces[idx];
-    faceImgs[idx] = img;
+  // === JOIN / CREATE ROOM ===
+  document.getElementById('createRoomBtn').onclick = () => {
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    connectRoom(code, true);
+  };
+  document.getElementById('joinRoomBtn').onclick = () => {
+    const code = document.getElementById('roomCodeInput').value.trim();
+    if (!code) return;
+    connectRoom(code, false);
+  };
+
+  function connectRoom(code, createAsHost) {
+    roomCode = code;
+    roomRef = db.ref('rooms/' + code);
+    document.getElementById('lobbyCode').textContent = code;
+
+    if (createAsHost) {
+      roomRef.set({
+        phase: 'lobby',
+        hostId: clientId,
+        lightsOutEndsAt: 0,
+        allClearAt: 0,
+        tasks: {},
+        players: {},
+        votes: {},
+        killedThisDark: {},
+        winnerMsg: '',
+        impostorSlot: null
+      });
+    }
+
+    roomRef.on('value', snap => {
+      const val = snap.val();
+      if (!val) {
+        alert('Room not found!');
+        roomRef.off();
+        return;
+      }
+      const prevPhase = roomState.phase;
+      roomState = val;
+      isHost = (roomState.hostId === clientId);
+
+      Object.entries(roomState.players || {}).forEach(([slot, p]) => {
+        if (p.photo && (!faceImgs[slot] || faceImgs[slot].src !== p.photo)) {
+          const img = new Image();
+          img.src = p.photo;
+          faceImgs[slot] = img;
+        }
+      });
+
+      handlePhaseSync(prevPhase);
+    });
   }
-  NAMES.forEach((_, i) => loadFaceImg(i));
+
+  function handlePhaseSync(prevPhase) {
+    const p = roomState.phase;
+    if (p === 'lobby') {
+      myVoted = false;
+      renderLobby();
+      showScreen('lobbyScreen');
+      document.getElementById('lightsOutOverlay').classList.remove('active');
+    } else if (p === 'playing' && prevPhase !== 'playing') {
+      if (mySlot === null) {
+        showBanner('Game already started without you!', '#f59e0b');
+        return;
+      }
+      if (prevPhase === 'meeting') {
+        myVoted = false;
+        showScreen('gameScreen');
+        updateGameHUD();
+        checkLightsOutState();
+        return;
+      }
+      const isImp = (Number(mySlot) === Number(roomState.impostorSlot));
+      document.getElementById('roleTitle').textContent = isImp ? 'IMPOSTOR' : 'CREWMATE';
+      document.getElementById('roleTitle').style.color = isImp ? '#ef4444' : '#22c55e';
+      document.getElementById('roleDesc').textContent = isImp
+        ? 'During 10-second Lights Out, you can see! Kill a friend and run away.'
+        : 'Finish all 10 department tasks or vote out the Impostor!';
+      showScreen('roleScreen');
+    } else if (p === 'playing') {
+      updateGameHUD();
+      checkLightsOutState();
+      if (roomState.allClearAt && roomState.allClearAt > lastAllClearSeen) {
+        lastAllClearSeen = roomState.allClearAt;
+        showBanner("Everyone's alright!", '#22c55e', 3000);
+      }
+    } else if (p === 'meeting') {
+      document.getElementById('lightsOutOverlay').classList.remove('active');
+      renderMeeting();
+      showScreen('voteScreen');
+    } else if (p === 'gameover') {
+      document.getElementById('lightsOutOverlay').classList.remove('active');
+      document.getElementById('overMsg').textContent = roomState.winnerMsg || '';
+      showScreen('overScreen');
+    }
+  }
 
   // === LOBBY ===
   function renderLobby() {
     const grid = document.getElementById('playerGrid');
     grid.innerHTML = '';
+    const joined = roomState.players || {};
     NAMES.forEach((name, idx) => {
+      const p = joined[idx];
+      const mine = p && p.owner === clientId;
+      const taken = p && !mine;
       const card = document.createElement('div');
-      card.className = 'p-card' + (idx === selectedId ? ' selected' : '');
+      card.className = 'p-card' + (mine ? ' mine' : taken ? ' taken' : '');
       card.innerHTML = `
         <div class="p-avatar" style="background:${COLORS[idx]};">
-          ${faces[idx] ? `<img src="${faces[idx]}" alt="${name}" />` : name.slice(0,2).toUpperCase()}
+          ${p && p.photo ? `<img src="${p.photo}" alt="${name}" />` : name.slice(0,2).toUpperCase()}
         </div>
         <div class="p-name">${name}</div>
-        <button class="upload-btn" type="button">${faces[idx] ? 'Change Face' : 'Upload Face'}</button>
+        <div class="p-tag">${mine ? 'You' : taken ? 'Joined' : 'Tap to pick'}</div>
+        ${mine ? `<button class="upload-btn" type="button">Upload Face</button>` : ''}
       `;
       card.onclick = (e) => {
         if (e.target.classList.contains('upload-btn')) {
-          pendingUploadId = idx;
           document.getElementById('faceInput').click();
           return;
         }
-        selectedId = idx;
-        renderLobby();
+        if (taken) return;
+        if (mySlot !== null && mySlot !== idx) {
+          roomRef.child('players/' + mySlot).remove();
+        }
+        mySlot = idx;
+        roomRef.child('players/' + idx).set({
+          name, color: COLORS[idx], owner: clientId,
+          x: WORLD_W/2 + (Math.random()-0.5)*160,
+          y: WORLD_H/2 + (Math.random()-0.5)*80,
+          facing: 1, alive: true, photo: (p && p.photo) || ''
+        });
       };
       grid.appendChild(card);
     });
+
+    const count = Object.keys(joined).length;
+    const startBtn = document.getElementById('startBtn');
+    startBtn.disabled = !(isHost && count >= 2 && mySlot !== null);
+    document.getElementById('hostHint').textContent = isHost
+      ? `You are Host (${count}/10 joined). Share room code ${roomCode}!`
+      : `Waiting for Host to start (${count}/10 joined)…`;
   }
 
   document.getElementById('faceInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
     e.target.value = '';
-    if (!file || pendingUploadId === null) return;
+    if (!file || mySlot === null) return;
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
         const c = document.createElement('canvas');
-        c.width = c.height = 140;
+        c.width = c.height = 96;
         const g = c.getContext('2d');
         const m = Math.min(img.width, img.height);
-        g.drawImage(img, (img.width - m)/2, (img.height - m)/2, m, m, 0, 0, 140, 140);
-        faces[pendingUploadId] = c.toDataURL('image/jpeg', 0.8);
-        loadFaceImg(pendingUploadId);
-        saveFaces();
-        renderLobby();
+        g.drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, 96, 96);
+        roomRef.child('players/' + mySlot + '/photo').set(c.toDataURL('image/jpeg', 0.72));
       };
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
 
-  // === START GAME ===
   document.getElementById('startBtn').onclick = () => {
-    completedTasks.clear();
-    lightsOut = false;
-    killedThisDark = [];
-    nextLightsCountdown = 20;
-
-    const forceImp = document.getElementById('forceImpChk').checked;
-    const impIdx = forceImp ? selectedId : Math.floor(Math.random() * NAMES.length);
-
-    players = NAMES.map((name, idx) => {
-      const angle = (idx / NAMES.length) * Math.PI * 2;
-      return {
-        id: idx, name, color: COLORS[idx],
-        x: WORLD_W/2 + Math.cos(angle) * 180,
-        y: WORLD_H/2 + Math.sin(angle) * 90,
-        vx: 0, vy: 0, facing: 1, bob: Math.random() * 6,
-        alive: true, isImpostor: idx === impIdx,
-        targetX: WORLD_W/2, targetY: WORLD_H/2, waitT: Math.random() * 1.5
+    const slots = Object.keys(roomState.players || {});
+    if (!slots.length) return;
+    const imp = slots[Math.floor(Math.random() * slots.length)];
+    const resetPlayers = {};
+    slots.forEach(s => {
+      resetPlayers[s] = {
+        ...roomState.players[s],
+        alive: true,
+        x: WORLD_W/2 + (Math.random()-0.5)*200,
+        y: WORLD_H/2 + (Math.random()-0.5)*100
       };
     });
-
-    myPlayer = players[selectedId];
-    impostor = players[impIdx];
-
-    document.getElementById('roleTitle').textContent = myPlayer.isImpostor ? 'IMPOSTOR' : 'CREWMATE';
-    document.getElementById('roleTitle').style.color = myPlayer.isImpostor ? '#ef4444' : '#22c55e';
-    document.getElementById('roleDesc').textContent = myPlayer.isImpostor
-      ? 'When the lights go out for 10 seconds, you can still see. Kill someone and run to another department!'
-      : 'Complete all 10 department tasks to win — or vote out the Impostor after Lights Out!';
-    showScreen('roleScreen');
+    roomRef.update({
+      phase: 'playing',
+      impostorSlot: Number(imp),
+      tasks: {},
+      votes: {},
+      killedThisDark: {},
+      lightsOutEndsAt: 0,
+      allClearAt: 0,
+      players: resetPlayers,
+      winnerMsg: ''
+    });
   };
 
+  document.getElementById('leaveBtn').onclick = () => {
+    if (roomRef && mySlot !== null) roomRef.child('players/' + mySlot).remove();
+    if (roomRef) roomRef.off();
+    mySlot = null;
+    showScreen('roomScreen');
+  };
+
+  // === ENTER GAME ===
   document.getElementById('enterGameBtn').onclick = () => {
-    document.getElementById('hudName').textContent = myPlayer.name;
-    document.getElementById('hudRole').textContent = myPlayer.isImpostor ? 'Impostor' : 'Crewmate';
-    document.getElementById('hudRole').style.color = myPlayer.isImpostor ? '#ef4444' : '#22c55e';
-    updateHUD();
+    const me = (roomState.players || {})[mySlot];
+    if (me) { localPos.x = me.x; localPos.y = me.y; }
+    document.getElementById('hudName').textContent = NAMES[mySlot];
+    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
+    document.getElementById('hudRole').textContent = isImp ? 'Impostor' : 'Crewmate';
+    document.getElementById('hudRole').style.color = isImp ? '#ef4444' : '#22c55e';
+    document.getElementById('hostLightsBtn').style.display = isHost ? 'inline-block' : 'none';
     showScreen('gameScreen');
-    gameActive = true;
+    updateGameHUD();
     lastFrame = performance.now();
-    startTimers();
     cancelAnimationFrame(animId);
     animId = requestAnimationFrame(loop);
   };
 
-  function updateHUD() {
-    document.getElementById('taskCount').textContent = completedTasks.size;
-    document.getElementById('taskFill').style.width = `${(completedTasks.size / 10) * 100}%`;
-    document.getElementById('aliveCount').textContent = players.filter(p => p.alive).length;
-    document.getElementById('lightsTimer').textContent = Math.max(0, Math.ceil(nextLightsCountdown));
+  function updateGameHUD() {
+    const done = Object.keys(roomState.tasks || {}).length;
+    document.getElementById('taskCount').textContent = done;
+    document.getElementById('taskFill').style.width = `${(done / 10) * 100}%`;
+    const alive = Object.values(roomState.players || {}).filter(p => p.alive).length;
+    document.getElementById('aliveCount').textContent = alive;
   }
 
-  function startTimers() {
-    clearInterval(loopTimer);
-    loopTimer = setInterval(() => {
-      if (!gameActive) return;
-      if (lightsOut) {
-        lightsOutRemaining -= 1;
-        document.getElementById('loCountdown').textContent = Math.max(0, lightsOutRemaining);
-        if (lightsOutRemaining <= 0) endLightsOut();
-      } else {
-        nextLightsCountdown -= 1;
-        updateHUD();
-        if (nextLightsCountdown <= 0) startLightsOut();
-      }
-    }, 1000);
-  }
-
-  function startLightsOut() {
-    lightsOut = true;
-    lightsOutRemaining = 10;
-    killedThisDark = [];
-    document.getElementById('loCountdown').textContent = '10';
-    // Crewmates see black screen; Impostor sees in the dark!
-    if (!myPlayer.isImpostor) {
-      document.getElementById('lightsOutOverlay').classList.add('active');
-    } else {
-      showBanner('LIGHTS OUT! You can see in the dark — KILL & run!', '#ef4444', 4000);
-    }
-
-    // If AI is impostor, secretly kill one nearby living crewmate during the dark (65% chance)
-    if (!myPlayer.isImpostor && impostor.alive && Math.random() < 0.65) {
-      const victims = players.filter(p => p.alive && !p.isImpostor);
-      if (victims.length > 0) {
-        const v = victims[Math.floor(Math.random() * victims.length)];
-        setTimeout(() => {
-          if (!gameActive || !lightsOut) return;
-          v.alive = false;
-          killedThisDark.push(v);
-          // Impostor runs to a random department far away
-          const far = DEPARTMENTS[Math.floor(Math.random() * DEPARTMENTS.length)];
-          impostor.x = far.x + far.w/2;
-          impostor.y = far.y + far.h/2;
-        }, 3500 + Math.random() * 3500);
-      }
-    }
-  }
-
-  function endLightsOut() {
-    lightsOut = false;
-    nextLightsCountdown = 20;
-    document.getElementById('lightsOutOverlay').classList.remove('active');
-    updateHUD();
-
-    if (killedThisDark.length > 0) {
-      const names = killedThisDark.map(p => p.name).join(', ');
-      openMeeting(`${names} was killed during Lights Out!`);
-    } else {
-      showBanner("Everyone's alright!", '#22c55e', 3000);
-    }
-  }
-
-  document.getElementById('triggerLightsBtn').onclick = () => {
-    if (!lightsOut && gameActive) startLightsOut();
+  // === 10-SECOND LIGHTS OUT ===
+  document.getElementById('hostLightsBtn').onclick = () => {
+    if (!isHost) return;
+    roomRef.update({
+      lightsOutEndsAt: Date.now() + 10000,
+      killedThisDark: {}
+    });
   };
 
-  // === MEETING / VOTE ===
-  function openMeeting(reason) {
-    gameActive = false;
-    document.getElementById('meetingReason').textContent = reason;
-    const grid = document.getElementById('voteGrid');
-    grid.innerHTML = '';
-    players.forEach(p => {
-      const card = document.createElement('div');
-      card.className = 'vote-card' + (!p.alive ? ' dead' : '');
-      card.innerHTML = `
-        ${faces[p.id]
-          ? `<img src="${faces[p.id]}" alt="${p.name}" />`
-          : `<div class="mini-av" style="background:${p.color};">${p.name.slice(0,2).toUpperCase()}</div>`}
-        <div style="font-size:13px;font-weight:700;">${p.name}${!p.alive ? ' (Dead)' : ''}</div>
-      `;
-      card.onclick = () => castVote(p);
-      grid.appendChild(card);
-    });
-    showScreen('voteScreen');
-  }
+  function checkLightsOutState() {
+    const endsAt = roomState.lightsOutEndsAt || 0;
+    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
+    const active = endsAt > Date.now();
 
-  function castVote(target) {
-    if (target) {
-      target.alive = false;
-      if (target.isImpostor) {
-        return endGame('CREWMATES WIN!', `${target.name} was the Impostor and got voted out!`, '#22c55e');
-      } else {
-        showBanner(`${target.name} was NOT the Impostor.`, '#f59e0b', 3000);
+    if (active) {
+      if (!isImp) document.getElementById('lightsOutOverlay').classList.add('active');
+      if (!lightsTick) {
+        lightsTick = setInterval(() => {
+          const left = Math.ceil((roomState.lightsOutEndsAt - Date.now()) / 1000);
+          document.getElementById('loCountdown').textContent = Math.max(0, left);
+          if (left <= 0) {
+            clearInterval(lightsTick);
+            lightsTick = null;
+            document.getElementById('lightsOutOverlay').classList.remove('active');
+            if (isHost && lastHandledLightsEnd !== roomState.lightsOutEndsAt) {
+              lastHandledLightsEnd = roomState.lightsOutEndsAt;
+              finishLightsOut();
+            }
+          }
+        }, 200);
       }
     } else {
-      showBanner('Vote skipped. No one ejected.', '#94a3b8', 2500);
-    }
-    checkWinAfterAction();
-    if (document.getElementById('overScreen').classList.contains('active')) return;
-    showScreen('gameScreen');
-    gameActive = true;
-    lastFrame = performance.now();
-    updateHUD();
-  }
-
-  document.getElementById('skipVoteBtn').onclick = () => castVote(null);
-
-  function checkWinAfterAction() {
-    const aliveCrew = players.filter(p => p.alive && !p.isImpostor).length;
-    if (completedTasks.size >= 10) {
-      endGame('CREWMATES WIN!', 'All 10 Barpeta Medical College tasks are complete!', '#22c55e');
-    } else if (!impostor.alive) {
-      endGame('CREWMATES WIN!', `${impostor.name} was caught!`, '#22c55e');
-    } else if (aliveCrew <= 1 || !myPlayer.alive) {
-      endGame('IMPOSTOR WINS!', `${impostor.name} took over Barpeta Medical College!`, '#ef4444');
+      document.getElementById('lightsOutOverlay').classList.remove('active');
     }
   }
 
-  function endGame(title, msg, color) {
-    gameActive = false;
-    clearInterval(loopTimer);
-    document.getElementById('lightsOutOverlay').classList.remove('active');
-    document.getElementById('overTitle').textContent = title;
-    document.getElementById('overTitle').style.color = color;
-    document.getElementById('overMsg').textContent = msg;
-    showScreen('overScreen');
+  function finishLightsOut() {
+    const killed = Object.values(roomState.killedThisDark || {});
+    if (killed.length > 0) {
+      roomRef.update({
+        phase: 'meeting',
+        votes: {},
+        meetingReason: killed.join(', ') + ' was killed during Lights Out!'
+      });
+    } else {
+      roomRef.update({ allClearAt: Date.now() });
+    }
   }
 
-  document.getElementById('playAgainBtn').onclick = () => showScreen('lobbyScreen');
+  // === MEETING / VOTING ===
+  function renderMeeting() {
+    document.getElementById('meetingReason').textContent = roomState.meetingReason || 'Emergency Meeting!';
+    const grid = document.getElementById('voteGrid');
+    grid.innerHTML = '';
+    const me = (roomState.players || {})[mySlot];
+    const votes = roomState.votes || {};
+
+    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
+      const card = document.createElement('div');
+      card.className = 'vote-card' + (!p.alive ? ' dead' : '') + (votes[mySlot] === slot ? ' voted' : '');
+      card.innerHTML = `
+        ${p.photo ? `<img src="${p.photo}" />` : `<div class="mini-av" style="background:${p.color};">${p.name.slice(0,2).toUpperCase()}</div>`}
+        <div style="font-size:13px;font-weight:700;">${p.name}${!p.alive ? ' (Dead)' : ''}</div>
+      `;
+      card.onclick = () => {
+        if (!me || !me.alive || myVoted) return;
+        myVoted = true;
+        roomRef.child('votes/' + mySlot).set(slot);
+      };
+      grid.appendChild(card);
+    });
+
+    document.getElementById('skipVoteBtn').onclick = () => {
+      if (!me || !me.alive || myVoted) return;
+      myVoted = true;
+      roomRef.child('votes/' + mySlot).set('skip');
+    };
+
+    const tallyBtn = document.getElementById('tallyBtn');
+    tallyBtn.style.display = isHost ? 'inline-block' : 'none';
+    tallyBtn.onclick = resolveMeeting;
+
+    const totalVotes = Object.keys(votes).length;
+    const aliveCount = Object.values(roomState.players || {}).filter(p => p.alive).length;
+    document.getElementById('voteStatus').textContent = `Votes cast: ${totalVotes} / ${aliveCount}`;
+  }
+
+  function resolveMeeting() {
+    const votes = roomState.votes || {};
+    const counts = {};
+    Object.values(votes).forEach(v => { counts[v] = (counts[v] || 0) + 1; });
+    const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]);
+
+    if (!sorted.length || sorted[0][0] === 'skip' || (sorted.length > 1 && sorted[0][1] === sorted[1][1])) {
+      return roomRef.update({ phase: 'playing', votes: {}, killedThisDark: {} });
+    }
+    const ejectedSlot = sorted[0][0];
+    const ejected = roomState.players[ejectedSlot];
+    const updates = {};
+    updates[`players/${ejectedSlot}/alive`] = false;
+
+    if (Number(ejectedSlot) === Number(roomState.impostorSlot)) {
+      updates.phase = 'gameover';
+      updates.winnerMsg = `${ejected.name} was the Impostor! Crewmates WIN!`;
+    } else {
+      const aliveCrew = Object.entries(roomState.players)
+        .filter(([s, p]) => p.alive && s !== ejectedSlot && Number(s) !== Number(roomState.impostorSlot)).length;
+      if (aliveCrew <= 1) {
+        updates.phase = 'gameover';
+        updates.winnerMsg = `Impostor (${roomState.players[roomState.impostorSlot].name}) WINS!`;
+      } else {
+        updates.phase = 'playing';
+        updates.votes = {};
+        updates.killedThisDark = {};
+      }
+    }
+    roomRef.update(updates);
+  }
+
+  document.getElementById('backToLobbyBtn').onclick = () => {
+    if (isHost) roomRef.update({ phase: 'lobby', votes: {}, tasks: {}, killedThisDark: {}, allClearAt: 0 });
+    else showScreen('lobbyScreen');
+  };
 
   // === TASKS ===
-  function currentDept(p) {
-    return DEPARTMENTS.find(d => p.x >= d.x && p.x <= d.x + d.w && p.y >= d.y && p.y <= d.y + d.h) || null;
+  function currentDept(x, y) {
+    return DEPARTMENTS.find(d => x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h) || null;
   }
 
   document.getElementById('taskBtn').onclick = () => {
-    const d = currentDept(myPlayer);
-    if (!d || completedTasks.has(d.id)) return;
+    const d = currentDept(localPos.x, localPos.y);
+    if (!d || (roomState.tasks || {})[d.id]) return;
     document.getElementById('taskDeptTitle').textContent = `${d.name} Task`;
     document.getElementById('taskPrompt').textContent = d.task;
     const opts = document.getElementById('taskOptions');
@@ -579,11 +699,14 @@
       b.textContent = o;
       b.onclick = () => {
         if (o === d.ans) {
-          completedTasks.add(d.id);
+          roomRef.child('tasks/' + d.id).set(true);
           document.getElementById('taskModal').classList.remove('active');
-          showBanner(`${d.name} task done! (${completedTasks.size}/10)`, '#22c55e', 2200);
-          updateHUD();
-          checkWinAfterAction();
+          const done = Object.keys(roomState.tasks || {}).length + 1;
+          if (done >= 10) {
+            roomRef.update({ phase: 'gameover', winnerMsg: 'All 10 department tasks completed! Crewmates WIN!' });
+          } else {
+            showBanner(`${d.name} complete!`, '#22c55e', 2000);
+          }
         } else {
           b.style.background = '#ef4444';
         }
@@ -594,238 +717,176 @@
   };
   document.getElementById('closeTaskBtn').onclick = () => document.getElementById('taskModal').classList.remove('active');
 
-  // === KILL (Impostor) ===
+  // === KILL (Impostor during Lights Out) ===
   function findKillTarget() {
-    if (!myPlayer || !myPlayer.isImpostor || !myPlayer.alive) return null;
+    if (Number(mySlot) !== Number(roomState.impostorSlot)) return null;
+    const me = (roomState.players || {})[mySlot];
+    if (!me || !me.alive) return null;
     let best = null, bestD = 95;
-    players.forEach(p => {
-      if (!p.alive || p.id === myPlayer.id) return;
-      const dist = Math.hypot(p.x - myPlayer.x, p.y - myPlayer.y);
-      if (dist < bestD) { bestD = dist; best = p; }
+    Object.entries(roomState.players || {}).forEach(([slot, p]) => {
+      if (!p.alive || Number(slot) === Number(mySlot)) return;
+      const d = Math.hypot(p.x - localPos.x, p.y - localPos.y);
+      if (d < bestD) { bestD = d; best = { slot, ...p }; }
     });
     return best;
   }
 
   document.getElementById('killBtn').onclick = () => {
-    const target = findKillTarget();
-    if (!target) return;
-    target.alive = false;
-    killedThisDark.push(target);
-    showBanner(`Killed ${target.name}! Run away!`, '#ef4444', 1800);
-    updateHUD();
-    checkWinAfterAction();
+    const t = findKillTarget();
+    if (!t) return;
+    roomRef.child('players/' + t.slot + '/alive').set(false);
+    roomRef.child('killedThisDark/' + t.slot).set(t.name);
+    showBanner(`Killed ${t.name}! Run away!`, '#ef4444', 1800);
   };
 
-  // === CONTROLS ===
+  // === CONTROLS (Touch + Mouse + Keyboard) ===
   window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
-  const joyBase = document.getElementById('joyBase');
-  const joyKnob = document.getElementById('joyKnob');
+  const joyBase = document.getElementById('joyBase'), joyKnob = document.getElementById('joyKnob');
   let joyActive = false;
-  function handleJoy(clientX, clientY) {
+  function handleJoy(cx0, cy0) {
     const rect = joyBase.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2;
-    let dx = clientX - cx, dy = clientY - cy;
-    const max = 38;
-    const d = Math.hypot(dx, dy);
-    if (d > max) { dx = dx / d * max; dy = dy / d * max; }
+    let dx = cx0 - (rect.left + rect.width/2), dy = cy0 - (rect.top + rect.height/2);
+    const max = 38, d = Math.hypot(dx, dy);
+    if (d > max) { dx = dx/d*max; dy = dy/d*max; }
     joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-    joyVec.x = dx / max; joyVec.y = dy / max;
+    joyVec.x = dx/max; joyVec.y = dy/max;
   }
+  function endJoy() { joyActive = false; joyVec = {x:0,y:0}; joyKnob.style.transform = 'translate(0,0)'; }
   joyBase.addEventListener('touchstart', e => { joyActive = true; handleJoy(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); });
   joyBase.addEventListener('touchmove', e => { if (joyActive) handleJoy(e.touches[0].clientX, e.touches[0].clientY); e.preventDefault(); });
-  joyBase.addEventListener('touchend', () => { joyActive = false; joyVec = {x:0,y:0}; joyKnob.style.transform = 'translate(0,0)'; });
+  joyBase.addEventListener('touchend', endJoy);
   joyBase.addEventListener('mousedown', e => { joyActive = true; handleJoy(e.clientX, e.clientY); });
   window.addEventListener('mousemove', e => { if (joyActive) handleJoy(e.clientX, e.clientY); });
-  window.addEventListener('mouseup', () => { if (joyActive) { joyActive = false; joyVec = {x:0,y:0}; joyKnob.style.transform = 'translate(0,0)'; } });
+  window.addEventListener('mouseup', () => { if (joyActive) endJoy(); });
 
-  // === MAIN 2D LOOP ===
+  // === GAME LOOP ===
   function loop(now) {
     const dt = Math.min(0.05, (now - lastFrame) / 1000);
     lastFrame = now;
-
-    if (gameActive && myPlayer) {
-      update(dt);
+    if (roomState.phase === 'playing' && mySlot !== null) {
+      update(dt, now);
       draw();
     }
     animId = requestAnimationFrame(loop);
   }
 
-  function update(dt) {
-    // Player movement
-    let mx = joyVec.x, my = joyVec.y;
-    if (keys['arrowleft'] || keys['a']) mx -= 1;
-    if (keys['arrowright'] || keys['d']) mx += 1;
-    if (keys['arrowup'] || keys['w']) my -= 1;
-    if (keys['arrowdown'] || keys['s']) my += 1;
-    const len = Math.hypot(mx, my);
-    const speed = 250;
-    if (len > 0.05) {
-      myPlayer.vx = (mx / Math.max(1, len)) * speed;
-      myPlayer.vy = (my / Math.max(1, len)) * speed;
-      myPlayer.facing = myPlayer.vx >= 0 ? 1 : -1;
-      myPlayer.bob += dt * 14;
-    } else {
-      myPlayer.vx = myPlayer.vy = 0;
-    }
-    myPlayer.x = Math.max(40, Math.min(WORLD_W - 40, myPlayer.x + myPlayer.vx * dt));
-    myPlayer.y = Math.max(40, Math.min(WORLD_H - 40, myPlayer.y + myPlayer.vy * dt));
-
-    // AI wander for other players
-    players.forEach(p => {
-      if (p.id === myPlayer.id || !p.alive) return;
-      p.waitT -= dt;
-      const dx = p.targetX - p.x, dy = p.targetY - p.y;
-      const d = Math.hypot(dx, dy);
-      if (d < 16 || p.waitT <= 0) {
-        const dept = DEPARTMENTS[Math.floor(Math.random() * DEPARTMENTS.length)];
-        p.targetX = dept.x + 40 + Math.random() * (dept.w - 80);
-        p.targetY = dept.y + 40 + Math.random() * (dept.h - 80);
-        p.waitT = 4 + Math.random() * 5;
-      } else {
-        const sp = 115;
-        p.x += (dx / d) * sp * dt;
-        p.y += (dy / d) * sp * dt;
-        p.facing = dx >= 0 ? 1 : -1;
-        p.bob += dt * 10;
+  function update(dt, now) {
+    const me = (roomState.players || {})[mySlot];
+    if (me && me.alive) {
+      let mx = joyVec.x, my = joyVec.y;
+      if (keys['arrowleft'] || keys['a']) mx -= 1;
+      if (keys['arrowright'] || keys['d']) mx += 1;
+      if (keys['arrowup'] || keys['w']) my -= 1;
+      if (keys['arrowdown'] || keys['s']) my += 1;
+      const len = Math.hypot(mx, my);
+      if (len > 0.05) {
+        localPos.x = Math.max(40, Math.min(WORLD_W-40, localPos.x + (mx/Math.max(1,len))*245*dt));
+        localPos.y = Math.max(40, Math.min(WORLD_H-40, localPos.y + (my/Math.max(1,len))*245*dt));
+        localPos.facing = mx >= 0 ? 1 : -1;
       }
-    });
+      if (now - lastSync > 80) {
+        lastSync = now;
+        roomRef.child('players/' + mySlot).update({
+          x: Math.round(localPos.x),
+          y: Math.round(localPos.y),
+          facing: localPos.facing
+        });
+      }
+    }
 
-    const dept = currentDept(myPlayer);
-    document.getElementById('hudDept').textContent = dept ? dept.name : 'Main Corridor';
-
-    const taskBtn = document.getElementById('taskBtn');
-    taskBtn.style.display = (dept && !completedTasks.has(dept.id) && !myPlayer.isImpostor) ? 'block' : 'none';
-
-    const killBtn = document.getElementById('killBtn');
-    killBtn.style.display = (myPlayer.isImpostor && lightsOut && findKillTarget()) ? 'block' : 'none';
+    const dept = currentDept(localPos.x, localPos.y);
+    document.getElementById('hudDept').textContent = dept ? dept.name : 'Corridor';
+    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
+    const inDark = (roomState.lightsOutEndsAt || 0) > Date.now();
+    document.getElementById('taskBtn').style.display = (dept && !(roomState.tasks || {})[dept.id] && !isImp && me?.alive) ? 'block' : 'none';
+    document.getElementById('killBtn').style.display = (isImp && inDark && findKillTarget()) ? 'block' : 'none';
   }
 
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const camX = myPlayer.x - canvas.width / 2;
-    const camY = myPlayer.y - canvas.height / 2;
+    const camX = localPos.x - canvas.width/2, camY = localPos.y - canvas.height/2;
+    const isImp = Number(mySlot) === Number(roomState.impostorSlot);
+    const inDark = (roomState.lightsOutEndsAt || 0) > Date.now();
 
     ctx.save();
     ctx.translate(-camX, -camY);
 
-    // College floor tiles
-    ctx.fillStyle = lightsOut && myPlayer.isImpostor ? '#12151f' : '#1b2436';
+    ctx.fillStyle = (inDark && isImp) ? '#12151f' : '#1b2436';
     ctx.fillRect(0, 0, WORLD_W, WORLD_H);
 
-    // Corridor markings
-    ctx.strokeStyle = 'rgba(255,255,255,.06)';
-    ctx.lineWidth = 2;
-    for (let x = 0; x <= WORLD_W; x += 80) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,WORLD_H); ctx.stroke(); }
-    for (let y = 0; y <= WORLD_H; y += 80) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(WORLD_W,y); ctx.stroke(); }
-
-    // Building title in center corridor
-    ctx.fillStyle = 'rgba(56,189,248,.18)';
+    ctx.fillStyle = 'rgba(56,189,248,.16)';
     ctx.font = 'bold 40px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('BARPETA MEDICAL COLLEGE', WORLD_W/2, WORLD_H/2 + 12);
 
-    // Departments
     DEPARTMENTS.forEach(d => {
+      const done = (roomState.tasks || {})[d.id];
       ctx.fillStyle = d.col;
       ctx.fillRect(d.x, d.y, d.w, d.h);
-      ctx.strokeStyle = completedTasks.has(d.id) ? '#22c55e' : '#38bdf8';
+      ctx.strokeStyle = done ? '#22c55e' : '#38bdf8';
       ctx.lineWidth = 3;
       ctx.strokeRect(d.x, d.y, d.w, d.h);
       ctx.fillStyle = '#e2e8f0';
       ctx.font = 'bold 18px sans-serif';
-      ctx.textAlign = 'center';
       ctx.fillText(d.name, d.x + d.w/2, d.y + 30);
-      ctx.fillStyle = completedTasks.has(d.id) ? '#22c55e' : '#f59e0b';
+      ctx.fillStyle = done ? '#22c55e' : '#f59e0b';
       ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(completedTasks.has(d.id) ? '✓ TASK DONE' : '★ TASK', d.x + d.w/2, d.y + d.h - 14);
+      ctx.fillText(done ? '✓ TASK DONE' : '★ TASK', d.x + d.w/2, d.y + d.h - 14);
     });
 
-    // Characters sorted by Y
-    [...players].sort((a,b) => a.y - b.y).forEach(p => drawCharacter(p));
+    const list = Object.entries(roomState.players || {}).map(([slot, p]) => ({
+      slot, ...p,
+      x: Number(slot) === Number(mySlot) ? localPos.x : p.x,
+      y: Number(slot) === Number(mySlot) ? localPos.y : p.y,
+      facing: Number(slot) === Number(mySlot) ? localPos.facing : (p.facing || 1)
+    })).sort((a,b) => a.y - b.y);
+
+    list.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (!p.alive) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.ellipse(0, 8, 22, 12, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText('✖ ' + p.name, 0, -10);
+        ctx.restore();
+        return;
+      }
+      ctx.fillStyle = 'rgba(0,0,0,.35)';
+      ctx.beginPath(); ctx.ellipse(0, 26, 18, 6, 0, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.facing > 0 ? -24 : 14, -10, 10, 26);
+      ctx.beginPath(); ctx.roundRect(-18, -22, 36, 40, 18); ctx.fill();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+      ctx.fillRect(-14, 14, 11, 10); ctx.fillRect(3, 14, 11, 10);
+
+      ctx.save();
+      ctx.beginPath(); ctx.arc(0, -8, 13, 0, Math.PI*2); ctx.clip();
+      const img = faceImgs[p.slot];
+      if (img && img.complete && img.naturalWidth > 0) ctx.drawImage(img, -13, -21, 26, 26);
+      else {
+        ctx.fillStyle = '#bae6fd'; ctx.fillRect(-13, -21, 26, 26);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10px sans-serif';
+        ctx.fillText(p.name.slice(0,2).toUpperCase(), 0, -4);
+      }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(0, -8, 13, 0, Math.PI*2); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+      ctx.fillStyle = Number(p.slot) === Number(mySlot) ? '#facc15' : '#f1f5f9';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.fillText(p.name, 0, -30);
+      ctx.restore();
+    });
 
     ctx.restore();
-
-    // Subtle dark-vision green/red tint for Impostor during Lights Out
-    if (lightsOut && myPlayer.isImpostor) {
-      ctx.fillStyle = 'rgba(120, 0, 0, 0.16)';
+    if (inDark && isImp) {
+      ctx.fillStyle = 'rgba(120,0,0,.18)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
   }
-
-  function drawCharacter(p) {
-    ctx.save();
-    ctx.translate(p.x, p.y);
-    const bob = p.alive ? Math.sin(p.bob) * 3 : 0;
-
-    if (!p.alive) {
-      // Dead body marker
-      ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.ellipse(0, 8, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 12px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('✖ ' + p.name, 0, -10);
-      ctx.restore();
-      return;
-    }
-
-    // Shadow
-    ctx.fillStyle = 'rgba(0,0,0,.35)';
-    ctx.beginPath(); ctx.ellipse(0, 26, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.translate(0, bob);
-    // Among Us-style backpack
-    ctx.fillStyle = p.color;
-    ctx.fillRect(p.facing > 0 ? -24 : 14, -10, 10, 26);
-
-    // Body
-    ctx.beginPath();
-    ctx.roundRect(-18, -22, 36, 40, 18);
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = '#0f172a';
-    ctx.stroke();
-
-    // Legs
-    ctx.fillRect(-14, 14, 11, 10);
-    ctx.fillRect(3, 14, 11, 10);
-
-    // Face / Visor
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(0, -8, 13, 0, Math.PI * 2);
-    ctx.clip();
-    const img = faceImgs[p.id];
-    if (img && img.complete && img.naturalWidth > 0) {
-      ctx.drawImage(img, -13, -21, 26, 26);
-    } else {
-      ctx.fillStyle = '#bae6fd';
-      ctx.fillRect(-13, -21, 26, 26);
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 10px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(p.name.slice(0,2).toUpperCase(), 0, -4);
-    }
-    ctx.restore();
-
-    ctx.beginPath();
-    ctx.arc(0, -8, 13, 0, Math.PI * 2);
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // Name tag
-    ctx.fillStyle = p.id === myPlayer.id ? '#facc15' : '#f1f5f9';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(p.name, 0, -30);
-
-    ctx.restore();
-  }
-
-  renderLobby();
 })();
 </script>
 </body>
