@@ -1275,7 +1275,8 @@ const CUSTOM_AMBIENT_FILES = {
   emer: 'sounds/emergency.mp3',
   aud: 'sounds/auditorium.mp3',
   common: 'sounds/common.mp3',
-  corridor: 'sounds/corridor.mp3'
+  corridor: 'sounds/corridor.mp3',
+  darkMusic: 'sounds/lights_out_music.mp3'
 };
 const _bufCache = {}, _bufMissing = {}, _bufLoading = {};
 let _ambSource = null, _ambGain = null, _activeAmbKey = null;
@@ -1323,12 +1324,98 @@ function playCustomSfx(key, fallbackFn, vol = 0.9){
   else loadAudioBuffer(src, 'sfx_'+key).then(playBuf);
 }
 
+
+// ─── TENSE LIGHTS OUT MUSIC (Web Audio thriller score + optional MP3) ──
+let _darkOsc1 = null, _darkOsc2 = null, _darkGain = null, _darkBeatIv = null, _darkBufSrc = null, _darkPlaying = false;
+
+function stopLightsOutMusic(){
+  _darkPlaying = false;
+  if(_darkBeatIv){ clearInterval(_darkBeatIv); _darkBeatIv = null; }
+  if(_darkBufSrc){ try{ _darkBufSrc.stop(); }catch(e){} _darkBufSrc = null; }
+  if(_darkGain && audioCtx){
+    try{
+      _darkGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      _darkGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+    }catch(e){}
+  }
+  const o1 = _darkOsc1, o2 = _darkOsc2;
+  _darkOsc1 = null; _darkOsc2 = null; _darkGain = null;
+  setTimeout(()=>{
+    try{ if(o1) o1.stop(); }catch(e){}
+    try{ if(o2) o2.stop(); }catch(e){}
+  }, 260);
+}
+
+function startLightsOutMusic(){
+  if(muted || _darkPlaying) return;
+  _darkPlaying = true;
+  const ctx = ac();
+  // Duck room ambience during blackout
+  if(_ambGain){ try{ _ambGain.gain.setTargetAtTime(0.05, ctx.currentTime, 0.15); }catch(e){} }
+
+  // Try optional custom sounds/lights_out_music.mp3 first; otherwise play tense built-in score
+  const tryPlayCustom = buf => {
+    if(!_darkPlaying || muted) return;
+    if(buf){
+      try{
+        const s = ctx.createBufferSource(), g = ctx.createGain();
+        s.buffer = buf; s.loop = true; g.gain.value = 0.55;
+        s.connect(g); g.connect(ctx.destination); s.start(0);
+        _darkBufSrc = s;
+        return;
+      }catch(e){}
+    }
+    // Built-in thriller score: low minor-second drone + pulsing heartbeat lub-dub + eerie metallic ping
+    try{
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.001, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.11, ctx.currentTime + 0.5);
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 260;
+
+      const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+      o1.type = 'sawtooth'; o1.frequency.value = 55;     // Low A1 drone
+      o2.type = 'triangle'; o2.frequency.value = 58.27;  // Unsettling A#1 minor-second rub
+
+      o1.connect(lp); o2.connect(lp); lp.connect(g); g.connect(ctx.destination);
+      o1.start(); o2.start();
+      _darkOsc1 = o1; _darkOsc2 = o2; _darkGain = g;
+
+      let beat = 0;
+      const playPulse = ()=>{
+        if(!_darkPlaying || muted) return;
+        const t = ctx.currentTime;
+        // Heartbeat lub-dub
+        tone(56, 0.14, 'sine', 0.20, 0);
+        tone(46, 0.18, 'sine', 0.14, 0.18);
+        // Eerie high dissonant string tick every other beat
+        if(beat % 2 === 1){
+          tone(880, 0.35, 'sine', 0.028, 0.04);
+          tone(932.3, 0.40, 'triangle', 0.022, 0.06);
+        }
+        // Subtle tense bass pulse
+        if(beat % 4 === 3){
+          tone(110, 0.25, 'sawtooth', 0.035, 0.12);
+        }
+        beat++;
+      };
+      playPulse();
+      _darkBeatIv = setInterval(playPulse, 920);
+    }catch(e){}
+  };
+
+  if(_bufCache['amb_darkMusic']) tryPlayCustom(_bufCache['amb_darkMusic']);
+  else if(!_bufMissing['amb_darkMusic']) loadAudioBuffer(CUSTOM_AMBIENT_FILES.darkMusic, 'amb_darkMusic').then(tryPlayCustom);
+  else tryPlayCustom(null);
+}
+
 function stopAmbience(){
   if(_ambSource){ try{ _ambSource.stop(); }catch(e){} _ambSource = null; }
   _ambGain = null;
 }
 
 function updateRoomAmbience(roomId){
+  if(gameState?.phase !== 'playing' && _darkPlaying) stopLightsOutMusic();
   const want = (muted || gameState?.phase !== 'playing') ? null :
     (CUSTOM_AMBIENT_FILES[roomId] ? roomId : (CUSTOM_AMBIENT_FILES.corridor ? 'corridor' : null));
   if(want === _activeAmbKey) return;
@@ -1406,7 +1493,7 @@ function getRoomAt(x, y, fl = myFloor){
 
 document.getElementById('btnPlay').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
 document.getElementById('btnCloseInstr').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
-document.getElementById('btnMute').onclick = ()=>{ muted=!muted; if(muted) updateRoomAmbience(null); document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; const ws=document.getElementById('wSoundBtn'); if(ws) ws.textContent=muted?'🔇':'🔊'; };
+document.getElementById('btnMute').onclick = ()=>{ muted=!muted; if(muted){ updateRoomAmbience(null); stopLightsOutMusic(); } document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; const ws=document.getElementById('wSoundBtn'); if(ws) ws.textContent=muted?'🔇':'🔊'; };
 
 document.querySelectorAll('.react-btn').forEach(btn=>{
   btn.onclick = ()=>{
@@ -2466,7 +2553,7 @@ function loop(now){
     }
 
     const isDark = ts < (gameState.lightsOutEndsAt||0);
-    if(isDark !== lastDarkState){ lastDarkState = isDark; if(isDark){ sfx.dark(); shakeScreen(); } else { sfx.lightsOn(); } }
+    if(isDark !== lastDarkState){ lastDarkState = isDark; if(isDark){ sfx.dark(); shakeScreen(); startLightsOutMusic(); } else { stopLightsOutMusic(); sfx.lightsOn(); if(_ambGain && audioCtx){ try{ _ambGain.gain.setTargetAtTime(0.36, audioCtx.currentTime, 0.25); }catch(e){} } } }
     if(ts < (gameState.allClearAt||0) && lastBannerKey !== gameState.allClearAt){
       lastBannerKey = gameState.allClearAt;
       showBanner(gameState.meetingReason || "Everyone's alright! 🍵", 3400);
