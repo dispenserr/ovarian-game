@@ -2350,6 +2350,305 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
+
+// ─── CAMPUS AMBIENT NPCs (LOCAL, ZERO FIREBASE LOAD, FRUSTUM-CULLED) ──
+const NPC_LINES = {
+  mintu: [
+    'Normal chai or machine chai?',
+    'Singara finished, wait 5 min!',
+    'Baki mat likhwao yaar ☕',
+    'Extra ginger today?'
+  ],
+  ram: [
+    'Come tomorrow, principal is unavailable now',
+    'Lunch break, come after 2 PM',
+    'Bring photocopy + stamp first',
+    'Submit application in triplicate'
+  ],
+  diganta: [
+    'Sab log line me chalo!',
+    'Projector chal raha hai kya?',
+    'Attendance lag gaya sabka?',
+    'Oye corridor me bhaago mat!'
+  ],
+  student: [
+    'Proxy laga de bhai please',
+    'Viva me ma’am kya puch rahi?',
+    'Mintu Da chai break?',
+    'Notes PDF bhej dena yaar',
+    'Did you see that reel?',
+    'Next class bunk karein kya?',
+    'Roster me kiska naam aaya?'
+  ],
+  intern: [
+    'Check the BP!',
+    'Cannula lagana baaki hai',
+    'Discharge summary pending 😭',
+    'Blood sample bhej diya lab me'
+  ],
+  resident: [
+    'Intern bur kot ase',
+    'Check the BP!',
+    'Lasix!',
+    'Case sheet ready rakho!'
+  ],
+  doctor: [
+    'Lasix!',
+    'Check the BP!',
+    'Intern bur kot ase',
+    'Start IV fluids & monitor'
+  ],
+  patient: [
+    'Doctor sahab kab aayenge?',
+    'OPD counter kidhar hai?',
+    'Dawai kahan milegi?',
+    'Line kitni lambi hai…'
+  ],
+  panic: [
+    'WAIT… someone ran past!!',
+    'Call security right now!!',
+    'Kya hua wahan?! 😱'
+  ]
+};
+
+const ambientNpcs = [];
+(function initCampusNpcs(){
+  const pad = 28;
+  const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+  const rmById = id => ROOMS.find(r=>r.id===id);
+  const randInRoom = r => ({
+    x: r.x + pad + Math.random()*Math.max(20, r.w - pad*2),
+    y: r.y + pad + Math.random()*Math.max(20, r.h - pad*2)
+  });
+
+  function makeNpc(opts){
+    const r = opts.room;
+    const p = opts.x !== undefined ? {x:opts.x, y:opts.y} : randInRoom(r);
+    return {
+      name: opts.name,
+      role: opts.role,          // mintu | ram | diganta | student | intern | resident | doctor | patient
+      badge: opts.badge || '',  // e.g. 'A','C','D','E','F'
+      floor: r.floor,
+      room: r,
+      x: p.x, y: p.y,
+      tx: p.x, ty: p.y,
+      static: !!opts.static,
+      speed: opts.speed || (26 + Math.random()*20),
+      waitUntil: 0,
+      coat: opts.coat || '#e2e8f0',
+      accent: opts.accent || '#38bdf8',
+      skin: opts.skin || pick(['#f1c27d','#e0ac69','#c68642','#ffdbac']),
+      belly: !!opts.belly,
+      facing: Math.random()>.5 ? 1 : -1,
+      phase: Math.random()*Math.PI*2,
+      bubble: '',
+      bubbleUntil: 0,
+      nextTalk: 0,
+      waypoints: opts.waypoints || null,
+      wpIdx: 0
+    };
+  }
+
+  // 1. Mintu Da — standing in Canteen
+  const canteen = rmById('canteen');
+  ambientNpcs.push(makeNpc({
+    name:'Mintu Da', role:'mintu', room:canteen, x:1464, y:602,
+    static:true, coat:'#f59e0b', accent:'#78350f', skin:'#d9a066'
+  }));
+
+  // 2. Ram Da — standing in Administrative
+  const admin = rmById('admin');
+  ambientNpcs.push(makeNpc({
+    name:'Ram Da', role:'ram', room:admin, x:1456, y:1182,
+    static:true, coat:'#64748b', accent:'#f8fafc', skin:'#c68642'
+  }));
+
+  // 3. Diganta Da — has a belly, roams Auditorium, Canteen & NE corridor
+  const aud = rmById('aud');
+  ambientNpcs.push(makeNpc({
+    name:'Diganta Da', role:'diganta', room:aud, x:1730, y:560,
+    speed:38, coat:'#0ea5e9', accent:'#fef08a', skin:'#d9a066', belly:true,
+    waypoints:[
+      {x:1760,y:560},{x:1640,y:560},{x:1600,y:610},{x:1520,y:640},
+      {x:1460,y:640},{x:1460,y:456},{x:1750,y:456},{x:1760,y:560}
+    ]
+  }));
+
+  // 4. 5 groups of medical students (Group A, C, D, E, F — 6-7 each)
+  const studentGroups = [
+    {lbl:'A', count:6, roomId:'opd',    color:'#38bdf8'},
+    {lbl:'C', count:7, roomId:'common', color:'#2ecc71'},
+    {lbl:'D', count:6, roomId:'phys',   color:'#f472b6'},
+    {lbl:'E', count:7, roomId:'path',   color:'#a78bfa'},
+    {lbl:'F', count:6, roomId:'comm',   color:'#fbbf24'}
+  ];
+  studentGroups.forEach(g=>{
+    const r = rmById(g.roomId);
+    for(let i=0;i<g.count;i++){
+      ambientNpcs.push(makeNpc({
+        name:`Grp ${g.lbl}`, role:'student', badge:g.lbl, room:r,
+        speed:30 + Math.random()*16, coat:'#f8fafc', accent:g.color
+      }));
+    }
+  });
+
+  // 5. 1 Intern, 1 Resident, 1 Doctor, 1 Patient in each specified department
+  const staffDepts = ['emer','surg','gyn','paed','med','canteen'];
+  staffDepts.forEach(id=>{
+    const r = rmById(id);
+    ambientNpcs.push(makeNpc({
+      name:'Intern', role:'intern', room:r,
+      speed:32 + Math.random()*14, coat:'#e0f2fe', accent:'#0284c7'
+    }));
+    ambientNpcs.push(makeNpc({
+      name:'Resident', role:'resident', room:r,
+      speed:28 + Math.random()*12, coat:'#dcfce7', accent:'#15803d'
+    }));
+    ambientNpcs.push(makeNpc({
+      name:'Doctor', role:'doctor', room:r,
+      speed:24 + Math.random()*10, coat:'#ffffff', accent:'#dc2626'
+    }));
+    ambientNpcs.push(makeNpc({
+      name:'Patient', role:'patient', room:r,
+      speed:19 + Math.random()*10,
+      coat: pick(['#cbd5e1','#93c5fd','#fda4af','#fde68a','#a7f3d0']),
+      accent:'#475569'
+    }));
+  });
+})();
+
+function updateAndDrawNpcs(c, now, dt, isGhost, vw, vh){
+  const pad = 26;
+  const bodies = Object.values(gameState?.bodies || {}).filter(b=>(b.floor||0)===myFloor);
+
+  for(let i=0;i<ambientNpcs.length;i++){
+    const n = ambientNpcs[i];
+    if(n.floor !== myFloor) continue;
+
+    // Move NPC smoothly
+    if(!n.static){
+      const dx = n.tx - n.x, dy = n.ty - n.y;
+      const dist = Math.hypot(dx, dy);
+      if(dist < 6){
+        if(now > n.waitUntil){
+          if(n.waypoints){
+            n.wpIdx = (n.wpIdx + 1) % n.waypoints.length;
+            n.tx = n.waypoints[n.wpIdx].x;
+            n.ty = n.waypoints[n.wpIdx].y;
+            n.waitUntil = now + 800 + Math.random()*1400;
+          } else {
+            const r = n.room;
+            n.tx = r.x + pad + Math.random()*Math.max(20, r.w - pad*2);
+            n.ty = r.y + pad + Math.random()*Math.max(20, r.h - pad*2);
+            n.waitUntil = now + 1200 + Math.random()*3200;
+          }
+        }
+      } else {
+        const step = Math.min(dist, n.speed * dt);
+        n.x += (dx/dist)*step;
+        n.y += (dy/dist)*step;
+        if(Math.abs(dx) > 1.5) n.facing = dx >= 0 ? 1 : -1;
+      }
+    }
+
+    // Frustum culling — super fast on iPhone!
+    if(Math.abs(n.x - camX) > vw/2 + 90 || Math.abs(n.y - camY) > vh/2 + 90) continue;
+
+    // Trigger proximity speech bubble
+    const pDist = Math.hypot(n.x - myPos.x, n.y - myPos.y);
+    const nearBody = bodies.some(b=>Math.hypot(b.x-n.x, b.y-n.y)<180);
+    if((n.role==='mintu' || n.role==='ram') && pDist < 170 && now > n.nextTalk){
+      const pool = NPC_LINES[n.role];
+      n.bubble = pool[Math.floor(Math.random()*pool.length)];
+      n.bubbleUntil = now + 3200;
+      n.nextTalk = now + 5200;
+    } else if(nearBody && pDist < 220 && now > n.nextTalk){
+      n.bubble = NPC_LINES.panic[Math.floor(Math.random()*NPC_LINES.panic.length)];
+      n.bubbleUntil = now + 2600;
+      n.nextTalk = now + 7000;
+    } else if(n.role!=='mintu' && n.role!=='ram' && pDist < 130 && now > n.nextTalk && Math.random() < 0.015){
+      const pool = NPC_LINES[n.role] || NPC_LINES.student;
+      n.bubble = pool[Math.floor(Math.random()*pool.length)];
+      n.bubbleUntil = now + 2600;
+      n.nextTalk = now + 9000 + Math.random()*7000;
+    }
+
+    // Draw crisp compact character sprite
+    const bob = n.static ? Math.sin(now/550 + n.phase)*1.2 : Math.abs(Math.sin(now/160 + n.phase))*2.8;
+    const isVip = (n.role==='mintu' || n.role==='ram' || n.role==='diganta');
+    const sc = isVip ? 1.12 : 0.88;
+
+    c.save();
+    c.translate(n.x, n.y);
+    // Shadow
+    c.fillStyle = 'rgba(0,0,0,.32)';
+    c.beginPath(); c.ellipse(0, 12*sc, (n.belly?15:11)*sc, 4.5*sc, 0, 0, Math.PI*2); c.fill();
+
+    c.translate(0, -bob);
+    // Body / coat / belly
+    c.fillStyle = n.coat;
+    c.strokeStyle = 'rgba(15,23,42,.85)';
+    c.lineWidth = 2;
+    c.beginPath();
+    if(n.belly){
+      // Diganta Da signature round belly!
+      c.ellipse(0, 1*sc, 14*sc, 12*sc, 0, 0, Math.PI*2);
+    } else {
+      c.roundRect(-8*sc, -7*sc, 16*sc, 18*sc, 5*sc);
+    }
+    c.fill(); c.stroke();
+
+    // Accent strip (apron tie / lanyard / stethoscope)
+    c.fillStyle = n.accent;
+    if(n.role==='doctor' || n.role==='resident' || n.role==='intern'){
+      c.fillRect(-2*sc, -6*sc, 4*sc, 10*sc);
+    } else if(n.role==='student'){
+      c.fillRect(-6*sc, -4*sc, 12*sc, 3*sc);
+    } else if(n.role==='mintu'){
+      // Little chai cup!
+      c.fillStyle='#fff7e6';
+      c.fillRect((n.facing>0?8:-14)*sc, -2*sc, 6*sc, 7*sc);
+    }
+
+    // Head
+    c.fillStyle = n.skin;
+    c.beginPath(); c.arc(0, -14*sc, 7.5*sc, 0, Math.PI*2); c.fill(); c.stroke();
+    // Hair cap
+    c.fillStyle = (n.role==='ram' || n.role==='doctor') ? '#334155' : '#1e293b';
+    c.beginPath(); c.arc(0, -16.5*sc, 7.2*sc, Math.PI, Math.PI*2); c.fill();
+    // Eyes
+    c.fillStyle = '#0f172a';
+    const ex = n.facing * 2*sc;
+    c.fillRect(ex - 2.6*sc, -14.5*sc, 1.8*sc, 2.2*sc);
+    c.fillRect(ex + 1.1*sc, -14.5*sc, 1.8*sc, 2.2*sc);
+
+    // Compact name / group tag
+    c.font = isVip ? '900 10px sans-serif' : '700 8.5px sans-serif';
+    c.textAlign = 'center';
+    const tag = n.badge ? n.badge : (isVip ? n.name : (n.role==='patient' ? 'Patient' : n.name));
+    const tw = c.measureText(tag).width + 8;
+    c.fillStyle = isVip ? 'rgba(15,23,42,.86)' : 'rgba(15,23,42,.58)';
+    c.beginPath(); c.roundRect(-tw/2, 14*sc, tw, 12, 4); c.fill();
+    c.fillStyle = isVip ? '#ffd166' : '#e2e8f0';
+    c.fillText(tag, 0, 14*sc + 9);
+
+    // Speech bubble when active
+    if(n.bubble && now < n.bubbleUntil){
+      c.font = '800 10.5px sans-serif';
+      const bw = Math.min(230, c.measureText(n.bubble).width + 16);
+      const by = -38*sc - 12;
+      c.fillStyle = 'rgba(255,255,255,.96)';
+      c.strokeStyle = isVip ? '#f59e0b' : '#334155';
+      c.lineWidth = 2;
+      c.beginPath(); c.roundRect(-bw/2, by, bw, 22, 8); c.fill(); c.stroke();
+      c.fillStyle = '#0f172a';
+      c.fillText(n.bubble, 0, by + 14.5);
+    }
+
+    c.restore();
+  }
+}
+
 function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, updateFx){
   const curImg = mapImgs[myFloor];
   if(curImg && curImg.complete && curImg.naturalWidth) c.drawImage(curImg, 0, 0, WORLD_W, WORLD_H);
@@ -2459,6 +2758,7 @@ function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, update
     c.restore();
   });
 
+  if(updateFx) updateAndDrawNpcs(c, now, dt, isGhost, window.innerWidth, window.innerHeight);
   const sorted = Object.keys(players).map(k=>({slot:Number(k), p:players[k]})).sort((a,b)=>a.p.y-b.p.y);
   sorted.forEach(({slot,p})=>{
     if(!p.alive && !isGhost) return;
