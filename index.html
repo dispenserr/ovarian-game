@@ -1258,7 +1258,7 @@ const sfx = {
 };
 window.addEventListener('pointerdown', ()=>{ if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); }, {passive:true});
 
-// ─── CUSTOM USER MP3 AUDIO (drop files in sounds/ on GitHub) ──
+// ─── CUSTOM USER MP3 AUDIO (Web Audio API — iOS Safari reliable!) ──
 const CUSTOM_SFX_FILES = {
   kill: 'sounds/kill.mp3',
   meeting: 'sounds/meeting.mp3',
@@ -1277,94 +1277,85 @@ const CUSTOM_AMBIENT_FILES = {
   common: 'sounds/common.mp3',
   corridor: 'sounds/corridor.mp3'
 };
-const _customSfx = {}, _customAmb = {}, _customMissing = {};
-let _activeAmbKey = null;
+const _bufCache = {}, _bufMissing = {}, _bufLoading = {};
+let _ambSource = null, _ambGain = null, _activeAmbKey = null;
 
-function playCustomSfx(key, fallbackFn, vol = 0.85){
-  if(muted){ return; }
+function loadAudioBuffer(url, cacheKey){
+  if(_bufCache[cacheKey]) return Promise.resolve(_bufCache[cacheKey]);
+  if(_bufMissing[cacheKey]) return Promise.resolve(null);
+  if(_bufLoading[cacheKey]) return _bufLoading[cacheKey];
+  const ctx = ac();
+  _bufLoading[cacheKey] = fetch(encodeURI(url))
+    .then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    .then(ab => ctx.decodeAudioData(ab))
+    .then(buf => { _bufCache[cacheKey] = buf; return buf; })
+    .catch(() => { _bufMissing[cacheKey] = true; return null; });
+  return _bufLoading[cacheKey];
+}
+
+// Preload all user sounds silently once audioCtx is unlocked on first tap
+let _customPreloaded = false;
+function preloadAllCustomAudio(){
+  if(_customPreloaded) return;
+  _customPreloaded = true;
+  Object.entries(CUSTOM_SFX_FILES).forEach(([k, u])=>loadAudioBuffer(u, 'sfx_'+k));
+  Object.entries(CUSTOM_AMBIENT_FILES).forEach(([k, u])=>loadAudioBuffer(u, 'amb_'+k));
+}
+window.addEventListener('pointerdown', ()=>{ ac(); preloadAllCustomAudio(); }, {passive:true});
+
+function playCustomSfx(key, fallbackFn, vol = 0.9){
+  if(muted) return;
   const src = CUSTOM_SFX_FILES[key];
-  if(!src || _customMissing[key]){ if(fallbackFn) fallbackFn(); return; }
-  if(!_customSfx[key]){
-    const a = new Audio(src);
-    a.preload = 'none';
-    a.onerror = ()=>{ _customMissing[key] = true; };
-    _customSfx[key] = a;
-  }
-  const a = _customSfx[key];
-  a.currentTime = 0;
-  a.volume = vol;
-  const p = a.play();
-  if(p && p.catch) p.catch(()=>{ _customMissing[key] = true; if(fallbackFn) fallbackFn(); });
+  if(!src || _bufMissing['sfx_'+key]){ if(fallbackFn) fallbackFn(); return; }
+  const ctx = ac();
+  const playBuf = buf => {
+    if(!buf){ if(fallbackFn) fallbackFn(); return; }
+    try{
+      const s = ctx.createBufferSource();
+      const g = ctx.createGain();
+      s.buffer = buf;
+      g.gain.value = vol;
+      s.connect(g); g.connect(ctx.destination);
+      s.start(0);
+    }catch(e){ if(fallbackFn) fallbackFn(); }
+  };
+  if(_bufCache['sfx_'+key]) playBuf(_bufCache['sfx_'+key]);
+  else loadAudioBuffer(src, 'sfx_'+key).then(playBuf);
+}
+
+function stopAmbience(){
+  if(_ambSource){ try{ _ambSource.stop(); }catch(e){} _ambSource = null; }
+  _ambGain = null;
 }
 
 function updateRoomAmbience(roomId){
-  const key = (muted || gameState?.phase !== 'playing') ? null : (CUSTOM_AMBIENT_FILES[roomId] ? roomId : (CUSTOM_AMBIENT_FILES.corridor ? 'corridor' : null));
-  if(key === _activeAmbKey) return;
-  _activeAmbKey = key;
-  Object.keys(_customAmb).forEach(k=>{
-    const a = _customAmb[k];
-    if(k !== key){ try{ a.pause(); }catch(e){} }
-  });
-  if(!key || _customMissing['amb_'+key]) return;
-  if(!_customAmb[key]){
-    const a = new Audio(CUSTOM_AMBIENT_FILES[key]);
-    a.loop = true;
-    a.preload = 'none';
-    a.volume = 0.34;
-    a.onerror = ()=>{ _customMissing['amb_'+key] = true; };
-    _customAmb[key] = a;
-  }
-  const a = _customAmb[key];
-  a.volume = 0.34;
-  const p = a.play();
-  if(p && p.catch) p.catch(()=>{});
+  const want = (muted || gameState?.phase !== 'playing') ? null :
+    (CUSTOM_AMBIENT_FILES[roomId] ? roomId : (CUSTOM_AMBIENT_FILES.corridor ? 'corridor' : null));
+  if(want === _activeAmbKey) return;
+  _activeAmbKey = want;
+  stopAmbience();
+  if(!want || _bufMissing['amb_'+want]) return;
+  const startAmb = buf => {
+    if(!buf || _activeAmbKey !== want || muted || gameState?.phase !== 'playing') return;
+    try{
+      const ctx = ac();
+      stopAmbience();
+      const s = ctx.createBufferSource();
+      const g = ctx.createGain();
+      s.buffer = buf;
+      s.loop = true;
+      g.gain.setValueAtTime(0.01, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.36, ctx.currentTime + 0.35);
+      s.connect(g); g.connect(ctx.destination);
+      s.start(0);
+      _ambSource = s;
+      _ambGain = g;
+    }catch(e){}
+  };
+  if(_bufCache['amb_'+want]) startAmb(_bufCache['amb_'+want]);
+  else loadAudioBuffer(CUSTOM_AMBIENT_FILES[want], 'amb_'+want).then(startAmb);
 }
 
-
-function burst(emoji, n=5){
-  for(let i=0;i<n;i++){
-    const el = document.createElement('div');
-    el.className = 'burst'; el.textContent = emoji;
-    el.style.left = (30 + Math.random()*40) + 'vw';
-    el.style.top = (42 + Math.random()*20) + 'vh';
-    document.body.appendChild(el);
-    setTimeout(()=>el.remove(), 1150);
-  }
-}
-function avatarHtml(slot, name, photo){
-  if(NAMES[slot]) return `<img src="characters/${NAMES[slot].toLowerCase()}.webp" alt="" decoding="async" />`;
-  if(photo) return `<img src="${photo}" alt="" />`;
-  return `<span>${(name || NAMES[slot] || '?').slice(0,2).toUpperCase()}</span>`;
-}
-function confetti(n=70){
-  const cols = ['#ff4d94','#ffd166','#2ecc71','#38bdf8','#a855f7','#fff'];
-  for(let i=0;i<n;i++){
-    const el = document.createElement('div');
-    el.className = 'confetti';
-    el.style.left = Math.random()*100 + 'vw';
-    el.style.background = cols[i % cols.length];
-    el.style.animationDuration = (2.2 + Math.random()*1.8) + 's';
-    el.style.animationDelay = (Math.random()*.7) + 's';
-    el.style.transform = `rotate(${Math.random()*360}deg)`;
-    document.body.appendChild(el);
-    setTimeout(()=>el.remove(), 5200);
-  }
-}
-function spawnBookCloud(roomId, type, text){
-  const r = TASK_ROOMS.find(x=>x.id===roomId);
-  if(!r) return;
-  bookClouds.push({x:r.book.x, y:r.book.y-28, text, type, life:2.4, maxLife:2.4});
-}
-function shakeScreen(){
-  document.body.classList.remove('shake');
-  void document.body.offsetWidth;
-  document.body.classList.add('shake');
-}
-function showBanner(text, ms=3200){
-  const b = document.getElementById('banner');
-  b.textContent = text; b.classList.add('show');
-  clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('show'), ms);
-}
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('gameWrap').classList.toggle('active', id==='game');
@@ -2475,7 +2466,7 @@ function loop(now){
     }
 
     const isDark = ts < (gameState.lightsOutEndsAt||0);
-    if(isDark !== lastDarkState){ lastDarkState = isDark; if(isDark){ sfx.dark(); shakeScreen(); } }
+    if(isDark !== lastDarkState){ lastDarkState = isDark; if(isDark){ sfx.dark(); shakeScreen(); } else { sfx.lightsOn(); } }
     if(ts < (gameState.allClearAt||0) && lastBannerKey !== gameState.allClearAt){
       lastBannerKey = gameState.allClearAt;
       showBanner(gameState.meetingReason || "Everyone's alright! 🍵", 3400);
