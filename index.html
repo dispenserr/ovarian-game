@@ -1285,7 +1285,9 @@ function loadAudioBuffer(url, cacheKey){
   if(_bufCache[cacheKey]) return Promise.resolve(_bufCache[cacheKey]);
   if(_bufMissing[cacheKey]) return Promise.resolve(null);
   if(_bufLoading[cacheKey]) return _bufLoading[cacheKey];
-  const ctx = ac();
+  let ctx = null;
+  try{ ctx = ac(); }catch(e){ return Promise.resolve(null); }
+  if(!ctx) return Promise.resolve(null);
   _bufLoading[cacheKey] = fetch(encodeURI(url))
     .then(r => { if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
     .then(ab => ctx.decodeAudioData(ab))
@@ -1349,7 +1351,9 @@ function stopLightsOutMusic(){
 function startLightsOutMusic(){
   if(muted || _darkPlaying) return;
   _darkPlaying = true;
-  const ctx = ac();
+  let ctx = null;
+  try{ ctx = ac(); }catch(e){ _darkPlaying = false; return; }
+  if(!ctx){ _darkPlaying = false; return; }
   // Duck room ambience during blackout
   if(_ambGain){ try{ _ambGain.gain.setTargetAtTime(0.05, ctx.currentTime, 0.15); }catch(e){} }
 
@@ -2506,6 +2510,7 @@ function drawFlashlight(c, vw, vh, sx, sy, angle, isImp){
 
 let lastSync = 0, lastFrame = performance.now();
 function loop(now){
+  try{
   const dt = Math.min(.05, (now - lastFrame)/1000);
   lastFrame = now;
   const ts = Date.now(), cfg = getCfg();
@@ -2713,12 +2718,13 @@ function loop(now){
     if(isDark && !isGhost){
       const sx = vw/2 + (myPos.x - camX);
       const sy = vh/2 + (myPos.y - camY) - 18;
-      drawFlashlight(ctx, vw, vh, sx, sy, lookAngle, isImp);
+      try{ drawFlashlight(ctx, vw, vh, sx, sy, lookAngle, isImp); }catch(e){}
     }
 
     if(document.getElementById('mapModal').classList.contains('open')) drawLiveMap();
     if(document.getElementById('cctvModal').classList.contains('open')) drawCctv(now, dt);
   }
+  }catch(err){ console.warn("Game loop recovered:", err); }
   requestAnimationFrame(loop);
 }
 
