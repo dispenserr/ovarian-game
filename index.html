@@ -1224,15 +1224,102 @@ const sfx = {
   pageTurn: ()=>{ tone(280,.06,'sawtooth',.04); tone(520,.09,'triangle',.06,.05); tone(780,.08,'sine',.05,.1); },
   erase: ()=>tone(180 + Math.random()*80,.06,'square',.06),
   vent: ()=>{ tone(340,.08,'sine',.1); tone(190,.16,'sine',.12,.06); },
-  eject: ()=>{ tone(420,.15,'sawtooth',.12); tone(280,.2,'sawtooth',.14,.15); tone(150,.45,'triangle',.14,.32); },
+  eject: ()=>playCustomSfx('eject', ()=>{ tone(420,.15,'sawtooth',.12); tone(280,.2,'sawtooth',.14,.15); tone(150,.45,'triangle',.14,.32); }),
   sabotage: ()=>{ tone(480,.2,'sawtooth',.14); tone(280,.22,'sawtooth',.15,.2); tone(480,.2,'sawtooth',.14,.4); },
   good: ()=>{ tone(523,.1,'triangle',.12); tone(659,.1,'triangle',.12,.09); tone(784,.22,'triangle',.14,.18); },
   bad: ()=>{ tone(220,.18,'sawtooth',.12); tone(165,.26,'sawtooth',.12,.14); },
-  dark: ()=>{ tone(110,.5,'sawtooth',.16); tone(78,.6,'sine',.18,.2); },
-  kill: ()=>{ tone(190,.09,'square',.16); tone(95,.32,'sawtooth',.2,.08); },
-  win: ()=>[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.15,i*.13)),
-  lose: ()=>[330,294,262,220,165].forEach((f,i)=>tone(f,.28,'sawtooth',.12,i*.2))
+  dark: ()=>playCustomSfx('dark', ()=>{ tone(110,.5,'sawtooth',.16); tone(78,.6,'sine',.18,.2); }),
+  kill: ()=>playCustomSfx('kill', ()=>{ tone(190,.09,'square',.16); tone(95,.32,'sawtooth',.2,.08); }),
+  win: ()=>playCustomSfx('win', ()=>[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.15,i*.13))),
+  lose: ()=>playCustomSfx('lose', ()=>[330,294,262,220,165].forEach((f,i)=>tone(f,.28,'sawtooth',.12,i*.2))),
+  step: ()=>tone(105 + Math.random()*28, .045, 'triangle', .035),
+  stairs: (up=true)=>{
+    const seq = up ? [280,350,420,510] : [510,420,350,280];
+    seq.forEach((f,i)=>tone(f,.065,'triangle',.09,i*.055));
+  },
+  portal: ()=>playCustomSfx('portal', ()=>{
+    [220,330,495,740,1046].forEach((f,i)=>tone(f,.14,'sine',.09,i*.04));
+    tone(140,.35,'sawtooth',.04,.02);
+  }),
+  grab: ()=>{
+    tone(180,.28,'sine',.1); tone(270,.32,'triangle',.07,.08); tone(140,.38,'sine',.08,.16);
+  },
+  release: ()=>{ tone(580,.08,'triangle',.1); tone(820,.1,'sine',.09,.05); },
+  lightsOn: ()=>playCustomSfx('lightsOn', ()=>{
+    tone(120,.08,'square',.1); [440,554,659,880].forEach((f,i)=>tone(f,.18,'triangle',.09,0.06+i*.05));
+  }),
+  meeting: ()=>playCustomSfx('meeting', ()=>{
+    [660,880,660,880].forEach((f,i)=>tone(f,.16,'sawtooth',.12,i*.17));
+    tone(220,.5,'square',.06,.05);
+  }),
+  npc: ()=>tone(540 + Math.random()*140, .055, 'sine', .035),
+  vote: ()=>{ tone(480,.06,'triangle',.09); tone(660,.09,'triangle',.09,.05); },
+  tick: ()=>tone(980,.04,'sine',.06)
 };
+window.addEventListener('pointerdown', ()=>{ if(audioCtx && audioCtx.state==='suspended') audioCtx.resume(); }, {passive:true});
+
+// ─── CUSTOM USER MP3 AUDIO (drop files in sounds/ on GitHub) ──
+const CUSTOM_SFX_FILES = {
+  kill: 'sounds/kill.mp3',
+  meeting: 'sounds/meeting.mp3',
+  dark: 'sounds/lights_out.mp3',
+  lightsOn: 'sounds/lights_on.mp3',
+  eject: 'sounds/eject.mp3',
+  portal: 'sounds/portal.mp3',
+  win: 'sounds/win.mp3',
+  lose: 'sounds/lose.mp3'
+};
+const CUSTOM_AMBIENT_FILES = {
+  canteen: 'sounds/canteen.mp3',
+  opd: 'sounds/opd.mp3',
+  emer: 'sounds/emergency.mp3',
+  aud: 'sounds/auditorium.mp3',
+  common: 'sounds/common.mp3',
+  corridor: 'sounds/corridor.mp3'
+};
+const _customSfx = {}, _customAmb = {}, _customMissing = {};
+let _activeAmbKey = null;
+
+function playCustomSfx(key, fallbackFn, vol = 0.85){
+  if(muted){ return; }
+  const src = CUSTOM_SFX_FILES[key];
+  if(!src || _customMissing[key]){ if(fallbackFn) fallbackFn(); return; }
+  if(!_customSfx[key]){
+    const a = new Audio(src);
+    a.preload = 'none';
+    a.onerror = ()=>{ _customMissing[key] = true; };
+    _customSfx[key] = a;
+  }
+  const a = _customSfx[key];
+  a.currentTime = 0;
+  a.volume = vol;
+  const p = a.play();
+  if(p && p.catch) p.catch(()=>{ _customMissing[key] = true; if(fallbackFn) fallbackFn(); });
+}
+
+function updateRoomAmbience(roomId){
+  const key = (muted || gameState?.phase !== 'playing') ? null : (CUSTOM_AMBIENT_FILES[roomId] ? roomId : (CUSTOM_AMBIENT_FILES.corridor ? 'corridor' : null));
+  if(key === _activeAmbKey) return;
+  _activeAmbKey = key;
+  Object.keys(_customAmb).forEach(k=>{
+    const a = _customAmb[k];
+    if(k !== key){ try{ a.pause(); }catch(e){} }
+  });
+  if(!key || _customMissing['amb_'+key]) return;
+  if(!_customAmb[key]){
+    const a = new Audio(CUSTOM_AMBIENT_FILES[key]);
+    a.loop = true;
+    a.preload = 'none';
+    a.volume = 0.34;
+    a.onerror = ()=>{ _customMissing['amb_'+key] = true; };
+    _customAmb[key] = a;
+  }
+  const a = _customAmb[key];
+  a.volume = 0.34;
+  const p = a.play();
+  if(p && p.catch) p.catch(()=>{});
+}
+
 
 function burst(emoji, n=5){
   for(let i=0;i<n;i++){
@@ -1328,7 +1415,7 @@ function getRoomAt(x, y, fl = myFloor){
 
 document.getElementById('btnPlay').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
 document.getElementById('btnCloseInstr').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
-document.getElementById('btnMute').onclick = ()=>{ muted=!muted; document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; const ws=document.getElementById('wSoundBtn'); if(ws) ws.textContent=muted?'🔇':'🔊'; };
+document.getElementById('btnMute').onclick = ()=>{ muted=!muted; if(muted) updateRoomAmbience(null); document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; const ws=document.getElementById('wSoundBtn'); if(ws) ws.textContent=muted?'🔇':'🔊'; };
 
 document.querySelectorAll('.react-btn').forEach(btn=>{
   btn.onclick = ()=>{
@@ -1933,7 +2020,8 @@ function useFloorJump(toFloor, toX, toY, msg, fxIcon){
   if(roomRef && mySlot !== null){
     roomRef.child('players/'+mySlot).update({x:Math.round(toX), y:Math.round(toY), floor:toFloor});
   }
-  sfx.vent(); dust.push({x:toX,y:toY+10,a:.9,r:18});
+  if(fxIcon==='🌀') sfx.portal(); else sfx.stairs(toFloor===1);
+  dust.push({x:toX,y:toY+10,a:.9,r:18});
   showBanner(`${fxIcon} ${msg}`, 1500);
 }
 document.getElementById('btnStairs').onclick = ()=>{
@@ -1986,7 +2074,7 @@ document.getElementById('btnKill').onclick = ()=>{
   checkBetrayerWin();
 };
 
-let ghostGrabSlot = null, lastGrabBanner = 0, lastHeartbeat = 0;
+let ghostGrabSlot = null, lastGrabBanner = 0, lastHeartbeat = 0, lastStepSfx = 0;
 function findGrabTarget(){
   const players = gameState?.players || {};
   let best = null, bd = 115;
@@ -2012,7 +2100,7 @@ function nearestWalkableOnFloor(x, y, fl){
 
 document.getElementById('btnFixLights').onclick = ()=>{
   if(!roomRef || !gameState) return;
-  sfx.good(); burst('⚡', 5);
+  sfx.lightsOn(); burst('⚡', 5);
   roomRef.update({lightsOutEndsAt: 0, nextLightsAt: Date.now() + getCfg().lightsMs, allClearAt: Date.now() + 2600});
   showBanner('⚡ Lights restored from Electrical & Security!', 2200);
 };
@@ -2031,7 +2119,7 @@ document.getElementById('btnGrab').onclick = ()=>{
     if(t === null) return;
     ghostGrabSlot = t;
     roomRef.child(`players/${t}`).update({grabbedBy: mySlot});
-    sfx.vent();
+    sfx.grab();
     showBanner(`👻 Carrying ${gameState.players[t].name}!`, 1600);
   }
 };
@@ -2041,7 +2129,7 @@ document.getElementById('btnBreakFree').onclick = ()=>{
   const safe = nearestWalkableOnFloor(myPos.x, myPos.y, myFloor);
   myPos.x = safe.x; myPos.y = safe.y;
   roomRef.child(`players/${mySlot}`).update({grabbedBy: null, x: Math.round(safe.x), y: Math.round(safe.y), floor: myFloor});
-  sfx.click();
+  sfx.release();
   showBanner('✋ You broke free from the spirit!', 1500);
 };
 
@@ -2092,7 +2180,7 @@ function checkBetrayerWin(){
 
 function triggerMeeting(reason){
   const me = gameState.players?.[mySlot]; if(!me?.alive) return;
-  sfx.click();
+  sfx.meeting();
   roomRef.update({phase:'meeting', votes:{}, chat:{}, bodies:{}, meetingEndsAt:Date.now()+MEET_DUR_MS, meetingReason:reason});
 }
 document.getElementById('btnMeet').onclick = ()=>{
@@ -2425,6 +2513,7 @@ function loop(now){
     }
     if(ts - lastSync > 75 && me){
       lastSync = ts;
+      if(!isGhost && ts - lastStepSfx > 300){ lastStepSfx = ts; sfx.step(); }
       roomRef.child('players/'+mySlot).update({x:Math.round(myPos.x), y:Math.round(myPos.y), floor:myFloor, facing});
     }
 
@@ -2433,6 +2522,7 @@ function loop(now){
     document.getElementById('hudRole').textContent = isGhost ? 'Ghost 👻' : (isImp ? 'Betrayer' : 'Loyal');
     document.getElementById('hudRole').style.color = isGhost ? '#94a3b8' : (isImp ? '#ff4757' : '#2ecc71');
     document.getElementById('hudRoom').textContent = (myFloor===1?'1F · ':'G · ') + (room ? room.name : 'Corridor');
+    updateRoomAmbience(room ? room.id : 'corridor');
     const tasks = gameState.tasks || {};
     const done = Object.keys(tasks).length;
     document.getElementById('hudTasks').textContent = `${done}/${TASK_ROOMS.length}`;
@@ -2460,6 +2550,7 @@ function loop(now){
       }
     }
     const mRem = Math.max(0, Math.ceil(((gameState.matchEndsAt||ts) - ts)/1000));
+    if(mRem > 0 && mRem <= 10 && window._lastMatchTick !== mRem){ window._lastMatchTick = mRem; sfx.tick(); }
     const mm = String(Math.floor(mRem/60)).padStart(2,'0'), ss = String(mRem%60).padStart(2,'0');
     const mtEl = document.getElementById('matchTimer');
     if(mtEl){ mtEl.textContent = `${mm}:${ss}`; mtEl.style.color = mRem <= 60 ? '#ff6b81' : '#e2e8f0'; }
@@ -2764,6 +2855,7 @@ function updateAndDrawNpcs(c, now, dt, isGhost, vw, vh){
       const pool = NPC_LINES[n.role];
       n.bubble = pool[Math.floor(Math.random()*pool.length)];
       n.bubbleUntil = now + 3200;
+      sfx.npc();
       n.nextTalk = now + 5200;
     } else if(nearBody && pDist < 220 && now > n.nextTalk){
       n.bubble = NPC_LINES.panic[Math.floor(Math.random()*NPC_LINES.panic.length)];
