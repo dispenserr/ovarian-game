@@ -279,6 +279,151 @@
   #scrWelcome .w-btn.how{background:linear-gradient(180deg,#5b86ff,#3355d6 60%,#22399b);font-size:clamp(13px,3.2vw,16px);padding:14px 12px}
   #scrWelcome .w-btn.rejoin{width:100%;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:14px;padding:10px 16px;border-radius:999px;background:rgba(10,15,40,.85);border:2.5px solid rgba(255,197,61,.75);color:#ffd166}
   #scrWelcome .w-btn svg{width:20px;height:20px;fill:#fff;flex:none}
+
+  /* ── POLISH PASS: gossip identity, typography, depth ── */
+  html,body{font-family:"Baloo 2",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .screen{padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+  .panel{background:linear-gradient(165deg,rgba(30,41,72,.96),rgba(10,16,34,.97) 55%,rgba(24,12,34,.96));border:1.5px solid rgba(255,255,255,.20);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.14),0 0 0 4px rgba(255,77,148,.06)}
+  .panel h1,.panel h2,.panel h3{font-family:Bungee,cursive;font-weight:400;letter-spacing:.02em}
+  .btn{font-family:Bungee,cursive;font-weight:400;letter-spacing:.03em;border:2.5px solid rgba(3,6,16,.85);border-radius:17px;box-shadow:0 5px 0 rgba(3,6,16,.9),0 14px 26px rgba(0,0,0,.4);transition:transform .12s,box-shadow .12s,filter .15s}
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:translateY(3px) scale(.99);box-shadow:0 2px 0 rgba(3,6,16,.9)}
+  .btn:disabled{opacity:.55;filter:saturate(.35);cursor:not-allowed;animation:none}
+  .btn-play{background:linear-gradient(180deg,#ff8fb8,#ff4d94 55%,#d81b6b)}
+  .btn-green{background:linear-gradient(180deg,#4be38a,#22b45e 60%,#14804a)}
+  .act-btn{font-family:Bungee,cursive;font-weight:400;border:2px solid rgba(3,6,16,.8);box-shadow:0 4px 0 rgba(3,6,16,.85),0 12px 24px rgba(0,0,0,.45)}
+  .hud-pill{background:linear-gradient(160deg,rgba(24,34,64,.92),rgba(8,12,26,.92));border:1.5px solid rgba(255,255,255,.22);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+  .banner{font-family:"Baloo 2",sans-serif;border-radius:18px}
+  ::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:rgba(255,77,148,.55);border-radius:99px}::-webkit-scrollbar-track{background:transparent}
+
+  /* Lobby */
+  #scrLobby .panel{display:flex;flex-direction:column;max-height:calc(100dvh - 28px);width:100%}
+  .lobby-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .lobby-head h2{margin:0;font-size:21px;text-shadow:2px 2px 0 #05070f}
+  #lobbyCode{color:var(--gold)}
+  .copy-code{border:1.5px solid rgba(255,209,102,.6);background:rgba(255,209,102,.14);color:var(--gold);border-radius:99px;padding:3px 10px;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:11px;cursor:pointer;vertical-align:2px;margin-left:6px}
+  .copy-code:active{transform:scale(.94)}
+  #lobbyCount{font-size:12px;font-weight:800;color:#0b1226;background:linear-gradient(180deg,#ffe29a,#ffd166);padding:4px 11px;border-radius:99px;box-shadow:0 3px 0 rgba(0,0,0,.55);white-space:nowrap}
+  .lobby-hint{margin:4px 0 0;font-size:12.5px;color:#c7d2fe;font-weight:700}
+  .lobby-grid{flex:1 1 auto;min-height:120px;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:6px 3px 10px;margin:6px 0 2px;scrollbar-width:thin;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(180deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+  .slot{background:linear-gradient(165deg,rgba(255,255,255,.11),rgba(255,255,255,.045));border:2px solid rgba(255,255,255,.10);border-radius:18px;padding:10px 6px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);animation:popIn .38s ease both}
+  .slot:hover{border-color:rgba(255,77,148,.65);transform:translateY(-2px)}
+  .slot:active{transform:scale(.96)}
+  .slot.mine{border-color:var(--green);background:linear-gradient(165deg,rgba(46,204,113,.30),rgba(46,204,113,.10));box-shadow:0 0 0 3px rgba(46,204,113,.22),0 10px 22px rgba(0,0,0,.35)}
+  .slot.taken{opacity:.72;cursor:default}
+  .slot.taken:hover{transform:none;border-color:rgba(255,255,255,.10)}
+  .avatar-ring{width:54px;height:54px;border:3px solid #fff;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+  .slot .nm{font-size:14px}
+  .slot .st{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+  .slot.mine .st{color:#7bf1a8}.slot .st.host{color:var(--gold)}
+  .settings-details{flex:none;background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:16px;margin:6px 0 10px;overflow:hidden}
+  .settings-details summary{cursor:pointer;list-style:none;padding:10px 13px;font-weight:800;font-size:13px;color:#e2e8f0;display:flex;justify-content:space-between;align-items:center}
+  .settings-details summary::-webkit-details-marker{display:none}
+  .settings-details summary::after{content:"▾";color:var(--pink);font-size:15px;transition:transform .2s}
+  .settings-details[open] summary::after{transform:rotate(180deg)}
+  .settings-details .settings-box{border:none;background:transparent;margin:0;padding:2px 13px 12px}
+  .set-row input[type=range]{accent-color:var(--pink);height:26px}
+  .set-row input[type=range]:disabled{opacity:.45}
+  .lobby-foot{flex:none;position:sticky;bottom:0;padding-top:4px}
+  #lobbyStatus{text-align:center;font-size:12.5px;font-weight:800;color:#c7d2fe;margin:0 0 8px;min-height:17px}
+  #btnStart{font-size:18px;padding:16px}
+
+  /* Meeting / voting / chat */
+  #voteModal .panel{max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;border-color:rgba(255,77,148,.45);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 44px rgba(255,77,148,.20)}
+  .meet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px}
+  .meet-head h2{margin:0;color:var(--pink);font-size:clamp(17px,5.4vw,22px);text-shadow:2px 2px 0 #05070f,0 0 20px rgba(255,77,148,.5)}
+  #meetTimer{background:rgba(255,71,87,.22);border:1.5px solid var(--red);padding:4px 12px;border-radius:99px;font-size:14px;font-weight:800;color:#ffd166;font-variant-numeric:tabular-nums;min-width:56px;text-align:center}
+  #meetTimer.urgent{background:#ff4757;color:#fff;animation:timerPulse .5s ease-in-out infinite;box-shadow:0 0 18px rgba(255,71,87,.8)}
+  @keyframes timerPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+  .meet-bar{height:9px;border:1px solid rgba(255,255,255,.18);margin:7px 0 9px}
+  .meet-bar-fill{box-shadow:0 0 12px rgba(255,209,102,.55)}
+  .meet-bar-fill.urgent{background:linear-gradient(90deg,#ff4757,#ff8fa3);animation:timerPulse .5s ease-in-out infinite}
+  #voteReason{margin:0 0 9px;text-align:center;font-size:13.5px;font-weight:800;color:#ffd166;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+  #voteList{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:31vh;overflow-y:auto;overscroll-behavior:contain;padding:3px}
+  .vote-card{padding:10px;border-radius:16px;border:2px solid rgba(255,255,255,.16);background:linear-gradient(165deg,rgba(255,255,255,.12),rgba(255,255,255,.05));box-shadow:inset 0 1px 0 rgba(255,255,255,.13);animation:popIn .35s ease both;transition:transform .12s,border-color .15s,box-shadow .15s}
+  .vote-card:hover:not(:disabled){border-color:rgba(255,77,148,.7);transform:translateY(-2px)}
+  .vote-card.picked{border-color:var(--pink);background:linear-gradient(165deg,rgba(255,77,148,.38),rgba(255,77,148,.16));box-shadow:0 0 0 3px rgba(255,77,148,.30),0 0 22px rgba(255,77,148,.45)}
+  .vote-card.picked::after{content:"YOUR VOTE ✓";position:absolute;bottom:5px;right:7px;font-size:8.5px;font-weight:900;letter-spacing:.05em;color:#ffd3e4}
+  .vote-av{width:40px;height:40px;box-shadow:0 5px 12px rgba(0,0,0,.45)}
+  .vote-nm{font-size:13.5px}
+  #voteStatus{text-align:center;font-size:12.5px;font-weight:800;color:#a5f3c5;margin:9px 0 0;min-height:17px}
+  .meet-btn-row .btn{padding:12px;font-size:14px}
+  #btnSkip.picked{background:linear-gradient(180deg,#ffd166,#f59e0b);color:#231400;border-color:rgba(3,6,16,.85)}
+  .chat-box{margin-top:12px}
+  .chat-title{font-size:13px;font-weight:800;color:#e2e8f0;margin-bottom:6px}
+  .chat-msgs{height:132px;border-radius:16px;padding:10px;gap:8px;background:radial-gradient(120% 100% at 50% 0%,rgba(56,72,140,.35),rgba(0,0,0,.42))}
+  .chat-empty{margin:auto;text-align:center;color:#aab4dd;font-size:13px;font-weight:700;line-height:1.5}
+  .chat-empty .big{font-size:34px;display:block;animation:teaBob 2.2s ease-in-out infinite}
+  @keyframes teaBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-7px) rotate(4deg)}}
+  .chat-msg{display:flex;gap:7px;align-items:flex-end;max-width:92%;animation:msgIn .25s ease both}
+  @keyframes msgIn{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:none}}
+  .chat-msg.mine{align-self:flex-end;flex-direction:row-reverse}
+  .chat-av{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;border:2px solid #fff;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+  .chat-bubble{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14);border-radius:15px 15px 15px 5px;padding:6px 10px 7px;line-height:1.32;word-break:break-word}
+  .chat-msg.mine .chat-bubble{background:linear-gradient(160deg,#ff6aa9,#e83e8c);border-color:rgba(255,255,255,.35);border-radius:15px 15px 5px 15px}
+  .chat-name{display:block;font-size:10.5px;font-weight:900;letter-spacing:.03em;margin-bottom:1px}
+  .chat-msg.mine .chat-name{color:#ffe3ef!important}
+  .stickers{gap:7px;padding:2px 22px 8px 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+  .stickers::-webkit-scrollbar{display:none}
+  .stk{padding:7px 13px;font-size:12px;font-family:"Baloo 2",sans-serif;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:0 3px 0 rgba(0,0,0,.5);transition:transform .1s}
+  .stk:active{transform:scale(.92)}
+  .chat-input{border-radius:15px;padding:12px 14px;font-family:"Baloo 2",sans-serif;font-weight:700}
+  .chat-input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,77,148,.28)}
+  .chat-send{font-family:Bungee,cursive;font-weight:400;border:2.5px solid rgba(3,6,16,.85);border-radius:15px;padding:10px 17px;box-shadow:0 4px 0 rgba(3,6,16,.9);background:linear-gradient(180deg,#ff8fb8,#ff4d94 60%,#d81b6b)}
+  .chat-send:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(3,6,16,.9)}
+
+  /* Ejection */
+  #ejectCard{background:radial-gradient(90% 70% at 50% 38%,#1b2a5e 0%,#0a1128 55%,#030712 100%)}
+  .eject-stars{opacity:.85;background-size:52px 52px,83px 83px,131px 131px;background-image:radial-gradient(#fff 1.3px,transparent 1.4px),radial-gradient(#ffd166 1.1px,transparent 1.2px),radial-gradient(#ff9ec4 1px,transparent 1.1px);animation:starDrift 14s linear infinite}
+  @keyframes starDrift{from{background-position:0 0,25px 35px,60px 10px}to{background-position:-104px 40px,-58px 75px,-71px 60px}}
+  .eject-flyer{width:88px;height:88px;top:34%;animation:ejectTumble 3.3s cubic-bezier(.25,.6,.45,1) forwards;box-shadow:0 0 36px rgba(255,255,255,.45),0 18px 34px rgba(0,0,0,.55)}
+  @keyframes ejectTumble{0%{transform:translate(-130px,26px) rotate(0deg) scale(1.15);opacity:0}10%{opacity:1}55%{transform:translate(46vw,-34px) rotate(430deg) scale(.92)}100%{transform:translate(calc(100vw + 130px),18px) rotate(810deg) scale(.42);opacity:.25}}
+  .eject-tea{position:absolute;left:0;top:36%;font-size:74px;filter:drop-shadow(0 14px 22px rgba(0,0,0,.6));animation:ejectTumble 3.3s cubic-bezier(.25,.6,.45,1) forwards}
+  #ejectVerdict{font-family:Bungee,cursive;font-weight:400;font-size:clamp(21px,6vw,30px);max-width:360px;margin-top:150px;text-shadow:3px 3px 0 #05070f,0 0 28px rgba(255,77,148,.45);animation:popIn .55s cubic-bezier(.2,1.6,.4,1) .35s both}
+  #ejectSub{position:relative;z-index:2;margin-top:12px;color:#c7d2fe;font-weight:800;font-size:14.5px;animation:popIn .5s ease .7s both}
+
+  /* Role reveal */
+  #roleCard{background:radial-gradient(90% 72% at 50% 42%,rgba(30,41,82,.88),rgba(4,6,16,.97) 72%);backdrop-filter:blur(3px)}
+  #roleCard.imp{background:radial-gradient(90% 72% at 50% 42%,rgba(120,16,40,.82),rgba(16,3,10,.97) 74%)}
+  #roleCard.imp::after,#roleCard.loyal::after{content:"";position:absolute;inset:0;pointer-events:none;animation:vignettePulse 1.15s ease-in-out infinite}
+  #roleCard.imp::after{box-shadow:inset 0 0 110px 34px rgba(255,30,60,.55)}
+  #roleCard.loyal::after{box-shadow:inset 0 0 110px 30px rgba(46,204,113,.34)}
+  @keyframes vignettePulse{0%,100%{opacity:.45}50%{opacity:1}}
+  #roleKicker{font-size:13px;font-weight:900;letter-spacing:.42em;text-indent:.42em;color:#c7d2fe;text-transform:uppercase;animation:popIn .45s ease both}
+  #roleAvatar{width:138px;height:138px;border-radius:50%;overflow:hidden;border:5px solid #fff;margin:18px 0 4px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;background:#334155;box-shadow:0 22px 48px rgba(0,0,0,.65);animation:rolePop .65s cubic-bezier(.2,1.7,.35,1) both;position:relative;z-index:1}
+  #roleCard.imp #roleAvatar{border-color:#ff8fa3;box-shadow:0 0 0 6px rgba(255,71,87,.30),0 0 54px rgba(255,71,87,.75)}
+  #roleCard.loyal #roleAvatar{border-color:#8ff5bb;box-shadow:0 0 0 6px rgba(46,204,113,.26),0 0 50px rgba(46,204,113,.6)}
+  #roleAvatar img{width:100%;height:100%;object-fit:cover}
+  @keyframes rolePop{0%{transform:scale(.3) rotate(-14deg);opacity:0}65%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+  #roleEmoji{font-size:40px!important;margin-top:8px;animation:teaBob 1.8s ease-in-out infinite;position:relative;z-index:1}
+  #roleTitle{font-family:Bungee,cursive;font-weight:400;font-size:clamp(27px,8vw,42px);line-height:1.12;text-shadow:3px 3px 0 #05070f;position:relative;z-index:1;animation:popIn .55s cubic-bezier(.2,1.6,.4,1) .18s both}
+  #roleSub{font-weight:700;font-size:15.5px;line-height:1.45;position:relative;z-index:1;animation:popIn .5s ease .38s both}
+  .role-bar{width:min(260px,70vw);height:7px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:20px;position:relative;z-index:1}
+  .role-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--gold));transform-origin:left;animation:roleDrain 2.6s linear both}
+  @keyframes roleDrain{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+  /* Game over */
+  #scrOver .panel{text-align:center;overflow:hidden}
+  #scrOver.betrayer-win .panel{border-color:rgba(255,71,87,.55);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 54px rgba(255,40,70,.32)}
+  #scrOver.loyal-win .panel{border-color:rgba(46,204,113,.5);box-shadow:0 24px 70px rgba(0,0,0,.7),0 0 54px rgba(46,204,113,.28)}
+  #overEmoji{font-size:54px!important;animation:teaBob 2s ease-in-out infinite;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55))}
+  #overTitle{font-size:clamp(26px,7.6vw,36px)!important;text-shadow:3px 3px 0 #05070f;animation:popIn .55s cubic-bezier(.2,1.6,.4,1) both}
+  #overMsg{font-weight:800;font-size:15px!important}
+  .mvp-box{background:linear-gradient(165deg,rgba(255,209,102,.10),rgba(0,0,0,.38));border:1.5px solid rgba(255,209,102,.32);border-radius:18px}
+  .mvp-head{text-align:center;font-family:Bungee,cursive;color:#fff;margin-bottom:8px;letter-spacing:.04em}
+  .mvp-row{gap:9px;padding:8px 0;animation:popIn .45s ease both}
+  .mvp-who{display:flex;align-items:center;gap:8px;font-weight:800;min-width:0}
+  .mvp-av{width:32px;height:32px;border-radius:50%;overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;border:2px solid #fff;background:#334155}
+  .mvp-av img{width:100%;height:100%;object-fit:cover}
+  .mvp-row .val{text-align:right}
+  .mvp-row .val small{display:block;color:#aab4dd;font-size:11px;font-weight:800}
+  .mvp-row.none{opacity:.62}
+  #btnAgain{font-size:19px;padding:16px}
+  .confetti{position:fixed;top:-16px;z-index:40;width:9px;height:15px;border-radius:2px;pointer-events:none;animation:confettiFall linear forwards}
+  @keyframes confettiFall{to{transform:translateY(108vh) rotate(720deg);opacity:.15}}
+  @media (prefers-reduced-motion:reduce){.eject-stars,#overEmoji,#roleEmoji,.chat-empty .big{animation:none}}
+
 </style>
 </head>
 <body>
@@ -383,28 +528,34 @@
 <div id="scrLobby" class="screen" style="background-image:url('assets/lobby.jpg')">
   <div class="scrim"></div>
   <div class="panel">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="margin:0;font-size:19px">Room <span id="lobbyCode" style="color:var(--gold)">----</span></h2>
-      <span id="lobbyCount" style="font-size:13px;color:#cbd5e1">0 / 10</span>
+    <div class="lobby-head">
+      <h2>Room <span id="lobbyCode">----</span><button class="copy-code" id="btnCopyCode" type="button">📋 COPY</button></h2>
+      <span id="lobbyCount">0 / 10 claimed</span>
     </div>
-    <p style="margin:2px 0 0;font-size:11px;color:#cbd5e1">Tap your name to claim yourself</p>
+    <p class="lobby-hint">👆 Tap your name to claim yourself — scroll for all 10</p>
     <div class="lobby-grid" id="lobbyGrid"></div>
 
+    <details class="settings-details" id="settingsDetails">
+      <summary>⚙️ Game settings <span style="color:#94a3b8;font-size:11px">(host only)</span></summary>
     <div class="settings-box">
       <div class="set-row"><label>🔦 Lights Out</label><input type="range" id="setLights" min="6" max="25" value="10" /><span id="valLights">10s</span></div>
       <div class="set-row"><label>🔪 Kill Cooldown</label><input type="range" id="setKill" min="5" max="25" value="12" /><span id="valKill">12s</span></div>
       <div class="set-row"><label>🏃 Walk Speed</label><input type="range" id="setSpeed" min="200" max="400" step="10" value="290" /><span id="valSpeed">290</span></div>
     </div>
+    </details>
 
-    <button class="btn btn-green" id="btnStart">START GAME</button>
+    <div class="lobby-foot">
+      <p id="lobbyStatus">Pick your character to get started</p>
+      <button class="btn btn-green" id="btnStart" disabled>PICK YOUR CHARACTER FIRST</button>
+    </div>
   </div>
 </div>
 
 <div id="scrOver" class="screen">
   <div class="scrim"></div>
   <div class="panel" style="text-align:center">
-    <div id="overEmoji" style="font-size:50px"></div>
-    <h1 id="overTitle" style="margin:4px 0;font-size:30px"></h1>
+    <div id="overEmoji"></div>
+    <h1 id="overTitle" style="margin:6px 0 4px"></h1>
     <p id="overMsg" style="color:#e2e8f0;font-size:14px;margin:0 0 8px"></p>
     <div class="mvp-box" id="mvpBox"></div>
     <button class="btn btn-play" id="btnAgain">PLAY AGAIN</button>
@@ -454,15 +605,19 @@
 </div>
 
 <div id="roleCard">
-  <div id="roleEmoji" style="font-size:66px"></div>
+  <div id="roleKicker">Shhh… your role is</div>
+  <div id="roleAvatar"></div>
+  <div id="roleEmoji"></div>
   <div id="roleTitle"></div>
-  <p id="roleSub" style="max-width:310px;color:#e2e8f0;font-size:15px"></p>
+  <p id="roleSub" style="max-width:330px;color:#e2e8f0;margin:4px 0 0"></p>
+  <div class="role-bar"><i id="roleBarFill"></i></div>
 </div>
 
 <div id="ejectCard">
   <div class="eject-stars"></div>
   <div id="ejectFlyerHost"></div>
   <div id="ejectVerdict"></div>
+  <div id="ejectSub"></div>
 </div>
 
 <div class="modal-bg" id="taskModal">
@@ -525,20 +680,21 @@
 
 <div class="modal-bg" id="voteModal">
   <div class="panel" style="max-height:92vh;overflow-y:auto">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">
-      <h2 style="margin:0;color:var(--pink);font-size:18px">🚨 GOSSIP MEETING</h2>
-      <span id="meetTimer" style="background:rgba(255,71,87,.22);border:1px solid var(--red);padding:3px 9px;border-radius:99px;font-size:12px;font-weight:900;color:#ffd166">45s</span>
+    <div class="meet-head">
+      <h2>🚨 GOSSIP MEETING</h2>
+      <span id="meetTimer">45s</span>
     </div>
     <div class="meet-bar"><div class="meet-bar-fill" id="meetBarFill"></div></div>
-    <p id="voteReason" style="margin:0 0 8px;text-align:center;font-size:12px;color:#ffd166"></p>
-    <div id="voteList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-height:30vh;overflow:auto"></div>
+    <p id="voteReason"></p>
+    <div id="voteList"></div>
+    <p id="voteStatus"></p>
     <div class="meet-btn-row">
-      <button class="btn btn-dark" id="btnSkip" style="padding:10px;font-size:13px">SKIP VOTE</button>
-      <button class="btn btn-red" id="btnSkipTimer" style="padding:10px;font-size:13px;display:none">⏭ END TIMER</button>
+      <button class="btn btn-dark" id="btnSkip">SKIP VOTE 🍵</button>
+      <button class="btn btn-red" id="btnSkipTimer" style="display:none">⏭ END TIMER</button>
     </div>
 
     <div class="chat-box">
-      <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:4px">💬 Gossip Chat</div>
+      <div class="chat-title">💬 Gossip Chat</div>
       <div class="chat-msgs" id="chatMsgs"></div>
       <div class="stickers" id="stickerRow"></div>
       <form class="chat-form" id="chatForm">
@@ -1018,6 +1174,25 @@ function burst(emoji, n=5){
     setTimeout(()=>el.remove(), 1150);
   }
 }
+function avatarHtml(slot, name, photo){
+  if(charImgs[slot]) return `<img src="characters/${NAMES[slot].toLowerCase()}.png" alt="" />`;
+  if(photo) return `<img src="${photo}" alt="" />`;
+  return `<span>${(name || NAMES[slot] || '?').slice(0,2).toUpperCase()}</span>`;
+}
+function confetti(n=70){
+  const cols = ['#ff4d94','#ffd166','#2ecc71','#38bdf8','#a855f7','#fff'];
+  for(let i=0;i<n;i++){
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random()*100 + 'vw';
+    el.style.background = cols[i % cols.length];
+    el.style.animationDuration = (2.2 + Math.random()*1.8) + 's';
+    el.style.animationDelay = (Math.random()*.7) + 's';
+    el.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 5200);
+  }
+}
 function spawnBookCloud(roomId, type, text){
   const r = TASK_ROOMS.find(x=>x.id===roomId);
   if(!r) return;
@@ -1044,19 +1219,26 @@ function playEjectionAnim(ej){
   const card = document.getElementById('ejectCard');
   const host = document.getElementById('ejectFlyerHost');
   host.innerHTML = '';
+  const verdict = ej.verdict || '';
   if(typeof ej.slot === 'number'){
     const f = document.createElement('div');
     f.className = 'eject-flyer';
     f.style.background = ej.color || '#ff4757';
-    const nm = NAMES[ej.slot];
-    if(charImgs[ej.slot]) f.innerHTML = `<img src="characters/${nm.toLowerCase()}.png" />`;
-    else f.textContent = (ej.name || nm).slice(0,2).toUpperCase();
+    f.innerHTML = avatarHtml(ej.slot, ej.name, gameState?.players?.[ej.slot]?.photo);
     host.appendChild(f);
+  } else {
+    const tea = document.createElement('div');
+    tea.className = 'eject-tea'; tea.textContent = '🍵';
+    host.appendChild(tea);
   }
-  document.getElementById('ejectVerdict').textContent = ej.verdict || '';
+  document.getElementById('ejectVerdict').textContent = verdict;
+  document.getElementById('ejectSub').textContent =
+    verdict.includes('WAS the Ovarian Betrayer') ? 'The gossip circle is safe… for now 💖' :
+    verdict.includes('LOYAL') ? 'The Betrayer is still among you 👀' :
+    'The tea stays unspilled. Back to your logbooks 📖';
   card.classList.add('open');
   sfx.eject();
-  setTimeout(()=>{ card.classList.remove('open'); }, 3100);
+  setTimeout(()=>{ card.classList.remove('open'); }, 3400);
 }
 
 function canWalk(x, y){
@@ -1203,13 +1385,14 @@ function renderLobby(){
     if(mine){ mySlot = slot; saveSession(); }
     const div = document.createElement('div');
     div.className = 'slot' + (mine?' mine':(p?' taken':''));
+    div.style.animationDelay = (slot * 45) + 'ms';
     let avHtml = `<span style="color:#fff">${name.slice(0,2).toUpperCase()}</span>`;
     if(charImgs[slot]) avHtml = `<img src="characters/${name.toLowerCase()}.png" />`;
     else if(p?.photo) avHtml = `<img src="${p.photo}" />`;
     div.innerHTML = `
       <div class="avatar-ring" style="background:${COLORS[slot]}">${avHtml}</div>
       <div class="nm">${name}</div>
-      <div class="st">${mine?'YOU ✓':(p?'Taken':'Tap to pick')}</div>
+      <div class="st${p && p.owner === gameState?.hostId ? ' host' : ''}">${mine?'YOU ✓':(p?(p.owner === gameState?.hostId?'👑 Host · Taken':'Taken'):'Tap to pick')}</div>
       ${mine?`<button class="mini-btn" data-up="${slot}">Upload Face</button>`:''}
     `;
     div.onclick = (e)=>{
@@ -1228,7 +1411,21 @@ function renderLobby(){
     };
     grid.appendChild(div);
   });
-  document.getElementById('lobbyCount').textContent = `${count} / 10`;
+  document.getElementById('lobbyCount').textContent = `${count} / 10 claimed`;
+  const iClaimed = mySlot !== null && players[mySlot]?.owner === clientId;
+  const startBtn = document.getElementById('btnStart');
+  const status = document.getElementById('lobbyStatus');
+  if(!iClaimed){
+    startBtn.disabled = true;
+    startBtn.textContent = 'PICK YOUR CHARACTER FIRST';
+    status.textContent = count ? `${count} friend${count===1?'':'s'} in — tap your name to join them` : 'Nobody has claimed a character yet';
+  } else {
+    startBtn.disabled = false;
+    startBtn.textContent = `START GAME · ${count} PLAYER${count===1?'':'S'}`;
+    status.textContent = count < 10
+      ? `You're in as ${NAMES[mySlot]} ✓ · waiting for ${10-count} more (or start anyway)`
+      : `Full house! You're ${NAMES[mySlot]} ✓ — let's gossip 🍵`;
+  }
 }
 
 document.getElementById('photoPicker').onchange = (e)=>{
@@ -1246,6 +1443,20 @@ document.getElementById('photoPicker').onchange = (e)=>{
   reader.readAsDataURL(f);
 };
 
+document.getElementById('btnCopyCode').onclick = async ()=>{
+  const code = roomCode || document.getElementById('lobbyCode').textContent;
+  const btn = document.getElementById('btnCopyCode');
+  try{ await navigator.clipboard.writeText(code); }
+  catch(e){
+    const ta = document.createElement('textarea');
+    ta.value = code; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(_){}
+    ta.remove();
+  }
+  sfx.click();
+  btn.textContent = '✓ COPIED';
+  setTimeout(()=>btn.textContent = '📋 COPY', 1600);
+};
 document.getElementById('btnStart').onclick = ()=>{
   const players = gameState?.players || {};
   const slots = Object.keys(players).map(Number);
@@ -1270,15 +1481,21 @@ document.getElementById('btnStart').onclick = ()=>{
 function revealRole(){
   const isImp = mySlot === gameState.impostorSlot;
   const rc = document.getElementById('roleCard');
-  document.getElementById('roleEmoji').textContent = isImp ? '🗡️😈' : '💖🫖';
+  rc.className = isImp ? 'imp' : 'loyal';
+  const av = document.getElementById('roleAvatar');
+  av.style.background = COLORS[mySlot] || '#334155';
+  av.innerHTML = avatarHtml(mySlot, NAMES[mySlot], gameState?.players?.[mySlot]?.photo);
+  document.getElementById('roleEmoji').textContent = isImp ? '🗡️' : '💖';
   document.getElementById('roleTitle').textContent = isImp ? 'OVARIAN BETRAYER' : 'LOYAL OVARIAN MEMBER';
-  document.getElementById('roleTitle').style.color = isImp ? '#ff4757' : '#2ecc71';
+  document.getElementById('roleTitle').style.color = isImp ? '#ff5c73' : '#3ddc84';
   document.getElementById('roleSub').textContent = isImp
     ? "Use Vents, erase signed books (10 swipes), and betray during Lights Out!"
     : "Follow the glowing cyan doors, solve randomized medical logbooks, and watch out during Lights Out!";
+  const bar = document.getElementById('roleBarFill');
+  bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
   rc.classList.add('open');
   isImp ? sfx.dark() : sfx.good();
-  burst(isImp?'😈':'💖', 6);
+  if(isImp) shakeScreen();
   setTimeout(()=>rc.classList.remove('open'), 2600);
 }
 
@@ -1714,6 +1931,7 @@ function openVoteModal(){
 
     const b = document.createElement('button');
     b.type = 'button';
+    b.style.animationDelay = (Object.keys(players).indexOf(k) * 55) + 'ms';
     b.className = 'vote-card' + (!p.alive ? ' dead' : '') + (myVote === s ? ' picked' : '');
     b.disabled = !p.alive || !players[mySlot]?.alive;
 
@@ -1742,6 +1960,14 @@ function openVoteModal(){
     list.appendChild(b);
   });
 
+  const skipBtn = document.getElementById('btnSkip');
+  skipBtn.classList.toggle('picked', myVote === 'skip');
+  skipBtn.textContent = myVote === 'skip' ? 'SKIPPING ✓ 🍵' : 'SKIP VOTE 🍵';
+  const vStatus = document.getElementById('voteStatus');
+  if(!players[mySlot]?.alive) vStatus.textContent = '👻 You are a ghost — watch the drama unfold';
+  else if(myVote === 'skip') vStatus.textContent = '✓ You skipped — tap a player if you change your mind';
+  else if(myVote !== undefined && players[myVote]) vStatus.textContent = `✓ You voted for ${players[myVote].name} — tap another to change`;
+  else vStatus.textContent = '👆 Tap a player to cast your vote';
   const alive = !!players[mySlot]?.alive;
   document.getElementById('chatInput').disabled = !alive;
   document.getElementById('chatInput').placeholder = alive ? 'Type your accusation...' : 'Ghosts can only read...';
@@ -1768,18 +1994,30 @@ function sendChatMsg(txt){
 function renderChat(){
   const box = document.getElementById('chatMsgs');
   const msgs = Object.values(gameState?.chat || {}).sort((a,b)=>a.ts-b.ts);
+  const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+  const myName = gameState?.players?.[mySlot]?.name;
   box.innerHTML = '';
   if(!msgs.length){
-    box.innerHTML = '<div style="color:#94a3b8;text-align:center;margin:auto;font-size:12px">No gossip yet. Drop the drama!</div>';
+    box.innerHTML = '<div class="chat-empty"><span class="big">🍵</span>No gossip yet.<br>Drop the drama!</div>';
     return;
   }
   msgs.forEach(m=>{
-    const d = document.createElement('div'); d.className = 'chat-msg';
-    const b = document.createElement('b'); b.style.color = m.color || '#ffd166'; b.textContent = m.name + ': ';
-    const sp = document.createElement('span'); sp.textContent = m.text;
-    d.appendChild(b); d.appendChild(sp); box.appendChild(d);
+    const mine = myName && m.name === myName;
+    const d = document.createElement('div');
+    d.className = 'chat-msg' + (mine ? ' mine' : '');
+    const av = document.createElement('div');
+    av.className = 'chat-av';
+    av.style.background = m.color || '#64748b';
+    av.textContent = (m.name || '?').slice(0,2).toUpperCase();
+    const bub = document.createElement('div'); bub.className = 'chat-bubble';
+    const nm = document.createElement('span');
+    nm.className = 'chat-name'; nm.style.color = m.color || '#ffd166';
+    nm.textContent = mine ? 'You' : (m.name || '???');
+    const tx = document.createElement('span'); tx.textContent = m.text;
+    bub.appendChild(nm); bub.appendChild(tx);
+    d.appendChild(av); d.appendChild(bub); box.appendChild(d);
   });
-  box.scrollTop = box.scrollHeight;
+  if(wasNearBottom || msgs[msgs.length-1]?.name === myName) box.scrollTop = box.scrollHeight;
 }
 document.getElementById('chatForm').addEventListener('submit', e=>{
   e.preventDefault();
@@ -1788,9 +2026,11 @@ document.getElementById('chatForm').addEventListener('submit', e=>{
   if(txt){ sendChatMsg(txt); inp.value = ''; }
 });
 
+let lastOverKey = '';
 function showGameOver(){
   const scr = document.getElementById('scrOver');
   const win = gameState.winnerRole === 'loyal';
+  scr.className = 'screen ' + (win ? 'loyal-win' : 'betrayer-win');
   scr.style.backgroundImage = `url('assets/${win?'victory':'defeat'}.jpg')`;
   document.getElementById('overEmoji').textContent = win ? '🎉🏆💖' : '😈💀💔';
   document.getElementById('overTitle').textContent = win ? 'LOYALTY WINS!' : 'BETRAYER WINS!';
@@ -1799,23 +2039,32 @@ function showGameOver(){
 
   const stats = gameState.stats || {};
   const players = gameState.players || {};
-  let topGossip = {n:'—', v:0}, menace = {n:'—', v:0}, drama = {n:'—', v:0};
+  let topGossip = {n:'—', v:0, slot:null}, menace = {n:'—', v:0, slot:null}, drama = {n:'—', v:0, slot:null};
   Object.keys(stats).forEach(k=>{
     const s = stats[k] || {}, nm = players[k]?.name || NAMES[Number(k)] || '—';
     const tk = s.tasks || 0, mn = (s.sabotages || 0) + (s.kills || 0), vt = s.votes || 0;
-    if(tk > topGossip.v) topGossip = {n:nm, v:tk};
-    if(mn > menace.v) menace = {n:nm, v:mn};
-    if(vt > drama.v) drama = {n:nm, v:vt};
+    if(tk > topGossip.v) topGossip = {n:nm, v:tk, slot:Number(k)};
+    if(mn > menace.v) menace = {n:nm, v:mn, slot:Number(k)};
+    if(vt > drama.v) drama = {n:nm, v:vt, slot:Number(k)};
   });
+  const plural = (v, one, many) => `${v} ${v === 1 ? one : many}`;
+  const awardRow = (icon, label, a, unit, delay) => a.v > 0
+    ? `<div class="mvp-row" style="animation-delay:${delay}ms"><span class="lbl">${icon} ${label}</span><span class="mvp-who"><span class="mvp-av" style="background:${COLORS[a.slot] || '#334155'}">${avatarHtml(a.slot, a.n, players[a.slot]?.photo)}</span><span class="val">${a.n}<small>${unit}</small></span></span></div>`
+    : `<div class="mvp-row none" style="animation-delay:${delay}ms"><span class="lbl">${icon} ${label}</span><span class="val">No winner<small>this match</small></span></div>`;
   document.getElementById('mvpBox').innerHTML = `
-    <div style="text-align:center;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:.4px">MATCH MVP AWARDS</div>
-    <div class="mvp-row"><span class="lbl">👑 Top Gossip</span><span class="val">${topGossip.n} (${topGossip.v} books)</span></div>
-    <div class="mvp-row"><span class="lbl">🧽 Sneakiest Menace</span><span class="val">${menace.n} (${menace.v} chaos)</span></div>
-    <div class="mvp-row"><span class="lbl">🎭 Drama Queen</span><span class="val">${drama.n} (${drama.v} votes)</span></div>
+    <div class="mvp-head">🏅 MATCH MVP AWARDS</div>
+    ${awardRow('👑','Top Gossip', topGossip, plural(topGossip.v,'book signed','books signed'), 80)}
+    ${awardRow('🧽','Sneakiest Menace', menace, plural(menace.v,'chaos act','chaos acts'), 200)}
+    ${awardRow('🎭','Drama Queen', drama, plural(drama.v,'vote cast','votes cast'), 320)}
   `;
 
   showScreen('scrOver');
-  win ? (sfx.win(), burst('🎉',10)) : (sfx.lose(), burst('💔',8), shakeScreen());
+  const overKey = gameState.winnerRole + '|' + (gameState.winnerMsg || '');
+  if(overKey !== lastOverKey){
+    lastOverKey = overKey;
+    if(win){ sfx.win(); confetti(80); burst('🎉',8); }
+    else { sfx.lose(); burst('💔',8); shakeScreen(); }
+  }
 }
 document.getElementById('btnAgain').onclick = ()=>{ sfx.click(); roomRef.update({phase:'lobby'}); showScreen('scrLobby'); };
 
@@ -1882,9 +2131,14 @@ function loop(now){
   if(gameState?.phase === 'meeting' && gameState.meetingEndsAt){
     const remMs = Math.max(0, gameState.meetingEndsAt - ts);
     const rem = Math.ceil(remMs / 1000);
-    document.getElementById('meetTimer').textContent = rem + 's';
+    const mt = document.getElementById('meetTimer');
+    mt.textContent = rem + 's';
+    mt.classList.toggle('urgent', rem <= 10 && rem > 0);
     const bf = document.getElementById('meetBarFill');
-    if(bf) bf.style.width = `${Math.max(0, Math.min(100, (remMs / MEET_DUR_MS) * 100))}%`;
+    if(bf){
+      bf.style.width = `${Math.max(0, Math.min(100, (remMs / MEET_DUR_MS) * 100))}%`;
+      bf.classList.toggle('urgent', rem <= 10 && rem > 0);
+    }
     if(rem === 0 && gameState.hostId === clientId) resolveMeeting();
   }
 
