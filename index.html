@@ -253,7 +253,7 @@
   #scrWelcome .w-tagline b{color:#ff7aa5}
   #scrWelcome .w-sub{margin:6px 0 0;color:#aab4dd;font-weight:700;font-size:clamp(12.5px,2.8vw,16px);text-shadow:2px 2px 0 rgba(5,7,15,.8);animation:wDropIn .8s ease 1.1s both}
   #scrWelcome .w-sub b{color:#fff}#scrWelcome .w-sub .r{color:#ff7aa5}
-  #scrWelcome .w-crewZone{position:relative;width:100%;margin-top:clamp(10px,2vh,22px)}
+  #scrWelcome .w-crewZone{position:relative;width:100%;margin-top:clamp(10px,2vh,22px);text-align:center}
   #scrWelcome .w-crew{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;row-gap:12px}
   #scrWelcome .w-crew figure{position:relative;width:clamp(60px,10vw,108px);margin:0 clamp(-10px,-1.2vw,-4px);cursor:pointer;animation:wWalkIn .9s cubic-bezier(.25,1.35,.4,1) both;animation-delay:calc(var(--i)*90ms + 400ms)}
   @keyframes wWalkIn{0%{transform:translateX(calc(var(--dir,1)*100px)) translateY(20px) rotate(calc(var(--dir,1)*6deg));opacity:0}55%{opacity:1}100%{transform:none;opacity:1}}
@@ -268,7 +268,7 @@
   #scrWelcome .w-bubble{position:absolute;left:50%;bottom:104%;transform:translate(-50%,8px) scale(.8);z-index:8;background:#fff;color:#141a38;font-weight:800;font-size:12px;line-height:1.25;text-align:center;padding:6px 10px;border-radius:12px;border:2.5px solid #05070f;width:max-content;max-width:165px;opacity:0;pointer-events:none;transition:all .22s cubic-bezier(.3,1.6,.4,1)}
   #scrWelcome .w-bubble::after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:5px solid transparent;border-top:7px solid #05070f}
   #scrWelcome .w-bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
-  #scrWelcome .w-hint{text-align:center;margin:14px 0 0;color:#aab4dd;font-weight:700;font-size:12.5px;animation:wDropIn .8s ease 1.5s both}
+  #scrWelcome .w-hint{display:inline-block;text-align:center;margin:14px auto 0;color:#dbe4ff;font-weight:800;font-size:12px;padding:4px 13px;border-radius:999px;background:rgba(5,8,24,.82);border:1.5px solid rgba(140,165,255,.35);backdrop-filter:blur(4px);animation:wDropIn .8s ease 1.5s both}
   #scrWelcome .w-hint span{color:#39d5e8}
   #scrWelcome .w-menu{margin-top:clamp(14px,2.2vh,22px);display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:390px;animation:wDropIn .8s ease 1.3s both}
   #scrWelcome .w-btnRow{display:flex;gap:10px;width:100%}
@@ -2318,7 +2318,7 @@ requestAnimationFrame(loop);
     fig.style.setProperty('--dir', p < 5 ? -1 : 1);
     fig.style.zIndex = p < 5 ? p : 10 - p;
     if(p === susIdx) fig.className = 'sus';
-    fig.innerHTML = `<div class="w-bubble" aria-hidden="true"></div><div class="w-bob"><img src="assets/p${p+1}.webp" alt="${nm}" draggable="false"></div><figcaption>${nm}</figcaption>`;
+    fig.innerHTML = `<div class="w-bubble" aria-hidden="true"></div><div class="w-bob"><img src="characters/${nm.toLowerCase()}.png" alt="${nm}" draggable="false"></div><figcaption>${nm}</figcaption>`;
     fig.onclick = ()=>{
       tone(620 + Math.random()*240, .12, 'triangle', .1);
       fig.classList.remove('jump'); void fig.offsetWidth; fig.classList.add('jump');
