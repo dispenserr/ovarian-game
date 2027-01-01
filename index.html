@@ -55,7 +55,6 @@
   .slot .st{font-size:10px;color:#cbd5e1}
   .mini-btn{padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:11px;font-weight:700}
 
-  /* Lobby settings card */
   .settings-box{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 10px;font-size:12px}
   .set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
   .set-row:last-child{margin-bottom:0}
@@ -63,14 +62,12 @@
   .set-row input[type=range]{flex:1}
   .set-row span{font-weight:900;color:var(--gold);min-width:38px;text-align:right}
 
-  /* Match Stats / MVP card */
   .mvp-box{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:16px;padding:12px;margin:12px 0 16px;text-align:left;font-size:13px}
   .mvp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
   .mvp-row:last-child{border-bottom:none}
   .mvp-row .lbl{font-weight:800;color:var(--gold)}
   .mvp-row .val{font-weight:800;color:#fff}
 
-  /* Game Canvas + HUD */
   #gameWrap{position:fixed;inset:0;display:none;background:#101828;overflow:hidden}
   #gameWrap.active{display:block}
   #sirenFx{position:fixed;inset:0;pointer-events:none;z-index:7;display:none}
@@ -86,7 +83,6 @@
   .banner{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,15,28,.92);border:2px solid var(--gold);border-radius:16px;padding:10px 18px;font-weight:800;font-size:15px;text-align:center;max-width:86vw;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;animation:popIn .25s ease}
   .banner.show{display:block}
 
-  /* Controls + In-game Emoji Reactions */
   #joyZone{position:fixed;left:18px;bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);z-index:9;touch-action:none}
   #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.88);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.4)}
   #reactBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:9}
@@ -109,7 +105,6 @@
   #blackout.on{display:flex}
   #blackout .txt{font-size:26px;font-weight:900;color:#ff4757;text-shadow:0 0 22px #ff4757;animation:pulseBtn .5s infinite}
 
-  /* Dramatic Ejection Overlay */
   #ejectCard{position:fixed;inset:0;z-index:32;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827,#030712);overflow:hidden;text-align:center;padding:24px}
   #ejectCard.open{display:flex;animation:fadeIn .25s ease}
   .eject-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#ffd166 1px,transparent 1px);background-size:60px 60px,95px 95px;background-position:0 0,25px 35px;opacity:.55}
@@ -121,7 +116,6 @@
   .modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.82);z-index:25;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(6px)}
   .modal-bg.open{display:flex;animation:fadeIn .22s ease}
 
-  /* 3D Openable Book Modal */
   .book-scene{perspective:1300px;width:100%;max-width:410px}
   .book-wrap{position:relative;width:100%;min-height:330px;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.75);transform-style:preserve-3d}
   .book-pages{background:linear-gradient(90deg,var(--paper2) 0%,var(--paper) 12%,var(--paper) 88%,var(--paper2) 100%);color:var(--ink);border:4px solid var(--leather);border-radius:16px;padding:18px 18px 16px;position:relative;box-shadow:inset 0 0 22px rgba(109,40,55,.18)}
@@ -172,7 +166,6 @@
 </head>
 <body>
 
-<!-- 1. WELCOME -->
 <div id="scrWelcome" class="screen active" style="background-image:url('assets/welcome.jpg')">
   <div class="scrim"></div>
   <div class="title-hero">
@@ -185,7 +178,6 @@
   </div>
 </div>
 
-<!-- 2. INSTRUCTIONS -->
 <div id="scrInstr" class="screen" style="background-image:url('assets/welcome.jpg')">
   <div class="scrim"></div>
   <div class="panel">
@@ -194,13 +186,12 @@
       <li><b>9 Loyal Ovarian Members</b> vs <b>1 Ovarian Betrayer</b>.</li>
       <li><b>Loyal Members</b> open unsigned Logbooks 📖 to finish MCQs &amp; mini-tasks.</li>
       <li>The <b>Betrayer</b> uses <b>Vents 🕳️</b>, sabotages signed books with an <b>Eraser 🧽</b> (10 swipes, <code>-1 HP</code> each), and betrays during Lights Out.</li>
-      <li>Check <b>CCTV 📹</b> in Security, report spilled-chai bodies (<b>REPORT 📣</b>), react with floating emojis, or press <b>MEETING</b> for dramatic ejections &amp; live chat!</li>
+      <li>Follow the <b>glowing cyan door markers</b> to move between rooms! Check <b>CCTV 📹</b> in Security, report spilled-chai bodies (<b>REPORT 📣</b>), react with floating emojis, or press <b>MEETING</b> for dramatic ejections &amp; live chat!</li>
     </ul>
     <button class="btn btn-green" id="btnCloseInstr">CLOSE INSTRUCTIONS</button>
   </div>
 </div>
 
-<!-- 3. ROOM CODE -->
 <div id="scrRoom" class="screen" style="background-image:url('assets/lobby.jpg')">
   <div class="scrim"></div>
   <div class="panel" style="max-width:360px">
@@ -214,7 +205,6 @@
   </div>
 </div>
 
-<!-- 4. LOBBY + PLAYER SETTINGS -->
 <div id="scrLobby" class="screen" style="background-image:url('assets/lobby.jpg')">
   <div class="scrim"></div>
   <div class="panel">
@@ -235,7 +225,6 @@
   </div>
 </div>
 
-<!-- 5. GAMEOVER + MATCH STATS & MVP CROWN -->
 <div id="scrOver" class="screen">
   <div class="scrim"></div>
   <div class="panel" style="text-align:center">
@@ -247,7 +236,6 @@
   </div>
 </div>
 
-<!-- LIVE GAME -->
 <div id="gameWrap">
   <canvas id="cv"></canvas>
   <div id="sirenFx"></div>
@@ -290,21 +278,18 @@
   </div>
 </div>
 
-<!-- ROLE REVEAL -->
 <div id="roleCard">
   <div id="roleEmoji" style="font-size:66px"></div>
   <div id="roleTitle"></div>
   <p id="roleSub" style="max-width:310px;color:#e2e8f0;font-size:15px"></p>
 </div>
 
-<!-- DRAMATIC EJECTION OVERLAY -->
 <div id="ejectCard">
   <div class="eject-stars"></div>
   <div id="ejectFlyerHost"></div>
   <div id="ejectVerdict"></div>
 </div>
 
-<!-- 3D OPENABLE BOOK MODAL -->
 <div class="modal-bg" id="taskModal">
   <div class="book-scene">
     <div class="book-wrap" id="bookWrap">
@@ -341,7 +326,6 @@
   </div>
 </div>
 
-<!-- LIVE MAP MODAL -->
 <div class="modal-bg" id="mapModal">
   <div class="panel" style="max-width:460px;padding:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
@@ -349,11 +333,10 @@
       <button class="btn-dark mini-btn" id="btnCloseMap">CLOSE</button>
     </div>
     <canvas id="mapModalCanvas" width="800" height="450"></canvas>
-    <p style="margin:8px 0 0;font-size:11px;color:#cbd5e1;text-align:center">Live positions · Yellow = pending book · Green = signed</p>
+    <p style="margin:8px 0 0;font-size:11px;color:#cbd5e1;text-align:center">Live positions · Yellow = pending book · Green = signed · Cyan = open door</p>
   </div>
 </div>
 
-<!-- SECURITY CCTV MODAL -->
 <div class="modal-bg" id="cctvModal">
   <div class="panel" style="max-width:440px;padding:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -365,7 +348,6 @@
   </div>
 </div>
 
-<!-- MEETING / VOTE + LIVE CHAT + STICKERS -->
 <div class="modal-bg" id="voteModal">
   <div class="panel" style="max-height:92vh;overflow-y:auto">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
@@ -391,7 +373,6 @@
 <input type="file" id="photoPicker" accept="image/*" style="display:none" />
 
 <script>
-// ─── FIREBASE SETUP ───────────────────────────────────────────
 const firebaseConfig = {
   apiKey: "AIzaSyBzM9ye_yazvDm5sNtM9C5S6yIIpKsHkfk",
   authDomain: "bmch-amongus.firebaseapp.com",
@@ -405,60 +386,87 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const db = firebase.database();
 
-// ─── CONSTANTS & PLAYERS ──────────────────────────────────────
 const WORLD_W = 2688, WORLD_H = 1512;
 const NAMES = ["Dipantar","Tanmayee","Punam","Bramajani","Jurina","Jasmine","Moskura","Himakshi","Harunar","Preeti"];
 const COLORS = ["#ff4757","#3b82f6","#2ecc71","#f59e0b","#a855f7","#ec4899","#14b8a6","#eab308","#64748b","#f97316"];
 const LIGHTS_DUR_MS = 5000, MEET_COOLDOWN_MS = 15000, MEET_DUR_MS = 45000, TASK_MAX_HP = 10;
 const STICKERS = ["SUS 👀","NOT ME ✋","CAP 🧢","CHECK CCTV 📹","WHO?! 🍵"];
 
+// ─── SINGLE SOURCE OF TRUTH: PIXEL-VERIFIED DOORS (2688x1512) ──
+const DOORS = [
+  {x:372,  y:560,  w:82,  h:85,  dir:'v'}, // Anatomy <-> Forensic
+  {x:590,  y:560,  w:108, h:120, dir:'v'}, // Anatomy <-> West Hall
+  {x:922,  y:545,  w:96,  h:120, dir:'v'}, // Electrical <-> West Hall
+  {x:1445, y:530,  w:120, h:120, dir:'v'}, // Lecture Hall <-> Common
+  {x:1998, y:525,  w:96,  h:130, dir:'v'}, // Library <-> East Hall
+  {x:525,  y:745,  w:80,  h:110, dir:'h'}, // Forensic <-> West Hall
+  {x:1165, y:745,  w:70,  h:105, dir:'h'}, // West Hall <-> Common
+  {x:912,  y:830,  w:110, h:120, dir:'v'}, // West Hall <-> Security
+  {x:580,  y:985,  w:110, h:80,  dir:'v'}, // West Hall <-> Emergency
+  {x:1445, y:1020, w:120, h:110, dir:'v'}, // Common <-> Dean's
+  {x:1790, y:745,  w:220, h:105, dir:'h'}, // Common <-> East Hall
+  {x:2095, y:710,  w:80,  h:115, dir:'h'}, // East Hall <-> Physiology
+  {x:1990, y:1085, w:120, h:80,  dir:'v'}, // East Hall <-> Pathology
+  {x:2330, y:895,  w:115, h:115, dir:'v'}, // Physiology <-> Surgery / OR
+  {x:760,  y:1230, w:65,  h:95,  dir:'h'}, // Emergency <-> Pharmacology
+  {x:1235, y:1230, w:70,  h:95,  dir:'h'}  // Pharmacology <-> Dean's
+];
+
+// Pixel-verified rooms & corridors + ALL DOORS auto-included
 const WALKABLES = [
-  {x:350,y:315,w:415,h:255}, {x:370,y:565,w:85,h:105},
-  {x:830,y:315,w:340,h:235}, {x:925,y:545,w:85,h:165},
-  {x:1235,y:285,w:535,h:225}, {x:1335,y:505,w:335,h:50}, {x:1455,y:545,w:95,h:100},
-  {x:1850,y:310,w:500,h:210}, {x:2000,y:515,w:90,h:130},
-  {x:145,y:670,w:385,h:290}, {x:525,y:665,w:170,h:75},
-  {x:605,y:665,w:85,h:425}, {x:925,y:665,w:95,h:145}, {x:605,y:735,w:600,h:80},
-  {x:810,y:955,w:260,h:115}, {x:860,y:810,w:80,h:155},
-  {x:1315,y:610,w:375,h:445}, {x:1235,y:675,w:535,h:315}, {x:1195,y:725,w:615,h:215},
-  {x:1800,y:735,w:290,h:80}, {x:1455,y:1050,w:95,h:105},
-  {x:2000,y:625,w:90,h:525}, {x:2080,y:705,w:105,h:80},
-  {x:350,y:1085,w:410,h:320}, {x:755,y:1215,w:60,h:85}, {x:810,y:1145,w:435,h:260},
-  {x:1240,y:1215,w:70,h:85}, {x:1305,y:1145,w:365,h:260},
-  {x:1720,y:1145,w:410,h:260},
-  {x:2180,y:650,w:370,h:235}, {x:2315,y:880,w:95,h:90}, {x:2180,y:965,w:370,h:300}
+  {x:332,  y:245,  w:448, h:330}, // Anatomy
+  {x:804,  y:245,  w:390, h:315}, // Electrical & O2
+  {x:1220, y:220,  w:575, h:330}, // Lecture Hall
+  {x:1825, y:245,  w:540, h:295}, // Central Medical Library
+  {x:125,  y:615,  w:415, h:375}, // Forensic Medicine
+  {x:580,  y:625,  w:120, h:420}, // West Hall vertical
+  {x:535,  y:745,  w:690, h:105}, // West Hall horizontal
+  {x:912,  y:620,  w:120, h:145}, // West Hall up to Electrical
+  {x:805,  y:925,  w:255, h:155}, // Security
+  {x:735,  y:925,  w:80,  h:80},  // Security vent access pocket
+  {x:1200, y:690,  w:615, h:255}, // Common Room horizontal
+  {x:1320, y:605,  w:375, h:430}, // Common Room vertical
+  {x:1990, y:590,  w:130, h:530}, // East Hall vertical
+  {x:2155, y:580,  w:410, h:330}, // Physiology & Simulation
+  {x:330,  y:1045, w:448, h:380}, // Emergency Medicine
+  {x:804,  y:1105, w:455, h:320}, // Pharmacology
+  {x:1280, y:1105, w:400, h:320}, // Dean's Office
+  {x:1702, y:1105, w:425, h:320}, // Pathology
+  {x:2155, y:980,  w:410, h:300}, // Surgery / OR
+  ...DOORS
 ];
 
 const ROOMS = [
-  {id:'common', name:'Common Room', x:1195,y:610,w:615,h:445, task:false, mapSpot:{x:1502,y:832}},
-  {id:'hall',   name:'Lecture Hall', x:1235,y:285,w:535,h:270, task:false},
-  {id:'dean',   name:"Dean's Office", x:1305,y:1145,w:365,h:260, task:false},
-  {id:'anat',   name:'Dept. of Anatomy', x:350,y:315,w:415,h:255, task:true, book:{x:600,y:385,label:'Cadaver Log'}},
-  {id:'elec',   name:'Electrical & O2', x:830,y:315,w:340,h:235, task:true, book:{x:990,y:380,label:'Fuse Manual'}},
-  {id:'lib',    name:'Central Library', x:1850,y:310,w:500,h:210, task:true, book:{x:2275,y:470,label:'Gossip Ledger'}},
-  {id:'fore',   name:'Forensic Medicine', x:145,y:670,w:385,h:290, task:true, book:{x:475,y:790,label:'Autopsy Diary'}},
-  {id:'sec',    name:'Security', x:810,y:955,w:260,h:115, task:true, book:{x:960,y:1010,label:'CCTV Notes'}},
-  {id:'phys',   name:'Physiology Lab', x:2180,y:650,w:370,h:235, task:true, book:{x:2420,y:725,label:'Pulse Chart'}},
-  {id:'emer',   name:'Emergency Medicine', x:350,y:1085,w:410,h:320, task:true, book:{x:520,y:1165,label:'Triage Pad'}},
-  {id:'phar',   name:'Pharmacology', x:810,y:1145,w:435,h:260, task:true, book:{x:960,y:1235,label:'Dose Book'}},
-  {id:'path',   name:'Pathology', x:1720,y:1145,w:410,h:260, task:true, book:{x:1915,y:1225,label:'Slide Index'}},
-  {id:'surg',   name:'Surgery / OR', x:2180,y:965,w:370,h:300, task:true, book:{x:2355,y:1150,label:'OR Checklist'}}
+  {id:'common', name:'Common Room', x:1200,y:605,w:615,h:430, task:false, mapSpot:{x:1505,y:815}},
+  {id:'hall',   name:'Lecture Hall', x:1220,y:220,w:575,h:330, task:false},
+  {id:'dean',   name:"Dean's Office", x:1280,y:1105,w:400,h:320, task:false},
+  {id:'anat',   name:'Dept. of Anatomy', x:332,y:245,w:448,h:330, task:true, book:{x:635,y:265,label:'Cadaver Log'}},
+  {id:'elec',   name:'Electrical & O2', x:804,y:245,w:390,h:315, task:true, book:{x:965,y:390,label:'Fuse Manual'}},
+  {id:'lib',    name:'Central Library', x:1825,y:245,w:540,h:295, task:true, book:{x:2295,y:455,label:'Gossip Ledger'}},
+  {id:'fore',   name:'Forensic Medicine', x:125,y:615,w:415,h:375, task:true, book:{x:495,y:700,label:'Autopsy Diary'}},
+  {id:'sec',    name:'Security', x:805,y:925,w:255,h:155, task:true, book:{x:965,y:995,label:'CCTV Notes'}},
+  {id:'phys',   name:'Physiology Lab', x:2155,y:580,w:410,h:330, task:true, book:{x:2455,y:635,label:'Pulse Chart'}},
+  {id:'emer',   name:'Emergency Medicine', x:330,y:1045,w:448,h:380, task:true, book:{x:545,y:1095,label:'Triage Pad'}},
+  {id:'phar',   name:'Pharmacology', x:804,y:1105,w:455,h:320, task:true, book:{x:925,y:1155,label:'Dose Book'}},
+  {id:'path',   name:'Pathology', x:1702,y:1105,w:425,h:320, task:true, book:{x:1945,y:1155,label:'Slide Index'}},
+  {id:'surg',   name:'Surgery / OR', x:2155,y:980,w:410,h:300, task:true, book:{x:2355,y:1135,label:'OR Checklist'}}
 ];
 const TASK_ROOMS = ROOMS.filter(r=>r.task);
 
+// Pixel-exact centers measured straight from assets/map.jpg
 const VENTS = [
-  {x:965, y:695, name:'Electrical Hall'},
-  {x:855, y:995, name:'Security'},
-  {x:475, y:705, name:'Forensic'},
-  {x:2045, y:935, name:'East Corridor'}
+  {x:954,  y:706, name:'Electrical Hall'},
+  {x:758,  y:963, name:'Security'},
+  {x:2104, y:687, name:'East Hall N'},
+  {x:2011, y:965, name:'East Hall S'}
 ];
 const CAMS = [
-  {name:'Common Room', x:1502, y:832},
-  {name:'Dept. of Anatomy', x:560, y:440},
-  {name:'Central Library', x:2100, y:420},
-  {name:'Emergency Medicine', x:560, y:1230},
-  {name:'Pathology', x:1920, y:1250},
-  {name:'East Corridor', x:2045, y:860}
+  {name:'Common Room', x:1505, y:815},
+  {name:'Dept. of Anatomy', x:560, y:410},
+  {name:'Central Library', x:2095, y:390},
+  {name:'Emergency Medicine', x:555, y:1230},
+  {name:'Pathology', x:1915, y:1260},
+  {name:'East Corridor', x:2050, y:850}
 ];
 
 const TASK_POOL = [
@@ -476,7 +484,6 @@ const TASK_POOL = [
   {q:"Best antidote to exam stress in Barpeta?", opts:["Cutting chai + gossip","3 more chapters","Staring at wall"], a:0}
 ];
 
-// ─── SESSION & STATE ──────────────────────────────────────────
 let savedSession = {};
 try{ savedSession = JSON.parse(localStorage.getItem('bmch_session') || '{}'); }catch(e){}
 const clientId = savedSession.clientId || ('u_' + Math.random().toString(36).slice(2,10));
@@ -491,7 +498,7 @@ if(savedSession.roomCode && savedSession.roomCode.length === 4){
 }
 
 let roomCode = null, roomRef = null, mySlot = null;
-let gameState = null, myPos = {x:1502,y:832}, facing = 1;
+let gameState = null, myPos = {x:1505,y:815}, facing = 1;
 let animPlayers = {}, dust = [], bookClouds = [], seenBookFx = {}, lastEjectTs = 0;
 let joy = {active:false, dx:0, dy:0, id:null};
 let muted = false, lastDarkState = false, lastBannerKey = '';
@@ -508,7 +515,6 @@ function getCfg(){
   };
 }
 
-// Images
 const mapImg = new Image(); mapImg.src = 'assets/map.jpg';
 const charImgs = {}, photoImgs = {};
 NAMES.forEach((n,i)=>{
@@ -517,7 +523,6 @@ NAMES.forEach((n,i)=>{
   im.onload = ()=>{ charImgs[i] = im; };
 });
 
-// ─── AUDIO ENGINE ─────────────────────────────────────────────
 let audioCtx = null;
 function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
 function tone(freq,dur,type='sine',vol=.12,delay=0){
@@ -598,7 +603,6 @@ function playEjectionAnim(ej){
   setTimeout(()=>{ card.classList.remove('open'); }, 3100);
 }
 
-// ─── COLLISION ────────────────────────────────────────────────
 function canWalk(x, y){
   for(let i=0;i<WALKABLES.length;i++){
     const r = WALKABLES[i];
@@ -613,12 +617,10 @@ function getRoomAt(x, y){
   return null;
 }
 
-// ─── NAVIGATION, LOBBY & SETTINGS ─────────────────────────────
 document.getElementById('btnPlay').onclick = ()=>{ sfx.click(); showScreen('scrInstr'); };
 document.getElementById('btnCloseInstr').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
 document.getElementById('btnMute').onclick = ()=>{ muted=!muted; document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; };
 
-// In-game Emoji Reactions
 document.querySelectorAll('.react-btn').forEach(btn=>{
   btn.onclick = ()=>{
     if(!roomRef || mySlot === null || gameState?.phase !== 'playing') return;
@@ -627,7 +629,6 @@ document.querySelectorAll('.react-btn').forEach(btn=>{
   };
 });
 
-// Lobby Sliders
 const sLights = document.getElementById('setLights'), sKill = document.getElementById('setKill'), sSpeed = document.getElementById('setSpeed');
 function syncSettingsToDb(){
   if(!roomRef || gameState?.hostId !== clientId) return;
@@ -644,7 +645,6 @@ function syncSettingsToDb(){
   syncSettingsToDb();
 }));
 
-// Stickers
 const stickerRow = document.getElementById('stickerRow');
 STICKERS.forEach(s=>{
   const b = document.createElement('button');
@@ -666,7 +666,6 @@ function connectRoom(code, isCreate){
     gameState = snap.val() || {phase:'lobby'};
     renderLobby();
 
-    // Sync settings sliders for all players
     const st = gameState.settings || {lightsCycle:10, killCooldown:12, walkSpeed:290};
     const isHost = gameState.hostId === clientId;
     sLights.value = st.lightsCycle; sKill.value = st.killCooldown; sSpeed.value = st.walkSpeed;
@@ -675,12 +674,10 @@ function connectRoom(code, isCreate){
     document.getElementById('valKill').textContent = st.killCooldown + 's';
     document.getElementById('valSpeed').textContent = st.walkSpeed;
 
-    // Ejection animation trigger
     if(gameState.eject && gameState.eject.ts && (Date.now() - gameState.eject.ts) < 5000){
       playEjectionAnim(gameState.eject);
     }
 
-    // Book floating clouds + Sabotage siren
     const fxMap = gameState.bookFx || {};
     Object.keys(fxMap).forEach(roomId=>{
       const fx = fxMap[roomId];
@@ -802,7 +799,7 @@ document.getElementById('btnStart').onclick = ()=>{
   const now = Date.now(), cfg = getCfg();
   killCooldownUntil = now + 5000;
   const upd = {
-    phase:'playing', impostorSlot:imp, tasks:{}, taskHp:{}, bookFx:{}, bodies:{}, chat:{}, votes:{}, killedThisDark:{}, stats:{}, eject:null,
+    phase:'playing', impostorSlot:imp, tasks:{}, taskHp:{}, bookFx:{}, bodies:{}, chat:{}, votes:{}, killedThisDark:{}, stats:null, eject:null,
     nextLightsAt: now + cfg.lightsMs, lightsOutEndsAt: 0, allClearAt: 0, meetingCooldownUntil: now + 8000, meetingEndsAt: 0,
     meetingReason:'', winnerMsg:'', winnerRole:''
   };
@@ -822,14 +819,13 @@ function revealRole(){
   document.getElementById('roleTitle').style.color = isImp ? '#ff4757' : '#2ecc71';
   document.getElementById('roleSub').textContent = isImp
     ? "Use Vents, erase signed books (10 swipes), and betray during Lights Out!"
-    : "Open the glowing medical logbooks, watch Security CCTV, and spot the Betrayer!";
+    : "Follow the glowing cyan doors, open medical logbooks, watch Security CCTV, and spot the Betrayer!";
   rc.classList.add('open');
   isImp ? sfx.dark() : sfx.good();
   burst(isImp?'😈':'💖', 6);
   setTimeout(()=>rc.classList.remove('open'), 2600);
 }
 
-// ─── JOYSTICK & CANVAS TAP ────────────────────────────────────
 const jz = document.getElementById('joyZone'), jk = document.getElementById('joyKnob');
 function setJoy(cx, cy){
   const r = jz.getBoundingClientRect();
@@ -846,7 +842,7 @@ function endJoy(){ joy.active=false; joy.dx=0; joy.dy=0; jk.style.transform='tra
 jz.addEventListener('touchend', endJoy); jz.addEventListener('touchcancel', endJoy);
 
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let camX = 1502, camY = 832;
+let camX = 1505, camY = 815;
 function resize(){ cv.width = window.innerWidth*devicePixelRatio; cv.height = window.innerHeight*devicePixelRatio; }
 window.addEventListener('resize', resize); resize();
 
@@ -866,13 +862,11 @@ cv.addEventListener('pointerdown', e=>{
   }
 });
 
-// ─── STATS HELPER ─────────────────────────────────────────────
 function incStat(slot, field){
   if(!roomRef || slot === null) return;
   roomRef.child(`stats/${slot}/${field}`).transaction(v => (v || 0) + 1);
 }
 
-// ─── MINI-TASKS & OPENABLE BOOK ───────────────────────────────
 function completeBookTask(room){
   sfx.good(); burst('📚', 5);
   document.getElementById('bookFeedback').style.color = '#059669';
@@ -1045,7 +1039,6 @@ document.getElementById('btnCloseBook').onclick = ()=>{ sfx.click(); activeBookR
 document.getElementById('btnTask').onclick = ()=>{ if(currentBookRoom) openTaskBook(currentBookRoom); };
 document.getElementById('btnSab').onclick = ()=>{ if(currentBookRoom) openSabotageBook(currentBookRoom); };
 
-// ─── VENTS, CCTV, MAP, REPORT, KILL & MEETING ──────────────────
 document.getElementById('btnVent').onclick = ()=>{
   if(mySlot !== gameState?.impostorSlot) return;
   let cur = 0, best = 9999;
@@ -1227,7 +1220,6 @@ function showGameOver(){
   document.getElementById('overTitle').style.color = win ? '#2ecc71' : '#ff4757';
   document.getElementById('overMsg').textContent = gameState.winnerMsg || '';
 
-  // Compute MVP Crown & Match Stats
   const stats = gameState.stats || {};
   const players = gameState.players || {};
   let topGossip = {n:'—', v:0}, menace = {n:'—', v:0}, drama = {n:'—', v:0};
@@ -1250,14 +1242,12 @@ function showGameOver(){
 }
 document.getElementById('btnAgain').onclick = ()=>{ sfx.click(); roomRef.update({phase:'lobby'}); showScreen('scrLobby'); };
 
-// ─── MAIN LOOP ────────────────────────────────────────────────
 let lastSync = 0, lastFrame = performance.now();
 function loop(now){
   const dt = Math.min(.05, (now - lastFrame)/1000);
   lastFrame = now;
   const ts = Date.now(), cfg = getCfg();
 
-  // Heartbeat & Host Failover
   if(roomRef && gameState && mySlot !== null && ts - lastBeat > 3000){
     lastBeat = ts;
     roomRef.child(`players/${mySlot}/lastBeat`).set(ts);
@@ -1393,6 +1383,27 @@ function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, update
   const players = gameState.players || {};
   const ts = Date.now();
 
+  // ── HIGHLIGHT ALL WORKING DOORS ──
+  const pulse = 0.22 + Math.sin(now / 320) * 0.12;
+  DOORS.forEach(d=>{
+    c.save();
+    c.fillStyle = `rgba(45, 212, 191, ${pulse.toFixed(3)})`;
+    c.strokeStyle = 'rgba(153, 246, 228, 0.85)';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.roundRect(d.x + 6, d.y + 6, d.w - 12, d.h - 12, 10);
+    c.fill();
+    c.stroke();
+
+    c.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    c.font = '900 18px sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
+    c.fillText(d.dir === 'v' ? '⇅' : '⇄', cx, cy);
+    c.restore();
+  });
+
   for(let i=dust.length-1;i>=0;i--){
     const p = dust[i];
     if(updateFx){ p.a -= dt*1.4; p.r += dt*12; if(p.a<=0){ dust.splice(i,1); continue; } }
@@ -1400,10 +1411,13 @@ function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, update
     c.beginPath(); c.arc(p.x,p.y,p.r,0,Math.PI*2); c.fill();
   }
 
+  // Pixel-aligned red vent rings for Betrayer
   if(isImp){
     VENTS.forEach(v=>{
-      c.save(); c.strokeStyle='rgba(255,71,87,.7)'; c.lineWidth=3;
-      c.beginPath(); c.arc(v.x, v.y, 24 + Math.sin(now/260)*3, 0, Math.PI*2); c.stroke();
+      c.save();
+      c.strokeStyle='rgba(255,71,87,.85)';
+      c.lineWidth=3.5;
+      c.beginPath(); c.arc(v.x, v.y, 26 + Math.sin(now/260)*3, 0, Math.PI*2); c.stroke();
       c.restore();
     });
   }
@@ -1491,12 +1505,10 @@ function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, update
     }
     c.restore();
 
-    // Name tag
     c.font='800 14px -apple-system,sans-serif'; c.textAlign='center';
     c.fillStyle='rgba(0,0,0,.6)'; c.fillText(p.alive?p.name:`${p.name} 👻`, 1, -66);
     c.fillStyle=slot===mySlot?'#ffd166':'#ffffff'; c.fillText(p.alive?p.name:`${p.name} 👻`, 0, -67);
 
-    // Floating live Emoji Reaction above head
     if(p.react && p.react.ts && (ts - p.react.ts) < 2200){
       const age = (ts - p.react.ts) / 2200;
       c.save();
@@ -1508,7 +1520,6 @@ function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, update
     c.restore();
   });
 
-  // Green / Red book text clouds
   for(let i=bookClouds.length-1;i>=0;i--){
     const cl = bookClouds[i];
     if(updateFx){ cl.life -= dt; cl.y -= dt*36; if(cl.life<=0){ bookClouds.splice(i,1); continue; } }
@@ -1548,6 +1559,13 @@ function drawLiveMap(){
   const mw = mc.width, mh = mc.height, sx = mw/WORLD_W, sy = mh/WORLD_H;
   mctx.clearRect(0,0,mw,mh);
   if(mapImg.complete) mctx.drawImage(mapImg, 0, 0, mw, mh);
+
+  // Highlight working doors on the live map too
+  mctx.fillStyle = 'rgba(45, 212, 191, 0.55)';
+  DOORS.forEach(d=>{
+    mctx.fillRect(d.x*sx, d.y*sy, Math.max(4, d.w*sx), Math.max(4, d.h*sy));
+  });
+
   const tasks = gameState.tasks || {};
   TASK_ROOMS.forEach(r=>{
     mctx.fillStyle = tasks[r.id] ? '#2ecc71' : '#ffd166';
