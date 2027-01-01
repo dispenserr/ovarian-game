@@ -425,6 +425,16 @@
   @media (prefers-reduced-motion:reduce){.eject-stars,#overEmoji,#roleEmoji,.chat-empty .big{animation:none}}
 
 </style>
+<link rel="preload" as="image" type="image/webp" href="characters/dipantar.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/tanmayee.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/punam.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/bramajani.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/jurina.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/jasmine.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/moskura.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/himakshi.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/harunar.webp" fetchpriority="high" />
+<link rel="preload" as="image" type="image/webp" href="characters/preeti.webp" fetchpriority="high" />
 </head>
 <body>
 
@@ -1127,11 +1137,11 @@ function getCfg(){
   };
 }
 
-const mapImg = new Image(); mapImg.src = 'assets/map.jpg';
+const mapImg = new Image(); window.addEventListener('load', ()=>{ setTimeout(()=>{ if(!mapImg.src) mapImg.src = 'assets/map.jpg'; }, 150); });
 const charImgs = {}, photoImgs = {};
 NAMES.forEach((n,i)=>{
   const im = new Image();
-  im.src = `characters/${n.toLowerCase()}.png`;
+  im.src = `characters/${n.toLowerCase()}.webp`;
   im.onload = ()=>{ charImgs[i] = im; };
 });
 
@@ -1175,7 +1185,7 @@ function burst(emoji, n=5){
   }
 }
 function avatarHtml(slot, name, photo){
-  if(charImgs[slot]) return `<img src="characters/${NAMES[slot].toLowerCase()}.png" alt="" />`;
+  if(NAMES[slot]) return `<img src="characters/${NAMES[slot].toLowerCase()}.webp" alt="" decoding="async" />`;
   if(photo) return `<img src="${photo}" alt="" />`;
   return `<span>${(name || NAMES[slot] || '?').slice(0,2).toUpperCase()}</span>`;
 }
@@ -1387,7 +1397,7 @@ function renderLobby(){
     div.className = 'slot' + (mine?' mine':(p?' taken':''));
     div.style.animationDelay = (slot * 45) + 'ms';
     let avHtml = `<span style="color:#fff">${name.slice(0,2).toUpperCase()}</span>`;
-    if(charImgs[slot]) avHtml = `<img src="characters/${name.toLowerCase()}.png" />`;
+    if(NAMES[slot]) avHtml = `<img src="characters/${name.toLowerCase()}.webp" decoding="async" />`;
     else if(p?.photo) avHtml = `<img src="${p.photo}" />`;
     div.innerHTML = `
       <div class="avatar-ring" style="background:${COLORS[slot]}">${avHtml}</div>
@@ -1936,7 +1946,7 @@ function openVoteModal(){
     b.disabled = !p.alive || !players[mySlot]?.alive;
 
     let avHtml = `<span>${(p.name || NAMES[s]).slice(0,2).toUpperCase()}</span>`;
-    if(charImgs[s]) avHtml = `<img src="characters/${NAMES[s].toLowerCase()}.png" />`;
+    if(NAMES[s]) avHtml = `<img src="characters/${NAMES[s].toLowerCase()}.webp" decoding="async" />`;
     else if(p.photo) avHtml = `<img src="${p.photo}" />`;
 
     const pipsHtml = votersForMe.map(vk=>{
@@ -2572,7 +2582,7 @@ requestAnimationFrame(loop);
     fig.style.setProperty('--dir', p < 5 ? -1 : 1);
     fig.style.zIndex = p < 5 ? p : 10 - p;
     if(p === susIdx) fig.className = 'sus';
-    fig.innerHTML = `<div class="w-bubble" aria-hidden="true"></div><div class="w-bob"><img src="characters/${nm.toLowerCase()}.png" alt="${nm}" draggable="false"></div><figcaption>${nm}</figcaption>`;
+    fig.innerHTML = `<div class="w-bubble" aria-hidden="true"></div><div class="w-bob"><img src="characters/${nm.toLowerCase()}.webp" alt="${nm}" draggable="false" fetchpriority="high" decoding="async"></div><figcaption>${nm}</figcaption>`;
     fig.onclick = ()=>{
       tone(620 + Math.random()*240, .12, 'triangle', .1);
       fig.classList.remove('jump'); void fig.offsetWidth; fig.classList.add('jump');
