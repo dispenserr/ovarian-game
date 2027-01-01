@@ -105,6 +105,9 @@
   .act-meet{background:linear-gradient(135deg,#7c3aed,#ec4899)}
   .act-stairs{background:linear-gradient(135deg,#0369a1,#38bdf8)}
   .act-portal{background:linear-gradient(135deg,#6d28d9,#c084fc)}
+  .act-lights{background:linear-gradient(135deg,#ca8a04,#facc15);color:#111}
+  .act-grab{background:linear-gradient(135deg,#334155,#94a3b8)}
+  .act-free{background:linear-gradient(135deg,#be123c,#fb7185)}
 
   /* Flashlight blackout badge (canvas renders the real radial cone beam!) */
   #blackout{position:fixed;top:max(90px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;pointer-events:none;align-items:center;gap:10px;background:rgba(10,12,22,.82);border:1.5px solid rgba(255,71,87,.75);border-radius:99px;padding:7px 16px;backdrop-filter:blur(6px)}
@@ -553,6 +556,7 @@
       <div class="set-row"><label>🔦 Lights Out</label><input type="range" id="setLights" min="6" max="25" value="10" /><span id="valLights">10s</span></div>
       <div class="set-row"><label>🔪 Kill Cooldown</label><input type="range" id="setKill" min="5" max="25" value="12" /><span id="valKill">12s</span></div>
       <div class="set-row"><label>🏃 Walk Speed</label><input type="range" id="setSpeed" min="200" max="400" step="10" value="290" /><span id="valSpeed">290</span></div>
+      <div class="set-row"><label>⏱ Match Timer</label><input type="range" id="setTime" min="2" max="20" step="1" value="10" /><span id="valTime">10m</span></div>
     </div>
     </details>
 
@@ -591,7 +595,7 @@
     </div>
     <div class="hud-pill lights-pill" id="lightsPill">
       <div>Lights Out in: <span id="lightsTimer">10s</span></div>
-      <div style="color:#e2e8f0;font-size:11px">Alive: <span id="aliveCount">0</span></div>
+      <div style="color:#e2e8f0;font-size:11px">Alive: <span id="aliveCount">0</span> · ⏱ <span id="matchTimer">10:00</span></div>
       <button class="mini-btn" id="btnMute" style="margin-top:5px">🔊</button>
     </div>
   </div>
@@ -606,6 +610,9 @@
   </div>
   <div class="act-stack">
     <button class="act-btn act-kill" id="btnKill">🔪 BETRAY</button>
+    <button class="act-btn act-lights" id="btnFixLights">💡 FIX LIGHTS</button>
+    <button class="act-btn act-grab" id="btnGrab">👻 GRAB LOYAL</button>
+    <button class="act-btn act-free" id="btnBreakFree">✋ BREAK FREE</button>
     <button class="act-btn act-stairs" id="btnStairs">🪜 STAIRS</button>
     <button class="act-btn act-portal" id="btnPortal">🌀 PORTAL</button>
     <button class="act-btn act-vent" id="btnVent">🕳️ VENT</button>
@@ -1113,6 +1120,27 @@ const ROOM_TASKS = {
 };
 
 // Shuffle-bag tracker per room (randomizes order & prevents repeats until all 7 are used)
+
+const ATTENDANCE_TASK = {
+  id: 71, type: 'attendance',
+  q: 'Give attendance for today’s clinics (exact present/absent count, Group -B, Semester - 9th sem):'
+};
+const DRUG_CHOICE_TASKS = [
+  {id:72, type:'mcq', q:'Drug of choice for Anaphylactic Shock?', opts:['IM Epinephrine (1:1000)','IV Ceftriaxone','Oral Cetirizine','IV Ranitidine'], a:0},
+  {id:73, type:'mcq', q:'Drug of choice for Acute Pulmonary Edema (fluid overload)?', opts:['IV Furosemide (Lasix)','Oral Metformin','IV Atropine','Oral Aspirin only'], a:0},
+  {id:74, type:'mcq', q:'First-line drug for Status Epilepticus?', opts:['IV Lorazepam','Oral Paracetamol','IM Adrenaline','Oral Phenytoin'], a:0},
+  {id:75, type:'mcq', q:'First-line antidote for Organophosphate poisoning?', opts:['Atropine (+ Pralidoxime)','Naloxone','Flumazenil','Vitamin K'], a:0},
+  {id:76, type:'mcq', q:'First-line vasopressor for Septic Shock?', opts:['Norepinephrine','Propranolol','Digoxin','Labetalol'], a:0},
+  {id:77, type:'mcq', q:'Drug of choice for Opioid overdose respiratory depression?', opts:['Naloxone','Atropine','Protamine sulfate','N-acetylcysteine'], a:0}
+];
+ROOM_TASKS.elec.push(ATTENDANCE_TASK, DRUG_CHOICE_TASKS[1], DRUG_CHOICE_TASKS[4]);
+ROOM_TASKS.emer.push(ATTENDANCE_TASK, DRUG_CHOICE_TASKS[0], DRUG_CHOICE_TASKS[2], DRUG_CHOICE_TASKS[3]);
+ROOM_TASKS.phar.push(DRUG_CHOICE_TASKS[0], DRUG_CHOICE_TASKS[1], DRUG_CHOICE_TASKS[3], DRUG_CHOICE_TASKS[5]);
+ROOM_TASKS.surg.push(DRUG_CHOICE_TASKS[4], DRUG_CHOICE_TASKS[5]);
+ROOM_TASKS.lib.push(ATTENDANCE_TASK, DRUG_CHOICE_TASKS[2]);
+ROOM_TASKS.anat.push(ATTENDANCE_TASK);
+ROOM_TASKS.phys.push(DRUG_CHOICE_TASKS[1]);
+
 const taskBags = {};
 function shuffle(arr){
   const a = arr.slice();
@@ -1163,7 +1191,8 @@ function getCfg(){
   return {
     lightsMs: (s.lightsCycle || 10) * 1000,
     killMs: (s.killCooldown || 12) * 1000,
-    speed: s.walkSpeed || 290
+    speed: s.walkSpeed || 290,
+    matchMs: (s.matchMins || 10) * 60000
   };
 }
 
@@ -1309,19 +1338,21 @@ document.querySelectorAll('.react-btn').forEach(btn=>{
   };
 });
 
-const sLights = document.getElementById('setLights'), sKill = document.getElementById('setKill'), sSpeed = document.getElementById('setSpeed');
+const sLights = document.getElementById('setLights'), sKill = document.getElementById('setKill'), sSpeed = document.getElementById('setSpeed'), sTime = document.getElementById('setTime');
 function syncSettingsToDb(){
   if(!roomRef || gameState?.hostId !== clientId) return;
   roomRef.child('settings').set({
     lightsCycle: Number(sLights.value),
     killCooldown: Number(sKill.value),
-    walkSpeed: Number(sSpeed.value)
+    walkSpeed: Number(sSpeed.value),
+    matchMins: Number(sTime.value)
   });
 }
-[sLights, sKill, sSpeed].forEach(el=>el.addEventListener('input', ()=>{
+[sLights, sKill, sSpeed, sTime].forEach(el=>el.addEventListener('input', ()=>{
   document.getElementById('valLights').textContent = sLights.value + 's';
   document.getElementById('valKill').textContent = sKill.value + 's';
   document.getElementById('valSpeed').textContent = sSpeed.value;
+  document.getElementById('valTime').textContent = sTime.value + 'm';
   syncSettingsToDb();
 }));
 
@@ -1339,20 +1370,22 @@ function connectRoom(code, isCreate){
   document.getElementById('lobbyCode').textContent = code;
   roomRef = db.ref('rooms/' + code);
   if(isCreate){
-    roomRef.set({phase:'lobby', hostId:clientId, createdAt:Date.now(), settings:{lightsCycle:10, killCooldown:12, walkSpeed:290}});
+    roomRef.set({phase:'lobby', hostId:clientId, createdAt:Date.now(), settings:{lightsCycle:10, killCooldown:12, walkSpeed:290, matchMins:10}});
   }
   roomRef.on('value', snap=>{
     const prevPhase = gameState?.phase;
     gameState = snap.val() || {phase:'lobby'};
     renderLobby();
 
-    const st = gameState.settings || {lightsCycle:10, killCooldown:12, walkSpeed:290};
+    const st = gameState.settings || {lightsCycle:10, killCooldown:12, walkSpeed:290, matchMins:10};
     const isHost = gameState.hostId === clientId;
     sLights.value = st.lightsCycle; sKill.value = st.killCooldown; sSpeed.value = st.walkSpeed;
     sLights.disabled = !isHost; sKill.disabled = !isHost; sSpeed.disabled = !isHost;
     document.getElementById('valLights').textContent = st.lightsCycle + 's';
     document.getElementById('valKill').textContent = st.killCooldown + 's';
     document.getElementById('valSpeed').textContent = st.walkSpeed;
+    sTime.value = st.matchMins || 10;
+    document.getElementById('valTime').textContent = (st.matchMins || 10) + 'm';
 
     if(gameState.eject && gameState.eject.ts && (Date.now() - gameState.eject.ts) < 5000){
       playEjectionAnim(gameState.eject);
@@ -1511,13 +1544,16 @@ document.getElementById('btnStart').onclick = ()=>{
   const upd = {
     phase:'playing', impostorSlot:imp, tasks:{}, taskHp:{}, bookFx:{}, bodies:{}, chat:{}, votes:{}, killedThisDark:{}, stats:null, eject:null,
     nextLightsAt: now + cfg.lightsMs, lightsOutEndsAt: 0, allClearAt: 0, meetingCooldownUntil: now + 8000, meetingEndsAt: 0,
-    meetingReason:'', winnerMsg:'', winnerRole:''
+    meetingReason:'', winnerMsg:'', winnerRole:'', matchEndsAt: now + cfg.matchMs
   };
   slots.forEach((s,i)=>{
     upd[`players/${s}/alive`] = true;
     upd[`players/${s}/x`] = 1030 + (i%5)*38;
     upd[`players/${s}/y`] = 540 + Math.floor(i/5)*110;
     upd[`players/${s}/floor`] = 0;
+    upd[`players/${s}/grabbedBy`] = null;
+    upd[`players/${s}/disconnectedAt`] = null;
+    upd[`players/${s}/lastSeen`] = now;
   });
   roomRef.update(upd);
 };
@@ -1651,6 +1687,51 @@ function openTaskBook(room){
     area.appendChild(st);
   }
 
+  if(task.type === 'attendance'){
+    const presentCount = Object.keys(gameState?.players || {}).length;
+    const absentCount = Math.max(0, 10 - presentCount);
+    area.innerHTML = `
+      <div style="display:grid;gap:8px;text-align:left;font-size:13px">
+        <label style="font-weight:800;color:#475569">Presentees (playing now):
+          <input id="attPres" type="number" min="0" max="10" placeholder="Enter count" style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px;margin-top:3px" />
+        </label>
+        <label style="font-weight:800;color:#475569">Absentees (10 − present):
+          <input id="attAbs" type="number" min="0" max="10" placeholder="Enter count" style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px;margin-top:3px" />
+        </label>
+        <label style="font-weight:800;color:#475569">Group:
+          <select id="attGrp" style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px;margin-top:3px">
+            <option value="">Select Group...</option>
+            <option value="Group -A">Group -A</option>
+            <option value="Group -B">Group -B</option>
+            <option value="Group -C">Group -C</option>
+            <option value="Group -D">Group -D</option>
+          </select>
+        </label>
+        <label style="font-weight:800;color:#475569">Semester:
+          <select id="attSem" style="width:100%;padding:9px;border-radius:10px;border:1px solid #cbd5e1;font-size:15px;margin-top:3px">
+            <option value="">Select Semester...</option>
+            <option value="5th sem">5th sem</option>
+            <option value="7th sem">7th sem</option>
+            <option value="9th sem">9th sem</option>
+          </select>
+        </label>
+        <button id="attSubmit" class="book-opt" style="background:#0f766e;color:#fff;text-align:center;font-weight:900;margin-top:4px">SUBMIT ATTENDANCE ✓</button>
+      </div>`;
+    document.getElementById('attSubmit').onclick = ()=>{
+      const pVal = Number(document.getElementById('attPres').value);
+      const aVal = Number(document.getElementById('attAbs').value);
+      const gVal = document.getElementById('attGrp').value;
+      const sVal = document.getElementById('attSem').value;
+      if(pVal === presentCount && aVal === absentCount && gVal === 'Group -B' && sVal === '9th sem'){
+        completeBookTask(room);
+      } else {
+        sfx.bad();
+        document.getElementById('bookFeedback').style.color = '#dc2626';
+        document.getElementById('bookFeedback').textContent = `Check again! Hint: ${presentCount} playing, Group -B, 9th sem.`;
+      }
+    };
+    return;
+  }
   if(task.type === 'mcq'){
     const opts = shuffle(task.opts.map((txt, idx) => ({txt, ok: idx === task.a})));
     opts.forEach(o=>{
@@ -1904,6 +1985,78 @@ document.getElementById('btnKill').onclick = ()=>{
   roomRef.child(`bodies/${target}`).set({x:tp.x, y:tp.y, floor:tp.floor||0, name:tp.name, color:tp.color});
   checkBetrayerWin();
 };
+
+let ghostGrabSlot = null, lastGrabBanner = 0, lastHeartbeat = 0;
+function findGrabTarget(){
+  const players = gameState?.players || {};
+  let best = null, bd = 115;
+  Object.keys(players).forEach(k=>{
+    const s = Number(k), p = players[s];
+    if(s===mySlot || !p.alive || s===gameState.impostorSlot || (p.floor||0)!==myFloor) return;
+    const d = Math.hypot(p.x - myPos.x, p.y - myPos.y);
+    if(d < bd){ bd = d; best = s; }
+  });
+  return best;
+}
+function nearestWalkableOnFloor(x, y, fl){
+  if(canWalk(x, y, fl)) return {x, y};
+  for(let r=12;r<=160;r+=12){
+    for(let a=0;a<12;a++){
+      const nx = x + Math.cos(a*Math.PI/6)*r;
+      const ny = y + Math.sin(a*Math.PI/6)*r;
+      if(canWalk(nx, ny, fl)) return {x:nx, y:ny};
+    }
+  }
+  return {x:1108, y:596};
+}
+
+document.getElementById('btnFixLights').onclick = ()=>{
+  if(!roomRef || !gameState) return;
+  sfx.good(); burst('⚡', 5);
+  roomRef.update({lightsOutEndsAt: 0, nextLightsAt: Date.now() + getCfg().lightsMs, allClearAt: Date.now() + 2600});
+  showBanner('⚡ Lights restored from Electrical & Security!', 2200);
+};
+
+document.getElementById('btnGrab').onclick = ()=>{
+  if(!roomRef || mySlot === null || !gameState) return;
+  if(ghostGrabSlot !== null){
+    const target = ghostGrabSlot;
+    const safe = nearestWalkableOnFloor(myPos.x, myPos.y, myFloor);
+    roomRef.child(`players/${target}`).update({grabbedBy: null, x: Math.round(safe.x), y: Math.round(safe.y), floor: myFloor});
+    ghostGrabSlot = null;
+    sfx.click();
+    showBanner('👻 Dropped loyal member!', 1400);
+  } else {
+    const t = findGrabTarget();
+    if(t === null) return;
+    ghostGrabSlot = t;
+    roomRef.child(`players/${t}`).update({grabbedBy: mySlot});
+    sfx.vent();
+    showBanner(`👻 Carrying ${gameState.players[t].name}!`, 1600);
+  }
+};
+
+document.getElementById('btnBreakFree').onclick = ()=>{
+  if(!roomRef || mySlot === null) return;
+  const safe = nearestWalkableOnFloor(myPos.x, myPos.y, myFloor);
+  myPos.x = safe.x; myPos.y = safe.y;
+  roomRef.child(`players/${mySlot}`).update({grabbedBy: null, x: Math.round(safe.x), y: Math.round(safe.y), floor: myFloor});
+  sfx.click();
+  showBanner('✋ You broke free from the spirit!', 1500);
+};
+
+let _discHookedKey = '';
+function ensureDisconnectHook(){
+  if(!roomRef || mySlot === null || !roomCode) return;
+  const key = `${roomCode}_${mySlot}`;
+  if(_discHookedKey === key) return;
+  _discHookedKey = key;
+  const pRef = roomRef.child(`players/${mySlot}`);
+  pRef.child('disconnectedAt').onDisconnect().set(firebase.database.ServerValue.TIMESTAMP);
+  pRef.child('disconnectedAt').set(null);
+  pRef.child('lastSeen').set(Date.now());
+}
+
 function findKillTarget(){
   if(!gameState || mySlot !== gameState.impostorSlot) return null;
   const players = gameState.players || {};
@@ -2287,6 +2440,56 @@ function loop(now){
     document.getElementById('aliveCount').textContent = Object.values(players).filter(p=>p.alive).length;
 
     let nearTaskBook = null, nearSabBook = null;
+    ensureDisconnectHook();
+    if(ts - lastHeartbeat > 2500 && roomRef && mySlot !== null){
+      lastHeartbeat = ts;
+      roomRef.child(`players/${mySlot}`).update({lastSeen: ts, disconnectedAt: null});
+    }
+    if(gameState.hostId === clientId && gameState.phase === 'playing'){
+      const mEnds = gameState.matchEndsAt || 0;
+      if(mEnds > 0 && ts >= mEnds){
+        roomRef.update({phase:'gameover', winnerRole:'betrayer', winnerMsg:"Time's up! Tasks weren't finished in time!"});
+      }
+      const impP = players[gameState.impostorSlot];
+      if(impP && impP.alive){
+        const discAt = impP.disconnectedAt || 0;
+        const stale = (ts - (impP.lastSeen || ts)) > 10000;
+        if((discAt && (ts - discAt) >= 10000) || (discAt && stale)){
+          roomRef.update({phase:'gameover', winnerRole:'loyal', winnerMsg:'The Ovarian Betrayer disconnected for 10s — Loyals win!'});
+        }
+      }
+    }
+    const mRem = Math.max(0, Math.ceil(((gameState.matchEndsAt||ts) - ts)/1000));
+    const mm = String(Math.floor(mRem/60)).padStart(2,'0'), ss = String(mRem%60).padStart(2,'0');
+    const mtEl = document.getElementById('matchTimer');
+    if(mtEl){ mtEl.textContent = `${mm}:${ss}`; mtEl.style.color = mRem <= 60 ? '#ff6b81' : '#e2e8f0'; }
+
+    const myGrabber = me?.grabbedBy;
+    const isGrabbed = !isGhost && typeof myGrabber === 'number' && players[myGrabber];
+    if(isGrabbed){
+      const gp = players[myGrabber];
+      myPos.x = gp.x; myPos.y = gp.y; myFloor = gp.floor || 0;
+      if(ts - lastGrabBanner > 3500){
+        lastGrabBanner = ts;
+        showBanner('👻 A loyal spirit has grabbed you.', 2800);
+      }
+    }
+    if(isGhost && ghostGrabSlot !== null){
+      const carried = players[ghostGrabSlot];
+      if(!carried || !carried.alive || carried.grabbedBy !== mySlot){
+        ghostGrabSlot = null;
+      } else if(ts - lastSync > 120){
+        roomRef.child(`players/${ghostGrabSlot}`).update({x:Math.round(myPos.x), y:Math.round(myPos.y), floor:myFloor});
+      }
+    }
+
+    const fixBtn = document.getElementById('btnFixLights');
+    fixBtn.classList.toggle('show', isDark && !isGhost && myFloor===0 && room?.id==='sec');
+    const grabBtn = document.getElementById('btnGrab');
+    grabBtn.classList.toggle('show', isGhost && (ghostGrabSlot !== null || findGrabTarget() !== null));
+    grabBtn.textContent = ghostGrabSlot !== null ? '👻 DROP LOYAL' : '👻 GRAB LOYAL';
+    document.getElementById('btnBreakFree').classList.toggle('show', !!isGrabbed);
+
     if(room && room.task && !isGhost){
       const d = Math.hypot(myPos.x - room.book.x, myPos.y - room.book.y);
       if(d < 110){
@@ -2778,7 +2981,23 @@ function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, update
     const f = slot===mySlot ? facing : (p.facing||1);
 
     c.save(); c.translate(px, py);
-    if(!p.alive) c.globalAlpha = .45;
+    if(!p.alive){
+      c.save();
+      const drift = Math.sin(now/180 + slot) * 7;
+      const gGrad = c.createLinearGradient(0, -10, -f*36 + drift, 26);
+      gGrad.addColorStop(0, 'rgba(186,230,253,0.58)');
+      gGrad.addColorStop(0.55, 'rgba(148,163,184,0.28)');
+      gGrad.addColorStop(1, 'rgba(148,163,184,0)');
+      c.fillStyle = gGrad;
+      c.beginPath();
+      c.moveTo(-f*6, -12 - bob);
+      c.quadraticCurveTo(-f*22 + drift*0.6, 4 - bob, -f*44 + drift, 20 - bob);
+      c.quadraticCurveTo(-f*20 + drift*0.3, 24 - bob, f*8, 12 - bob);
+      c.closePath();
+      c.fill();
+      c.restore();
+      c.globalAlpha = .52;
+    }
     c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(0,14,22,8,0,0,Math.PI*2); c.fill();
 
     c.save(); c.translate(0,-bob); c.rotate(tilt); c.scale(f,1);
