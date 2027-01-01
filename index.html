@@ -10,13 +10,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
-  :root{
-    --bg:#0d1321; --card:rgba(15,23,42,.92); --line:rgba(255,255,255,.16);
-    --pink:#ff4d94; --gold:#ffd166; --green:#2ecc71; --red:#ff4757; --blue:#38bdf8;
-    --paper:#fff8e8; --paper2:#f6ebd2; --ink:#2d2219; --leather:#6d2837;
-  }
+  :root{--bg:#0d1321;--card:rgba(15,23,42,.92);--line:rgba(255,255,255,.16);--pink:#ff4d94;--gold:#ffd166;--green:#2ecc71;--red:#ff4757;--blue:#38bdf8;--paper:#fff8e8;--paper2:#f6ebd2;--ink:#2d2219;--leather:#6d2837}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;touch-action:manipulation}
   input{-webkit-user-select:text;user-select:text}
   .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:20;background-size:cover;background-position:center;transition:opacity .3s ease}
   .screen.active{display:flex;animation:fadeIn .35s ease}
@@ -54,20 +50,17 @@
   .slot .nm{font-weight:800;font-size:13px}
   .slot .st{font-size:10px;color:#cbd5e1}
   .mini-btn{padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:#fff;font-size:11px;font-weight:700}
-
   .settings-box{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0 10px;font-size:12px}
   .set-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
   .set-row:last-child{margin-bottom:0}
   .set-row label{font-weight:700;color:#e2e8f0;min-width:112px}
   .set-row input[type=range]{flex:1}
   .set-row span{font-weight:900;color:var(--gold);min-width:38px;text-align:right}
-
   .mvp-box{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:16px;padding:12px;margin:12px 0 16px;text-align:left;font-size:13px}
   .mvp-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.12)}
   .mvp-row:last-child{border-bottom:none}
   .mvp-row .lbl{font-weight:800;color:var(--gold)}
   .mvp-row .val{font-weight:800;color:#fff}
-
   #gameWrap{position:fixed;inset:0;display:none;background:#101828;overflow:hidden}
   #gameWrap.active{display:block}
   #sirenFx{position:fixed;inset:0;pointer-events:none;z-index:7;display:none}
@@ -79,10 +72,8 @@
   .task-fill{height:100%;width:0%;background:linear-gradient(90deg,#2ecc71,#ffd166);transition:width .35s ease}
   .lights-pill{color:var(--gold);font-weight:800;text-align:right}
   .lights-pill.dark{color:#ff6b81;animation:pulseBtn .6s infinite}
-
   .banner{position:fixed;top:86px;left:50%;transform:translateX(-50%);z-index:12;background:rgba(10,15,28,.92);border:2px solid var(--gold);border-radius:16px;padding:10px 18px;font-weight:800;font-size:15px;text-align:center;max-width:86vw;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;animation:popIn .25s ease}
   .banner.show{display:block}
-
   #joyZone{position:fixed;left:18px;bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);z-index:9;touch-action:none}
   #joyKnob{position:absolute;left:50%;top:50%;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.88);transform:translate(-50%,-50%);box-shadow:0 6px 16px rgba(0,0,0,.4)}
   #reactBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:9}
@@ -100,67 +91,74 @@
   .act-rep{background:linear-gradient(135deg,#ea580c,#fb923c)}
   .act-kill{background:linear-gradient(135deg,#b91c1c,#ff4757)}
   .act-meet{background:linear-gradient(135deg,#7c3aed,#ec4899)}
-
-  #blackout{position:fixed;inset:0;background:#000;z-index:6;display:none;pointer-events:none;align-items:center;justify-content:center;flex-direction:column;text-align:center}
-  #blackout.on{display:flex}
-  #blackout .txt{font-size:26px;font-weight:900;color:#ff4757;text-shadow:0 0 22px #ff4757;animation:pulseBtn .5s infinite}
-
+  #blackout{position:fixed;top:max(90px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:7;display:none;pointer-events:none;align-items:center;gap:10px;background:rgba(10,12,22,.82);border:1.5px solid rgba(255,71,87,.75);border-radius:99px;padding:7px 16px;backdrop-filter:blur(6px)}
+  #blackout.on{display:flex;animation:popIn .2s ease}
+  #blackout .txt{font-size:13px;font-weight:900;color:#ff6b81;text-shadow:0 0 12px rgba(255,71,87,.7);animation:pulseBtn .55s infinite}
+  #blackoutSec{font-size:13px;color:#ffd166;font-weight:900}
   #ejectCard{position:fixed;inset:0;z-index:32;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at center,#111827,#030712);overflow:hidden;text-align:center;padding:24px}
   #ejectCard.open{display:flex;animation:fadeIn .25s ease}
   .eject-stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px),radial-gradient(#ffd166 1px,transparent 1px);background-size:60px 60px,95px 95px;background-position:0 0,25px 35px;opacity:.55}
   .eject-flyer{position:absolute;left:0;top:40%;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;border:4px solid #fff;box-shadow:0 0 30px rgba(255,255,255,.4);overflow:hidden;animation:ejectFly 2.9s linear forwards}
   .eject-flyer img{width:100%;height:100%;object-fit:cover}
   #ejectVerdict{position:relative;z-index:2;font-size:24px;font-weight:900;max-width:340px;line-height:1.35;margin-top:90px;text-shadow:0 4px 18px #000}
-
   .burst{position:fixed;z-index:30;font-size:32px;pointer-events:none;animation:floatUp 1.1s ease-out forwards}
-  .modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.82);z-index:25;display:none;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(6px)}
+  .modal-bg{position:fixed;inset:0;background:rgba(4,7,15,.82);z-index:25;display:none;align-items:center;justify-content:center;padding:12px;backdrop-filter:blur(6px)}
   .modal-bg.open{display:flex;animation:fadeIn .22s ease}
-
-  .book-scene{perspective:1300px;width:100%;max-width:410px}
-  .book-wrap{position:relative;width:100%;min-height:330px;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.75);transform-style:preserve-3d}
-  .book-pages{background:linear-gradient(90deg,var(--paper2) 0%,var(--paper) 12%,var(--paper) 88%,var(--paper2) 100%);color:var(--ink);border:4px solid var(--leather);border-radius:16px;padding:18px 18px 16px;position:relative;box-shadow:inset 0 0 22px rgba(109,40,55,.18)}
-  .book-pages::before{content:"";position:absolute;top:0;bottom:0;left:14px;width:3px;background:rgba(109,40,55,.18)}
+  .book-scene{perspective:1300px;width:100%;max-width:420px}
+  .book-wrap{position:relative;width:100%;min-height:340px;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.75);transform-style:preserve-3d}
+  .book-pages{background:linear-gradient(90deg,var(--paper2) 0%,var(--paper) 12%,var(--paper) 88%,var(--paper2) 100%);color:var(--ink);border:4px solid var(--leather);border-radius:16px;padding:14px 14px 14px 18px;position:relative;max-height:84vh;overflow-y:auto;box-shadow:inset 0 0 22px rgba(109,40,55,.18)}
+  .book-pages::before{content:"";position:absolute;top:0;bottom:0;left:10px;width:3px;background:rgba(109,40,55,.18)}
   .book-cover{position:absolute;inset:0;z-index:3;background:linear-gradient(135deg,#7f1d1d,#4c1222);border:4px solid #d4a373;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff7e6;transform-origin:left center;transition:transform .68s cubic-bezier(.22,.8,.28,1.02),opacity .25s ease .45s;backface-visibility:hidden;box-shadow:inset 12px 0 24px rgba(0,0,0,.35)}
   .book-cover .seal{font-size:48px;margin-bottom:10px}
   .book-cover h2{margin:0;font-size:22px;letter-spacing:.5px}
   .book-cover p{margin:8px 0 0;font-size:13px;opacity:.85}
   .book-wrap.opening .book-cover{transform:rotateY(-165deg);opacity:0;pointer-events:none}
-  .book-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed rgba(109,40,55,.28);padding-bottom:8px;margin-bottom:12px}
-  .book-hdr .broom{font-size:12px;font-weight:900;color:var(--leather);text-transform:uppercase;letter-spacing:.6px}
-  .book-q{font-size:17px;font-weight:800;line-height:1.35;margin-bottom:14px}
-  .book-opt{width:100%;text-align:left;padding:12px 14px;margin-bottom:9px;border-radius:12px;border:2px solid #d6c5a3;background:#fffdf7;color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;transition:transform .1s,background .15s}
+  .book-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px dashed rgba(109,40,55,.28);padding-bottom:7px;margin-bottom:10px}
+  .book-hdr .broom{font-size:11px;font-weight:900;color:var(--leather);text-transform:uppercase;letter-spacing:.5px}
+  .book-q{font-size:16px;font-weight:800;line-height:1.3;margin-bottom:10px}
+  .book-opt{width:100%;text-align:left;padding:11px 13px;margin-bottom:8px;border-radius:12px;border:2px solid #d6c5a3;background:#fffdf7;color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;transition:transform .1s,background .15s}
   .book-opt:active{transform:scale(.97)}
   .book-opt.good{background:#d1fae5;border-color:#059669;color:#065f46}
   .book-opt.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
   .book-close{border:none;background:rgba(109,40,55,.12);color:var(--leather);border-radius:99px;padding:4px 10px;font-weight:900;font-size:13px}
-
-  .sw-row{display:flex;gap:10px;justify-content:center;margin:14px 0}
-  .sw-btn{flex:1;padding:22px 8px;border-radius:14px;border:3px solid #991b1b;background:#fee2e2;color:#991b1b;font-weight:900;font-size:15px}
-  .sw-btn.on{border-color:#059669;background:#d1fae5;color:#065f46}
-  .scrub-bar{height:12px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin:10px 0}
-  .scrub-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#10b981);transition:width .15s}
-  .syr-track{position:relative;margin:18px 0 10px;padding:8px;background:#e2e8f0;border-radius:12px}
-  .syr-zone{position:absolute;top:0;bottom:0;left:70%;width:20%;background:rgba(16,185,129,.35);border-left:2px dashed #059669;border-right:2px dashed #059669;pointer-events:none}
-
+  .svg-stage{background:#0f172a;border:2px solid #9c8669;border-radius:12px;padding:8px;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+  .svg-stage svg{width:100%;max-height:128px;display:block}
+  .svg-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}
+  .svg-card{border:2px solid #d6c5a3;border-radius:12px;background:#fffdf7;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:transform .1s,background .15s}
+  .svg-card:active{transform:scale(.95)}
+  .svg-card.good{background:#d1fae5;border-color:#059669}
+  .svg-card.bad{background:#fee2e2;border-color:#dc2626}
+  .svg-card svg{width:100%;height:68px;display:block}
+  .svg-card span{font-size:12px;font-weight:800;color:var(--ink);text-align:center}
+  .match-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .match-col{display:flex;flex-direction:column;gap:6px}
+  .match-btn{padding:9px 8px;border-radius:10px;border:2px solid #d6c5a3;background:#fffdf7;color:var(--ink);font-size:12px;font-weight:800;text-align:center;min-height:40px;cursor:pointer;line-height:1.2}
+  .match-btn.sel{background:#fef3c7;border-color:#d97706;color:#92400e;transform:scale(1.02)}
+  .match-btn.done{background:#d1fae5;border-color:#059669;color:#065f46;opacity:.65}
+  .match-btn.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .order-picked{font-size:12px;font-weight:800;color:#6d2837;background:#f5e6c8;border-radius:10px;padding:7px 9px;margin-bottom:8px;min-height:32px}
+  .order-list{display:flex;flex-direction:column;gap:7px}
+  .order-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:11px;border:2px solid #d6c5a3;background:#fffdf7;color:var(--ink);font-size:13px;font-weight:800;cursor:pointer}
+  .order-item.done{background:#d1fae5;border-color:#059669;color:#065f46;opacity:.7}
+  .order-item.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+  .order-num{background:#6d2837;color:#fff;border-radius:99px;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;margin-left:8px;flex-shrink:0}
+  .speed-readout{text-align:center;font-size:24px;font-weight:900;color:#0f766e;margin:6px 0 8px}
   .sab-hp-bar{height:14px;background:#e5e7eb;border-radius:99px;overflow:hidden;border:2px solid #991b1b;margin:10px 0 12px}
   .sab-hp-fill{height:100%;background:linear-gradient(90deg,#ef4444,#22c55e);transition:width .2s ease}
   .sab-pad{position:relative;height:96px;border:2px dashed #b91c1c;border-radius:14px;background:#fff3f3;display:flex;align-items:center;justify-content:center;flex-direction:column;margin-bottom:12px;touch-action:none;overflow:hidden}
   .sab-pad .sig{font-family:Georgia,serif;font-style:italic;font-size:20px;font-weight:700;color:#065f46;transition:opacity .2s}
   .sab-pad .hint{font-size:11px;color:#991b1b;font-weight:700;margin-top:4px}
-
   #roleCard{position:fixed;inset:0;z-index:28;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,8,18,.94);text-align:center;padding:24px}
   #roleCard.open{display:flex;animation:fadeIn .3s ease}
   #roleTitle{font-size:34px;font-weight:900;margin:10px 0;animation:popIn .5s ease}
-
   #mapModalCanvas,#cctvCanvas{width:100%;border-radius:14px;border:2px solid var(--line);background:#0f172a;display:block}
-
   .chat-box{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
   .chat-msgs{height:110px;overflow-y:auto;background:rgba(0,0,0,.38);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:5px;margin-bottom:6px;font-size:13px}
   .chat-msg{line-height:1.35;word-wrap:break-word}
   .stickers{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px}
   .stk{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800}
   .chat-form{display:flex;gap:8px}
-  .chat-input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.5);color:#fff;font-size:14px;outline:none}
+  .chat-input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.5);color:#fff;font-size:16px;outline:none}
   .chat-send{padding:10px 14px;border:none;border-radius:12px;background:var(--pink);color:#fff;font-weight:800;font-size:14px}
 </style>
 </head>
@@ -184,9 +182,9 @@
     <h2 style="margin:0 0 10px;color:var(--gold)">📜 Rules of the Ward</h2>
     <ul class="rules">
       <li><b>9 Loyal Ovarian Members</b> vs <b>1 Ovarian Betrayer</b>.</li>
-      <li><b>Loyal Members</b> open unsigned Logbooks 📖 to finish MCQs &amp; mini-tasks.</li>
-      <li>The <b>Betrayer</b> uses <b>Vents 🕳️</b>, sabotages signed books with an <b>Eraser 🧽</b> (10 swipes, <code>-1 HP</code> each), and betrays during Lights Out.</li>
-      <li>Follow the <b>glowing cyan door markers</b> to move between rooms! Check <b>CCTV 📹</b> in Security, report spilled-chai bodies (<b>REPORT 📣</b>), react with floating emojis, or press <b>MEETING</b> for dramatic ejections &amp; live chat!</li>
+      <li><b>Loyal Members</b> open unsigned Logbooks 📖 for randomized medical mini-tasks (70 total across 10 departments).</li>
+      <li>The <b>Betrayer</b> uses <b>Vents 🕳️</b>, sabotages signed books with an <b>Eraser 🧽</b> (10 swipes, <code>-1 HP</code> each), and betrays during <b>Lights Out</b>.</li>
+      <li>During <b>Lights Out</b>, use your <b>flashlight beam 🔦</b> to navigate the dark corridors and follow the <b>glowing cyan door markers</b>!</li>
     </ul>
     <button class="btn btn-green" id="btnCloseInstr">CLOSE INSTRUCTIONS</button>
   </div>
@@ -214,13 +212,11 @@
     </div>
     <p style="margin:2px 0 0;font-size:11px;color:#cbd5e1">Tap your name to claim yourself</p>
     <div class="lobby-grid" id="lobbyGrid"></div>
-
     <div class="settings-box">
       <div class="set-row"><label>🔦 Lights Out</label><input type="range" id="setLights" min="6" max="25" value="10" /><span id="valLights">10s</span></div>
       <div class="set-row"><label>🔪 Kill Cooldown</label><input type="range" id="setKill" min="5" max="25" value="12" /><span id="valKill">12s</span></div>
       <div class="set-row"><label>🏃 Walk Speed</label><input type="range" id="setSpeed" min="200" max="400" step="10" value="290" /><span id="valSpeed">290</span></div>
     </div>
-
     <button class="btn btn-green" id="btnStart">START GAME</button>
   </div>
 </div>
@@ -239,11 +235,7 @@
 <div id="gameWrap">
   <canvas id="cv"></canvas>
   <div id="sirenFx"></div>
-  <div id="blackout">
-    <div class="txt">LIGHTS OUT!! 🔦</div>
-    <div id="blackoutSec" style="margin-top:8px;font-size:18px;color:#ffd166;font-weight:800">5s</div>
-  </div>
-
+  <div id="blackout"><span class="txt">🔦 LIGHTS OUT</span><span id="blackoutSec">5s</span></div>
   <div class="hud-top">
     <div class="hud-pill">
       <div><b id="hudName">---</b> · <span id="hudRole" style="font-weight:800">---</span></div>
@@ -257,9 +249,7 @@
       <button class="mini-btn" id="btnMute" style="margin-top:5px">🔊</button>
     </div>
   </div>
-
   <div class="banner" id="banner"></div>
-
   <div id="joyZone"><div id="joyKnob"></div></div>
   <div id="reactBar">
     <button class="react-btn" data-em="😂">😂</button>
@@ -298,12 +288,10 @@
           <span class="broom" id="bookRoom">DEPT. LOGBOOK</span>
           <button class="book-close" id="btnCloseBook">✕</button>
         </div>
-
         <div id="loyalBookBody">
           <div class="book-q" id="bookQ">Loading task...</div>
           <div id="bookInteractive"></div>
         </div>
-
         <div id="sabBookBody" style="display:none">
           <div class="book-q" style="color:#991b1b;margin-bottom:6px">🧽 Erase the Certified Signature!</div>
           <div style="font-size:13px;font-weight:800;color:#7f1d1d">Task HP: <span id="sabHpTxt">10</span> / 10 HP</div>
@@ -314,7 +302,6 @@
           </div>
           <button class="btn btn-red" id="btnEraseTap">🧽 USE ERASER (-1 HP)</button>
         </div>
-
         <div id="bookFeedback" style="font-size:13px;font-weight:800;min-height:18px;text-align:center;margin-top:8px"></div>
       </div>
       <div class="book-cover">
@@ -357,7 +344,6 @@
     <p id="voteReason" style="margin:0 0 8px;text-align:center;font-size:12px;color:#ffd166"></p>
     <div id="voteList" style="display:grid;grid-template-columns:repeat(2,1fr);gap:7px;max-height:26vh;overflow:auto"></div>
     <button class="btn btn-dark" id="btnSkip" style="margin-top:8px;padding:10px;font-size:14px">SKIP VOTE</button>
-
     <div class="chat-box">
       <div style="font-size:12px;font-weight:800;color:#cbd5e1;margin-bottom:4px">💬 Gossip Chat</div>
       <div class="chat-msgs" id="chatMsgs"></div>
@@ -392,104 +378,197 @@ const COLORS = ["#ff4757","#3b82f6","#2ecc71","#f59e0b","#a855f7","#ec4899","#14
 const LIGHTS_DUR_MS = 5000, MEET_COOLDOWN_MS = 15000, MEET_DUR_MS = 45000, TASK_MAX_HP = 10;
 const STICKERS = ["SUS 👀","NOT ME ✋","CAP 🧢","CHECK CCTV 📹","WHO?! 🍵"];
 
-// ─── SINGLE SOURCE OF TRUTH: PIXEL-VERIFIED DOORS (2688x1512) ──
 const DOORS = [
-  {x:372,  y:560,  w:82,  h:85,  dir:'v'}, // Anatomy <-> Forensic
-  {x:590,  y:560,  w:108, h:120, dir:'v'}, // Anatomy <-> West Hall
-  {x:922,  y:545,  w:96,  h:120, dir:'v'}, // Electrical <-> West Hall
-  {x:1445, y:530,  w:120, h:120, dir:'v'}, // Lecture Hall <-> Common
-  {x:1998, y:525,  w:96,  h:130, dir:'v'}, // Library <-> East Hall
-  {x:525,  y:745,  w:80,  h:110, dir:'h'}, // Forensic <-> West Hall
-  {x:1165, y:745,  w:70,  h:105, dir:'h'}, // West Hall <-> Common
-  {x:912,  y:830,  w:110, h:120, dir:'v'}, // West Hall <-> Security
-  {x:580,  y:985,  w:110, h:80,  dir:'v'}, // West Hall <-> Emergency
-  {x:1445, y:1020, w:120, h:110, dir:'v'}, // Common <-> Dean's
-  {x:1790, y:745,  w:220, h:105, dir:'h'}, // Common <-> East Hall
-  {x:2095, y:710,  w:80,  h:115, dir:'h'}, // East Hall <-> Physiology
-  {x:1990, y:1085, w:120, h:80,  dir:'v'}, // East Hall <-> Pathology
-  {x:2330, y:895,  w:115, h:115, dir:'v'}, // Physiology <-> Surgery / OR
-  {x:760,  y:1230, w:65,  h:95,  dir:'h'}, // Emergency <-> Pharmacology
-  {x:1235, y:1230, w:70,  h:95,  dir:'h'}  // Pharmacology <-> Dean's
+  {x:372,y:560,w:82,h:85,dir:'v'},{x:590,y:560,w:108,h:120,dir:'v'},{x:922,y:545,w:96,h:120,dir:'v'},
+  {x:1445,y:530,w:120,h:120,dir:'v'},{x:1998,y:525,w:96,h:130,dir:'v'},{x:525,y:745,w:80,h:110,dir:'h'},
+  {x:1165,y:745,w:70,h:105,dir:'h'},{x:912,y:830,w:110,h:120,dir:'v'},{x:580,y:985,w:110,h:80,dir:'v'},
+  {x:1445,y:1020,w:120,h:110,dir:'v'},{x:1790,y:745,w:220,h:105,dir:'h'},{x:2095,y:710,w:80,h:115,dir:'h'},
+  {x:1990,y:1085,w:120,h:80,dir:'v'},{x:2330,y:895,w:115,h:115,dir:'v'},{x:760,y:1230,w:65,h:95,dir:'h'},
+  {x:1235,y:1230,w:70,h:95,dir:'h'}
 ];
 
-// Pixel-verified rooms & corridors + ALL DOORS auto-included
 const WALKABLES = [
-  {x:332,  y:245,  w:448, h:330}, // Anatomy
-  {x:804,  y:245,  w:390, h:315}, // Electrical & O2
-  {x:1220, y:220,  w:575, h:330}, // Lecture Hall
-  {x:1825, y:245,  w:540, h:295}, // Central Medical Library
-  {x:125,  y:615,  w:415, h:375}, // Forensic Medicine
-  {x:580,  y:625,  w:120, h:420}, // West Hall vertical
-  {x:535,  y:745,  w:690, h:105}, // West Hall horizontal
-  {x:912,  y:620,  w:120, h:145}, // West Hall up to Electrical
-  {x:805,  y:925,  w:255, h:155}, // Security
-  {x:735,  y:925,  w:80,  h:80},  // Security vent access pocket
-  {x:1200, y:690,  w:615, h:255}, // Common Room horizontal
-  {x:1320, y:605,  w:375, h:430}, // Common Room vertical
-  {x:1990, y:590,  w:130, h:530}, // East Hall vertical
-  {x:2155, y:580,  w:410, h:330}, // Physiology & Simulation
-  {x:330,  y:1045, w:448, h:380}, // Emergency Medicine
-  {x:804,  y:1105, w:455, h:320}, // Pharmacology
-  {x:1280, y:1105, w:400, h:320}, // Dean's Office
-  {x:1702, y:1105, w:425, h:320}, // Pathology
-  {x:2155, y:980,  w:410, h:300}, // Surgery / OR
-  ...DOORS
+  {x:332,y:245,w:448,h:330},{x:804,y:245,w:390,h:315},{x:1220,y:220,w:575,h:330},
+  {x:1825,y:245,w:540,h:295},{x:125,y:615,w:415,h:375},{x:580,y:625,w:120,h:420},
+  {x:535,y:745,w:690,h:105},{x:912,y:620,w:120,h:145},{x:805,y:925,w:255,h:155},
+  {x:735,y:925,w:80,h:80},{x:1200,y:690,w:615,h:255},{x:1320,y:605,w:375,h:430},
+  {x:1990,y:590,w:130,h:530},{x:2155,y:580,w:410,h:330},{x:330,y:1045,w:448,h:380},
+  {x:804,y:1105,w:455,h:320},{x:1280,y:1105,w:400,h:320},{x:1702,y:1105,w:425,h:320},
+  {x:2155,y:980,w:410,h:300},...DOORS
 ];
 
 const ROOMS = [
-  {id:'common', name:'Common Room', x:1200,y:605,w:615,h:430, task:false, mapSpot:{x:1505,y:815}},
-  {id:'hall',   name:'Lecture Hall', x:1220,y:220,w:575,h:330, task:false},
-  {id:'dean',   name:"Dean's Office", x:1280,y:1105,w:400,h:320, task:false},
-  {id:'anat',   name:'Dept. of Anatomy', x:332,y:245,w:448,h:330, task:true, book:{x:635,y:265,label:'Cadaver Log'}},
-  {id:'elec',   name:'Electrical & O2', x:804,y:245,w:390,h:315, task:true, book:{x:965,y:390,label:'Fuse Manual'}},
-  {id:'lib',    name:'Central Library', x:1825,y:245,w:540,h:295, task:true, book:{x:2295,y:455,label:'Gossip Ledger'}},
-  {id:'fore',   name:'Forensic Medicine', x:125,y:615,w:415,h:375, task:true, book:{x:495,y:700,label:'Autopsy Diary'}},
-  {id:'sec',    name:'Security', x:805,y:925,w:255,h:155, task:true, book:{x:965,y:995,label:'CCTV Notes'}},
-  {id:'phys',   name:'Physiology Lab', x:2155,y:580,w:410,h:330, task:true, book:{x:2455,y:635,label:'Pulse Chart'}},
-  {id:'emer',   name:'Emergency Medicine', x:330,y:1045,w:448,h:380, task:true, book:{x:545,y:1095,label:'Triage Pad'}},
-  {id:'phar',   name:'Pharmacology', x:804,y:1105,w:455,h:320, task:true, book:{x:925,y:1155,label:'Dose Book'}},
-  {id:'path',   name:'Pathology', x:1702,y:1105,w:425,h:320, task:true, book:{x:1945,y:1155,label:'Slide Index'}},
-  {id:'surg',   name:'Surgery / OR', x:2155,y:980,w:410,h:300, task:true, book:{x:2355,y:1135,label:'OR Checklist'}}
+  {id:'common',name:'Common Room',x:1200,y:605,w:615,h:430,task:false,mapSpot:{x:1505,y:815}},
+  {id:'hall',name:'Lecture Hall',x:1220,y:220,w:575,h:330,task:false},
+  {id:'dean',name:"Dean's Office",x:1280,y:1105,w:400,h:320,task:false},
+  {id:'anat',name:'Dept. of Anatomy',x:332,y:245,w:448,h:330,task:true,book:{x:635,y:265,label:'Anatomy Log'}},
+  {id:'elec',name:'Electrical & O2',x:804,y:245,w:390,h:315,task:true,book:{x:965,y:390,label:'ECG Manual'}},
+  {id:'lib',name:'Central Library',x:1825,y:245,w:540,h:295,task:true,book:{x:2295,y:455,label:'Book Index'}},
+  {id:'fore',name:'Forensic Medicine',x:125,y:615,w:415,h:375,task:true,book:{x:495,y:700,label:'Autopsy Diary'}},
+  {id:'sec',name:'Security',x:805,y:925,w:255,h:155,task:true,book:{x:965,y:995,label:'Monitor Log'}},
+  {id:'phys',name:'Physiology Lab',x:2155,y:580,w:410,h:330,task:true,book:{x:2455,y:635,label:'Pulse Chart'}},
+  {id:'emer',name:'Emergency Medicine',x:330,y:1045,w:448,h:380,task:true,book:{x:545,y:1095,label:'BLS Pad'}},
+  {id:'phar',name:'Pharmacology',x:804,y:1105,w:455,h:320,task:true,book:{x:925,y:1155,label:'Drug Book'}},
+  {id:'path',name:'Pathology',x:1702,y:1105,w:425,h:320,task:true,book:{x:1945,y:1155,label:'Slide Index'}},
+  {id:'surg',name:'Surgery / OR',x:2155,y:980,w:410,h:300,task:true,book:{x:2355,y:1135,label:'OR Tray'}}
 ];
 const TASK_ROOMS = ROOMS.filter(r=>r.task);
 
-// Pixel-exact centers measured straight from assets/map.jpg
 const VENTS = [
-  {x:954,  y:706, name:'Electrical Hall'},
-  {x:758,  y:963, name:'Security'},
-  {x:2104, y:687, name:'East Hall N'},
-  {x:2011, y:965, name:'East Hall S'}
+  {x:954,y:706,name:'Electrical Hall'},{x:758,y:963,name:'Security'},
+  {x:2104,y:687,name:'East Hall N'},{x:2011,y:965,name:'East Hall S'}
 ];
 const CAMS = [
-  {name:'Common Room', x:1505, y:815},
-  {name:'Dept. of Anatomy', x:560, y:410},
-  {name:'Central Library', x:2095, y:390},
-  {name:'Emergency Medicine', x:555, y:1230},
-  {name:'Pathology', x:1915, y:1260},
-  {name:'East Corridor', x:2050, y:850}
+  {name:'Common Room',x:1505,y:815},{name:'Dept. of Anatomy',x:560,y:410},
+  {name:'Central Library',x:2095,y:390},{name:'Emergency Medicine',x:555,y:1230},
+  {name:'Pathology',x:1915,y:1260},{name:'East Corridor',x:2050,y:850}
 ];
 
-const TASK_POOL = [
-  {q:"Which artery is the classic Anatomy dissection panic?", opts:["Femoral artery","Spaghetti artery","Wi-Fi artery"], a:0},
-  {q:"Power tripped during gossip hour! What do you flip?", opts:["Main Breaker","Dean's AC","Hostel Geyser"], a:0},
-  {q:"Someone borrowed Harrison's textbook and vanished. Where is it?", opts:["Under a pillow","On Mars","Inside a syringe"], a:0},
-  {q:"Forensic clue: the tea cup is still warm. That means…", opts:["Betrayer was just here","It's December","Ghosts drink chai"], a:0},
-  {q:"Normal adult resting heart rate on the monitor?", opts:["60–100 bpm","500 bpm","2 bpm"], a:0},
-  {q:"First priority for Emergency gossip triage?", opts:["Airway & Tea","Instagram story","Parking spot"], a:0},
-  {q:"Which drug reverses opioid overdose fast?", opts:["Naloxone","Paracetamol","Vitamin C"], a:0},
-  {q:"You stain a slide in Pathology and it looks purple. Probably…", opts:["Gram-positive vibe","Blueberry jam","Printer ink"], a:0},
-  {q:"Before starting Surgery, what's mandatory?", opts:["Hand scrub & timeout","Selfie check","Ordering momos"], a:0},
-  {q:"CCTV shows someone loitering by the vending machine. Who?", opts:["Classic Betrayer move","The skeleton model","A stray cat"], a:0},
-  {q:"How many Loyal Ovarian Members start in this ward?", opts:["9 loyal legends","3 squirrels","100 interns"], a:0},
-  {q:"Best antidote to exam stress in Barpeta?", opts:["Cutting chai + gossip","3 more chapters","Staring at wall"], a:0}
-];
+const SVG_LIB = {
+  femur:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><circle cx="24" cy="24" r="9" fill="#f8fafc"/><path d="M29 29 L92 48" stroke="#f8fafc" stroke-width="8" stroke-linecap="round"/><ellipse cx="94" cy="49" rx="10" ry="7" fill="#e2e8f0"/><ellipse cx="96" cy="44" rx="7" ry="6" fill="#f8fafc"/><path d="M20 34 L34 20" stroke="#cbd5e1" stroke-width="3"/></svg>`,
+  humerus:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><circle cx="26" cy="35" r="8" fill="#f8fafc"/><line x1="34" y1="35" x2="90" y2="35" stroke="#f8fafc" stroke-width="6.5" stroke-linecap="round"/><rect x="86" y="29" width="12" height="12" rx="4" fill="#e2e8f0"/></svg>`,
+  ribs:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><line x1="60" y1="10" x2="60" y2="60" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/><path d="M30 22 Q60 12 90 22 M26 35 Q60 25 94 35 M32 48 Q60 40 88 48" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/></svg>`,
+  skull:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><circle cx="60" cy="30" r="19" fill="#f8fafc"/><rect x="49" y="42" width="22" height="16" rx="5" fill="#f8fafc"/><circle cx="52" cy="30" r="4.5" fill="#1e293b"/><circle cx="68" cy="30" r="4.5" fill="#1e293b"/><path d="M58 37 L62 37 L60 41 Z" fill="#1e293b"/></svg>`,
+  ecgNorm:`<svg viewBox="0 0 260 90"><rect width="260" height="90" fill="#06281e"/><g stroke="#0e4a38" stroke-width="1"><path d="M0 18H260M0 36H260M0 54H260M0 72H260M32 0V90M64 0V90M96 0V90M128 0V90M160 0V90M192 0V90M224 0V90"/></g><path d="M8 52 L28 52 Q36 38 44 52 L56 52 L61 60 L69 14 L77 68 L83 52 L98 52 Q112 30 126 52 L162 52 Q170 38 178 52 L190 52 L195 60 L203 14 L211 68 L217 52 L232 52 Q246 30 256 52" fill="none" stroke="#34d399" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  ecgP:`<svg viewBox="0 0 260 90"><rect width="260" height="90" fill="#06281e"/><path d="M10 54 L46 54 Q60 32 74 54 L98 54 L106 64 L118 14 L130 70 L138 54 L166 54 Q186 24 206 54 L250 54" fill="none" stroke="#34d399" stroke-width="3"/><circle cx="60" cy="43" r="16" fill="rgba(255,209,102,.22)" stroke="#ffd166" stroke-width="2.5"/><text x="60" y="20" text-anchor="middle" fill="#ffd166" font-size="13" font-weight="900">?</text></svg>`,
+  ecgQrs:`<svg viewBox="0 0 260 90"><rect width="260" height="90" fill="#06281e"/><path d="M10 54 L46 54 Q60 32 74 54 L98 54 L106 64 L118 14 L130 70 L138 54 L166 54 Q186 24 206 54 L250 54" fill="none" stroke="#34d399" stroke-width="3"/><rect x="96" y="10" width="44" height="68" rx="6" fill="rgba(255,209,102,.2)" stroke="#ffd166" stroke-width="2.5"/><text x="118" y="85" text-anchor="middle" fill="#ffd166" font-size="12" font-weight="900">?</text></svg>`,
+  ecgT:`<svg viewBox="0 0 260 90"><rect width="260" height="90" fill="#06281e"/><path d="M10 54 L46 54 Q60 32 74 54 L98 54 L106 64 L118 14 L130 70 L138 54 L166 54 Q186 24 206 54 L250 54" fill="none" stroke="#34d399" stroke-width="3"/><circle cx="186" cy="40" r="21" fill="rgba(255,209,102,.22)" stroke="#ffd166" stroke-width="2.5"/><text x="186" y="16" text-anchor="middle" fill="#ffd166" font-size="13" font-weight="900">?</text></svg>`,
+  ecgVfib:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#06281e"/><path d="M4 35 Q12 8 20 55 T36 18 T52 56 T68 12 T84 58 T100 20 T116 40" fill="none" stroke="#f87171" stroke-width="2.8"/></svg>`,
+  ecgSinusSm:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#06281e"/><path d="M4 40 H16 Q21 30 26 40 H33 L38 14 L43 52 L47 40 H54 Q62 24 70 40 H80 Q85 30 90 40 H97 L102 14 L107 52 L111 40 H118" fill="none" stroke="#34d399" stroke-width="2.5"/></svg>`,
+  chestHeart:`<svg viewBox="0 0 220 110"><rect width="220" height="110" rx="8" fill="#1e293b"/><rect x="74" y="12" width="72" height="86" rx="28" fill="#334155" stroke="#94a3b8" stroke-width="2"/><text x="90" y="54" fill="#cbd5e1" font-size="10" font-weight="700">R</text><text x="122" y="54" fill="#cbd5e1" font-size="10" font-weight="700">L</text><circle cx="118" cy="54" r="14" fill="rgba(255,71,87,.35)" stroke="#ff4757" stroke-width="2" stroke-dasharray="4 2"/><text x="118" y="58" text-anchor="middle" fill="#fecaca" font-size="12">♥</text><text x="20" y="22" fill="#94a3b8" font-size="10">Patient's</text><text x="20" y="34" fill="#94a3b8" font-size="10">Right ←</text></svg>`,
+  abdomen:`<svg viewBox="0 0 220 110"><rect width="220" height="110" rx="8" fill="#1e293b"/><rect x="64" y="10" width="92" height="90" rx="14" fill="#334155" stroke="#94a3b8" stroke-width="2"/><line x1="110" y1="10" x2="110" y2="100" stroke="#94a3b8" stroke-dasharray="4 3"/><line x1="64" y1="55" x2="156" y2="55" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="87" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">RUQ</text><text x="133" y="36" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">LUQ</text><text x="87" y="80" text-anchor="middle" fill="#ffd166" font-size="11" font-weight="900">RLQ</text><text x="133" y="80" text-anchor="middle" fill="#cbd5e1" font-size="10" font-weight="800">LLQ</text></svg>`,
+  lungs:`<svg viewBox="0 0 220 110"><rect width="220" height="110" rx="8" fill="#1e293b"/><line x1="110" y1="14" x2="110" y2="38" stroke="#e2e8f0" stroke-width="6"/><path d="M104 34 Q68 24 62 66 Q60 94 102 88 Z" fill="#f472b6" opacity=".88"/><path d="M116 34 Q152 24 158 66 Q160 94 128 88 Q116 80 120 68 Q112 56 116 34 Z" fill="#ec4899" opacity=".88"/><line x1="64" y1="56" x2="102" y2="52" stroke="#831843" stroke-width="2"/><line x1="66" y1="74" x2="102" y2="66" stroke="#831843" stroke-width="2"/><line x1="120" y1="62" x2="156" y2="58" stroke="#831843" stroke-width="2"/><text x="82" y="102" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">3 Lobes</text><text x="138" y="102" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">2 Lobes</text></svg>`,
+  abrasion:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fde6d2"/><path d="M22 28 L92 24 M26 36 L98 34 M20 44 L88 46" stroke="#dc2626" stroke-width="3" stroke-dasharray="6 3" opacity=".85"/><path d="M30 30 L85 38" stroke="#b91c1c" stroke-width="2" opacity=".5"/></svg>`,
+  contusion:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fde6d2"/><ellipse cx="60" cy="35" rx="34" ry="20" fill="#6d28d9" opacity=".55"/><ellipse cx="56" cy="36" rx="22" ry="12" fill="#312e81" opacity=".6"/><ellipse cx="70" cy="32" rx="14" ry="9" fill="#854d0e" opacity=".32"/></svg>`,
+  laceration:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fde6d2"/><path d="M20 38 L36 28 L48 40 L62 24 L76 42 L92 30 L102 36" fill="none" stroke="#7f1d1d" stroke-width="7" stroke-linejoin="bevel"/><path d="M36 33 L44 37 M62 29 L70 36" stroke="#fecaca" stroke-width="1.5"/></svg>`,
+  xrayFrac:`<svg viewBox="0 0 220 100"><rect width="220" height="100" rx="8" fill="#0f172a"/><path d="M24 54 L96 50" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round"/><path d="M116 40 L196 36" stroke="#e2e8f0" stroke-width="18" stroke-linecap="round"/><path d="M98 42 L114 58" stroke="#ef4444" stroke-width="2.5" stroke-dasharray="4 2"/><text x="110" y="88" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="800">Oblique / Displaced Fracture</text></svg>`,
+  rbc:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fce7f3"/><circle cx="38" cy="34" r="14" fill="#ef4444"/><circle cx="38" cy="34" r="6" fill="#fecaca"/><circle cx="76" cy="28" r="14" fill="#ef4444"/><circle cx="76" cy="28" r="6" fill="#fecaca"/><circle cx="62" cy="50" r="12" fill="#dc2626"/><circle cx="62" cy="50" r="5" fill="#fecaca"/></svg>`,
+  neutro:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fce7f3"/><circle cx="60" cy="35" r="24" fill="#f3e8ff" stroke="#a855f7" stroke-width="2"/><circle cx="48" cy="32" r="7" fill="#581c87"/><circle cx="62" cy="24" r="7" fill="#581c87"/><circle cx="70" cy="40" r="7" fill="#581c87"/><path d="M52 32 L62 24 L70 40" stroke="#581c87" stroke-width="3"/></svg>`,
+  lympho:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fce7f3"/><circle cx="60" cy="35" r="22" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/><circle cx="60" cy="35" r="17" fill="#1e3a8a"/></svg>`,
+  platelet:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fce7f3"/><circle cx="44" cy="32" r="4.5" fill="#7e22ce"/><circle cx="56" cy="40" r="3.5" fill="#7e22ce"/><circle cx="68" cy="28" r="4" fill="#7e22ce"/><circle cx="74" cy="44" r="3.5" fill="#7e22ce"/><circle cx="52" cy="24" r="3" fill="#7e22ce"/></svg>`,
+  sickle:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#fce7f3"/><path d="M36 16 Q88 20 82 58 Q62 34 36 16 Z" fill="#dc2626"/><circle cx="30" cy="50" r="10" fill="#ef4444"/><circle cx="30" cy="50" r="4" fill="#fecaca"/></svg>`,
+  scalpel:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><rect x="14" y="31" width="60" height="8" rx="3" fill="#94a3b8"/><path d="M74 31 L108 31 Q98 44 74 39 Z" fill="#f8fafc"/></svg>`,
+  forceps:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><circle cx="24" cy="24" r="9" fill="none" stroke="#cbd5e1" stroke-width="3.5"/><circle cx="24" cy="46" r="9" fill="none" stroke="#cbd5e1" stroke-width="3.5"/><path d="M33 27 L98 40 M33 43 L98 30" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/></svg>`,
+  needleHolder:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><circle cx="22" cy="25" r="8" fill="none" stroke="#ffd166" stroke-width="3"/><circle cx="22" cy="45" r="8" fill="none" stroke="#ffd166" stroke-width="3"/><path d="M30 28 L88 35 L30 42" fill="none" stroke="#e2e8f0" stroke-width="4"/><rect x="86" y="30" width="14" height="10" rx="2" fill="#94a3b8"/></svg>`,
+  retractor:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><path d="M18 35 H86 L96 18 M86 35 L96 52 M86 35 H104" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/></svg>`,
+  pulseOx:`<svg viewBox="0 0 120 70"><rect width="120" height="70" rx="8" fill="#1e293b"/><rect x="30" y="16" width="60" height="38" rx="10" fill="#38bdf8"/><rect x="38" y="22" width="44" height="22" rx="4" fill="#0f172a"/><text x="60" y="37" text-anchor="middle" fill="#4ade80" font-size="13" font-weight="900">98%</text></svg>`,
+  monitorOk:`<svg viewBox="0 0 220 90"><rect width="220" height="90" rx="8" fill="#020617"/><text x="16" y="28" fill="#4ade80" font-size="16" font-weight="900">HR 78</text><text x="16" y="54" fill="#38bdf8" font-size="16" font-weight="900">BP 118/76</text><text x="16" y="78" fill="#ffd166" font-size="14" font-weight="900">SpO2 98%</text><path d="M118 42 H132 L138 20 L144 58 L150 42 H174 L180 20 L186 58 L192 42 H208" fill="none" stroke="#4ade80" stroke-width="2.5"/></svg>`,
+  routeIv:`<svg viewBox="0 0 220 90"><rect width="220" height="90" rx="8" fill="#1e293b"/><path d="M26 64 H194" stroke="#60a5fa" stroke-width="10" stroke-linecap="round" opacity=".55"/><path d="M26 64 H194" stroke="#3b82f6" stroke-width="4"/><line x1="78" y1="22" x2="112" y2="62" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/><line x1="112" y1="62" x2="128" y2="64" stroke="#ffd166" stroke-width="3"/><text x="110" y="22" fill="#e2e8f0" font-size="11" font-weight="800">25° angle into vein</text></svg>`,
+  bookshelf:(hl)=>`<svg viewBox="0 0 240 96"><rect width="240" height="96" rx="8" fill="#3b2114"/><rect x="12" y="14" width="38" height="68" rx="3" fill="${hl==='park'?'#ffd166':'#0f766e'}"/><rect x="54" y="10" width="40" height="72" rx="3" fill="${hl==='harrison'?'#ffd166':'#1d4ed8'}"/><rect x="98" y="18" width="36" height="64" rx="3" fill="#991b1b"/><rect x="138" y="12" width="40" height="70" rx="3" fill="#7c2d12"/><rect x="182" y="16" width="44" height="66" rx="3" fill="#4c1d95"/><g fill="#fff" font-size="9" font-weight="900" text-anchor="middle"><text x="31" y="52" fill="${hl==='park'?'#111':'#fff'}">PARK</text><text x="74" y="50" fill="${hl==='harrison'?'#111':'#fff'}">HARR</text><text x="116" y="52">ROBB</text><text x="158" y="50">KDT</text><text x="204" y="52">GHAI</text></g></svg>`
+};
+
+const ROOM_TASKS = {
+  anat:[
+    {id:1,type:'imgMcq',q:'Identify the femur from the four bone images.',opts:[{svg:SVG_LIB.femur,ok:true},{svg:SVG_LIB.humerus,ok:false},{svg:SVG_LIB.ribs,ok:false},{svg:SVG_LIB.skull,ok:false}]},
+    {id:2,type:'mcq',q:'Where should you place the heart in its anatomical position?',svg:SVG_LIB.chestHeart,opts:['Left side of chest, apex pointing downward & left','Right lower abdomen','Behind the skull','Centered above the right lung'],a:0},
+    {id:3,type:'mcq',q:'Identify the largest bone in the human body.',opts:['Femur','Humerus','Tibia','Radius'],a:0},
+    {id:4,type:'match',q:'Match the cranial nerves with their Roman numbers.',pairs:[['Olfactory','I'],['Optic','II'],['Trigeminal','V'],['Facial','VII'],['Vagus','X'],['Hypoglossal','XII']]},
+    {id:5,type:'mcq',q:'Identify the anatomical position of the appendix.',svg:SVG_LIB.abdomen,opts:['Right lower quadrant (RLQ)','Left upper quadrant (LUQ)','Left lower quadrant (LLQ)','Right upper quadrant (RUQ)'],a:0},
+    {id:6,type:'match',q:'Match each muscle with its primary action.',pairs:[['Biceps brachii','Elbow flexion'],['Triceps brachii','Elbow extension'],['Quadriceps','Knee extension'],['Gastrocnemius','Plantar flexion']]},
+    {id:7,type:'mcq',q:'Which lung has 3 lobes and sits on the patient’s right?',svg:SVG_LIB.lungs,opts:['Right lung (3 lobes)','Left lung (2 lobes)','Both have 4 lobes','Neither has lobes'],a:0}
+  ],
+  elec:[
+    {id:8,type:'mcq',q:'Identify the highlighted wave in this ECG.',svg:SVG_LIB.ecgP,opts:['P wave (atrial depolarization)','QRS complex','T wave','U wave'],a:0},
+    {id:9,type:'mcq',q:'Identify the highlighted deflection in this ECG.',svg:SVG_LIB.ecgQrs,opts:['QRS complex (ventricular depolarization)','P wave','T wave','ST segment'],a:0},
+    {id:10,type:'slider',q:'Set the ECG paper speed to 25 mm/sec.',min:10,max:50,step:5,target:25,unit:' mm/sec',start:10},
+    {id:11,type:'mcq',q:'Identify the highlighted wave in this ECG.',svg:SVG_LIB.ecgT,opts:['T wave (ventricular repolarization)','P wave','QRS complex','PR interval'],a:0},
+    {id:12,type:'match',q:'Match the ECG leads with their corresponding positions.',pairs:[['V1–V2','Septal (4th ICS)'],['V3–V4','Anterior wall'],['V5–V6','Lateral (5th ICS)'],['II, III, aVF','Inferior wall']]},
+    {id:13,type:'mcq',q:'Identify normal sinus rhythm.',svg:SVG_LIB.ecgNorm,opts:['Regular P before every QRS, 60–100 bpm','No P waves, chaotic baseline','Flat line (asystole)','Wide bizarre beats at 180 bpm'],a:0},
+    {id:14,type:'match',q:'Connect the ECG limb electrodes to the correct positions.',pairs:[['RA (Red)','Right Arm'],['LA (Yellow)','Left Arm'],['LL (Green)','Left Leg'],['RL (Black)','Right Leg (Ground)']]}
+  ],
+  lib:[
+    {id:15,type:'mcq',q:'Find Park’s textbook on the bookshelf — which subject is it for?',svg:SVG_LIB.bookshelf('park'),opts:['Preventive & Social Medicine (PSM)','Surgery','Pharmacology','Anatomy'],a:0},
+    {id:16,type:'match',q:'Match Robbins & classic textbooks with their subjects.',pairs:[['Robbins','Pathology'],['KDT','Pharmacology'],['DC Dutta','OBG'],['Ghai','Paediatrics']]},
+    {id:17,type:'mcq',q:'Match KDT (K.D. Tripathi) with its subject.',opts:['Pharmacology','Pathology','Microbiology','Forensic Medicine'],a:0},
+    {id:18,type:'order',q:'Arrange these medical textbooks alphabetically (A → Z).',items:['DC Dutta','Ghai','Harrison','KDT','Park','Robbins']},
+    {id:19,type:'mcq',q:'Which subject is DC Dutta famously written for?',opts:['Obstetrics & Gynaecology','Internal Medicine','Orthopaedics','Paediatrics'],a:0},
+    {id:20,type:'mcq',q:'Find Harrison’s textbook — which specialty does it cover?',svg:SVG_LIB.bookshelf('harrison'),opts:['Internal Medicine','Community Medicine','Pathology','ENT'],a:0},
+    {id:21,type:'mcq',q:'Match Ghai with its correct department.',opts:['Paediatrics','Pharmacology','Forensic Medicine','Biochemistry'],a:0}
+  ],
+  fore:[
+    {id:22,type:'imgMcq',q:'Identify an abrasion from the three injury images.',opts:[{svg:SVG_LIB.abrasion,ok:true},{svg:SVG_LIB.contusion,ok:false},{svg:SVG_LIB.laceration,ok:false}]},
+    {id:23,type:'imgMcq',q:'Identify a contusion (bruise).',opts:[{svg:SVG_LIB.contusion,ok:true},{svg:SVG_LIB.abrasion,ok:false},{svg:SVG_LIB.laceration,ok:false}]},
+    {id:24,type:'imgMcq',q:'Identify a lacerated wound.',opts:[{svg:SVG_LIB.laceration,ok:true},{svg:SVG_LIB.abrasion,ok:false},{svg:SVG_LIB.contusion,ok:false}]},
+    {id:25,type:'match',q:'Match poisons with their respective antidotes.',pairs:[['Opioids','Naloxone'],['Organophosphates','Atropine'],['Paracetamol','N-acetylcysteine'],['Methanol','Fomepizole']]},
+    {id:26,type:'mcq',q:'Identify rigor mortis.',opts:['Post-mortem stiffening of muscles','Cooling of the body after death','Purple discoloration from blood pooling','Dry parchment skin'],a:0},
+    {id:27,type:'mcq',q:'Identify the type of fracture shown in this X-ray.',svg:SVG_LIB.xrayFrac,opts:['Oblique / displaced fracture','Greenstick fracture','Stress fracture','Impacted skull fracture'],a:0},
+    {id:28,type:'match',q:'Match post-mortem changes with their definitions.',pairs:[['Livor mortis','Gravitational pooling of blood'],['Rigor mortis','Muscle stiffening after death'],['Algor mortis','Cooling of body temperature']]}
+  ],
+  sec:[
+    {id:29,type:'mcq',q:'Identify normal adult blood pressure on the patient monitor.',svg:SVG_LIB.monitorOk,opts:['120/80 mmHg','190/120 mmHg','70/40 mmHg','220/140 mmHg'],a:0},
+    {id:30,type:'mcq',q:'Identify normal adult resting heart rate.',opts:['60–100 bpm','20–40 bpm','140–180 bpm','200+ bpm'],a:0},
+    {id:31,type:'mcq',q:'Identify the correct PPE for an operation theatre.',opts:['Sterile gown, gloves, mask & cap','Raincoat & sunglasses','Only regular ward apron','Just cotton gloves'],a:0},
+    {id:32,type:'mcq',q:'Identify the medical device shown.',svg:SVG_LIB.pulseOx,opts:['Pulse oximeter (SpO2)','Otoscope','Reflex hammer','Tuning fork'],a:0},
+    {id:33,type:'imgMcq',q:'Spot the abnormal ECG among the three monitors.',opts:[{svg:SVG_LIB.ecgVfib,ok:true},{svg:SVG_LIB.ecgSinusSm,ok:false},{svg:SVG_LIB.ecgSinusSm,ok:false}]},
+    {id:34,type:'mcq',q:'Identify normal adult respiratory rate.',opts:['12–20 breaths/min','4–6 breaths/min','40–55 breaths/min','60–75 breaths/min'],a:0},
+    {id:35,type:'match',q:'Match medical equipment with its name/use.',pairs:[['Pulse oximeter','Measures SpO2'],['Sphygmomanometer','Measures BP'],['Laryngoscope','Intubation view'],['Stethoscope','Auscultation']]}
+  ],
+  phys:[
+    {id:36,type:'match',q:'Match the hormone with its endocrine gland.',pairs:[['Insulin','Pancreas'],['Thyroxine','Thyroid'],['Cortisol','Adrenal cortex'],['Prolactin','Pituitary']]},
+    {id:37,type:'mcq',q:'Identify the normal adult resting heart rate.',opts:['60–100 bpm','35–45 bpm','130–160 bpm','10–25 bpm'],a:0},
+    {id:38,type:'mcq',q:'Identify the normal adult respiratory rate.',opts:['12–20 breaths/min','2–5 breaths/min','35–45 breaths/min','50–60 breaths/min'],a:0},
+    {id:39,type:'match',q:'Match blood components with their primary functions.',pairs:[['RBCs','Oxygen transport'],['WBCs','Immunity / defense'],['Platelets','Clotting'],['Plasma','Carries nutrients']]},
+    {id:40,type:'mcq',q:'What is the primary function of haemoglobin?',opts:['Binds & transports O2 from lungs to tissues','Produces antibodies','Breaks down starch','Filters urea in kidneys'],a:0},
+    {id:41,type:'mcq',q:'Identify the universal RBC donor blood group.',opts:['O negative (O−)','AB positive (AB+)','A positive (A+)','B negative (B−)'],a:0},
+    {id:42,type:'match',q:'Match hormones with their endocrine glands.',pairs:[['ADH','Posterior pituitary'],['Aldosterone','Adrenal cortex'],['Calcitonin','Thyroid'],['Glucagon','Pancreas']]}
+  ],
+  emer:[
+    {id:43,type:'mcq',q:'Identify the correct adult CPR compression rate.',opts:['100–120 compressions/min','40–60 compressions/min','180–200 compressions/min','20–30 compressions/min'],a:0},
+    {id:44,type:'mcq',q:'Identify the recovery position for an unconscious breathing patient.',opts:['On their side with airway open & head tilted','Flat face down','Sitting bolt upright','Upside down'],a:0},
+    {id:45,type:'mcq',q:'First-line emergency drug for severe anaphylaxis?',opts:['IM Adrenaline (Epinephrine)','Oral Paracetamol','IV Diazepam','Vitamin C'],a:0},
+    {id:46,type:'mcq',q:'Identify the correct adult CPR hand position.',opts:['Center of the chest (lower half of sternum)','Upper abdomen','Left collarbone','Neck / throat'],a:0},
+    {id:47,type:'mcq',q:'Identify normal oxygen saturation (SpO2) on room air.',opts:['95%–100%','70%–75%','50%–60%','80%–84%'],a:0},
+    {id:48,type:'order',q:'Arrange the basic steps of adult BLS in order.',items:['Check scene safety & response','Call for help & AED','Start chest compressions','Open airway & give breaths']},
+    {id:49,type:'mcq',q:'First-aid response to active external bleeding?',opts:['Apply firm direct pressure with sterile gauze','Apply toothpaste','Tie nothing & walk away','Blow warm air on it'],a:0}
+  ],
+  phar:[
+    {id:50,type:'mcq',q:'Match Paracetamol with its drug class.',opts:['Analgesic & antipyretic','Beta-blocker','Loop diuretic','Macrolide antibiotic'],a:0},
+    {id:51,type:'mcq',q:'Match Atropine with its pharmacological action.',opts:['Anticholinergic (blocks muscarinic receptors)','Beta-2 agonist','ACE inhibitor','Opioid agonist'],a:0},
+    {id:52,type:'mcq',q:'Identify the antidote for opioid poisoning.',opts:['Naloxone','Flumazenil','Atropine','Protamine'],a:0},
+    {id:53,type:'mcq',q:'Match Penicillin with its drug class.',opts:['Beta-lactam antibiotic','Antifungal','Antiviral','NSAID'],a:0},
+    {id:54,type:'mcq',q:'Identify the route of administration shown.',svg:SVG_LIB.routeIv,opts:['Intravenous (IV)','Intramuscular (IM)','Subcutaneous (SC)','Intradermal (ID)'],a:0},
+    {id:55,type:'mcq',q:'Match Metformin with its primary indication.',opts:['Type 2 diabetes mellitus','Asthma','Acute pain','Hypertension crisis'],a:0},
+    {id:56,type:'match',q:'Match each drug with its class.',pairs:[['Salbutamol','Beta-2 agonist'],['Paracetamol','Antipyretic'],['Penicillin','Beta-lactam'],['Metformin','Biguanide']]}
+  ],
+  path:[
+    {id:57,type:'imgMcq',q:'Identify normal RBCs under the microscope.',opts:[{svg:SVG_LIB.rbc,ok:true},{svg:SVG_LIB.neutro,ok:false},{svg:SVG_LIB.lympho,ok:false},{svg:SVG_LIB.platelet,ok:false}]},
+    {id:58,type:'imgMcq',q:'Identify a neutrophil (multilobed nucleus).',opts:[{svg:SVG_LIB.neutro,ok:true},{svg:SVG_LIB.lympho,ok:false},{svg:SVG_LIB.rbc,ok:false},{svg:SVG_LIB.sickle,ok:false}]},
+    {id:59,type:'imgMcq',q:'Identify a lymphocyte (large round nucleus).',opts:[{svg:SVG_LIB.lympho,ok:true},{svg:SVG_LIB.neutro,ok:false},{svg:SVG_LIB.platelet,ok:false},{svg:SVG_LIB.rbc,ok:false}]},
+    {id:60,type:'imgMcq',q:'Identify platelets (small purple fragments).',opts:[{svg:SVG_LIB.platelet,ok:true},{svg:SVG_LIB.rbc,ok:false},{svg:SVG_LIB.lympho,ok:false},{svg:SVG_LIB.neutro,ok:false}]},
+    {id:61,type:'match',q:'Match the anaemia finding with its MCV.',pairs:[['Microcytic anaemia','Low MCV (<80 fL)'],['Normocytic anaemia','Normal MCV (80–100 fL)'],['Macrocytic anaemia','High MCV (>100 fL)']]},
+    {id:62,type:'mcq',q:'What defines a granuloma on histopathology?',opts:['Aggregate of epithelioid macrophages & lymphocytes','Sheets of fat cells only','Pure watery edema','Loose red blood cells'],a:0},
+    {id:63,type:'imgMcq',q:'Identify sickle-shaped RBCs.',opts:[{svg:SVG_LIB.sickle,ok:true},{svg:SVG_LIB.rbc,ok:false},{svg:SVG_LIB.platelet,ok:false},{svg:SVG_LIB.lympho,ok:false}]}
+  ],
+  surg:[
+    {id:64,type:'imgMcq',q:'Identify a scalpel.',opts:[{svg:SVG_LIB.scalpel,ok:true},{svg:SVG_LIB.forceps,ok:false},{svg:SVG_LIB.needleHolder,ok:false},{svg:SVG_LIB.retractor,ok:false}]},
+    {id:65,type:'imgMcq',q:'Identify artery forceps.',opts:[{svg:SVG_LIB.forceps,ok:true},{svg:SVG_LIB.scalpel,ok:false},{svg:SVG_LIB.retractor,ok:false},{svg:SVG_LIB.needleHolder,ok:false}]},
+    {id:66,type:'imgMcq',q:'Identify a needle holder.',opts:[{svg:SVG_LIB.needleHolder,ok:true},{svg:SVG_LIB.scalpel,ok:false},{svg:SVG_LIB.forceps,ok:false},{svg:SVG_LIB.retractor,ok:false}]},
+    {id:67,type:'imgMcq',q:'Identify a surgical retractor.',opts:[{svg:SVG_LIB.retractor,ok:true},{svg:SVG_LIB.scalpel,ok:false},{svg:SVG_LIB.forceps,ok:false},{svg:SVG_LIB.needleHolder,ok:false}]},
+    {id:68,type:'mcq',q:'Match Silk with its suture category.',opts:['Non-absorbable braided natural suture','Absorbable synthetic monofilament','Metallic staple','Liquid skin glue'],a:0},
+    {id:69,type:'mcq',q:'Which instrument is specifically used to hold the needle for suturing?',opts:['Needle holder','Scalpel','Langenbeck retractor','Babcock forceps'],a:0},
+    {id:70,type:'order',q:'Arrange the surgical instruments in standard operating tray order.',items:['Scalpel (Incision)','Artery forceps (Hemostasis)','Retractor (Exposure)','Needle holder (Closure)']}
+  ]
+};
+
+const taskBags = {};
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function drawRoomTask(roomId){
+  const pool = ROOM_TASKS[roomId] || ROOM_TASKS.anat;
+  if(!taskBags[roomId] || taskBags[roomId].length === 0) taskBags[roomId] = shuffle(pool);
+  return taskBags[roomId].pop();
+}
 
 let savedSession = {};
 try{ savedSession = JSON.parse(localStorage.getItem('bmch_session') || '{}'); }catch(e){}
 const clientId = savedSession.clientId || ('u_' + Math.random().toString(36).slice(2,10));
-function saveSession(){
-  try{ localStorage.setItem('bmch_session', JSON.stringify({clientId, roomCode, mySlot})); }catch(e){}
-}
+function saveSession(){ try{ localStorage.setItem('bmch_session', JSON.stringify({clientId, roomCode, mySlot})); }catch(e){} }
 if(savedSession.roomCode && savedSession.roomCode.length === 4){
   const rb = document.getElementById('btnResume');
   rb.style.display = 'block';
@@ -498,30 +577,23 @@ if(savedSession.roomCode && savedSession.roomCode.length === 4){
 }
 
 let roomCode = null, roomRef = null, mySlot = null;
-let gameState = null, myPos = {x:1505,y:815}, facing = 1;
+let gameState = null, myPos = {x:1505,y:815}, facing = 1, lookAngle = 0;
 let animPlayers = {}, dust = [], bookClouds = [], seenBookFx = {}, lastEjectTs = 0;
 let joy = {active:false, dx:0, dy:0, id:null};
 let muted = false, lastDarkState = false, lastBannerKey = '';
 let currentBookRoom = null, activeBookRoom = null, bookOpenTimer = null, photoUploadSlot = null;
 let eraseSwipeReady = true, swipeLastX = null;
 let killCooldownUntil = 0, camIdx = 0, lastBeat = 0, sirenUntil = 0;
+const lightCanvas = document.createElement('canvas'), lightCtx = lightCanvas.getContext('2d');
 
 function getCfg(){
   const s = gameState?.settings || {};
-  return {
-    lightsMs: (s.lightsCycle || 10) * 1000,
-    killMs: (s.killCooldown || 12) * 1000,
-    speed: s.walkSpeed || 290
-  };
+  return { lightsMs:(s.lightsCycle||10)*1000, killMs:(s.killCooldown||12)*1000, speed:s.walkSpeed||290 };
 }
 
 const mapImg = new Image(); mapImg.src = 'assets/map.jpg';
 const charImgs = {}, photoImgs = {};
-NAMES.forEach((n,i)=>{
-  const im = new Image();
-  im.src = `characters/${n.toLowerCase()}.png`;
-  im.onload = ()=>{ charImgs[i] = im; };
-});
+NAMES.forEach((n,i)=>{ const im = new Image(); im.src = `characters/${n.toLowerCase()}.png`; im.onload = ()=>{ charImgs[i] = im; }; });
 
 let audioCtx = null;
 function ac(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==='suspended') audioCtx.resume(); return audioCtx; }
@@ -537,19 +609,18 @@ function tone(freq,dur,type='sine',vol=.12,delay=0){
   }catch(e){}
 }
 const sfx = {
-  click: ()=>tone(620,.08,'triangle',.1),
-  react: ()=>tone(740,.07,'sine',.09),
-  pageTurn: ()=>{ tone(280,.06,'sawtooth',.04); tone(520,.09,'triangle',.06,.05); tone(780,.08,'sine',.05,.1); },
-  erase: ()=>tone(180 + Math.random()*80,.06,'square',.06),
-  vent: ()=>{ tone(340,.08,'sine',.1); tone(190,.16,'sine',.12,.06); },
-  eject: ()=>{ tone(420,.15,'sawtooth',.12); tone(280,.2,'sawtooth',.14,.15); tone(150,.45,'triangle',.14,.32); },
-  sabotage: ()=>{ tone(480,.2,'sawtooth',.14); tone(280,.22,'sawtooth',.15,.2); tone(480,.2,'sawtooth',.14,.4); },
-  good: ()=>{ tone(523,.1,'triangle',.12); tone(659,.1,'triangle',.12,.09); tone(784,.22,'triangle',.14,.18); },
-  bad: ()=>{ tone(220,.18,'sawtooth',.12); tone(165,.26,'sawtooth',.12,.14); },
-  dark: ()=>{ tone(110,.5,'sawtooth',.16); tone(78,.6,'sine',.18,.2); },
-  kill: ()=>{ tone(190,.09,'square',.16); tone(95,.32,'sawtooth',.2,.08); },
-  win: ()=>[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.15,i*.13)),
-  lose: ()=>[330,294,262,220,165].forEach((f,i)=>tone(f,.28,'sawtooth',.12,i*.2))
+  click:()=>tone(620,.08,'triangle',.1), react:()=>tone(740,.07,'sine',.09),
+  pageTurn:()=>{tone(280,.06,'sawtooth',.04);tone(520,.09,'triangle',.06,.05);tone(780,.08,'sine',.05,.1);},
+  erase:()=>tone(180+Math.random()*80,.06,'square',.06),
+  vent:()=>{tone(340,.08,'sine',.1);tone(190,.16,'sine',.12,.06);},
+  eject:()=>{tone(420,.15,'sawtooth',.12);tone(280,.2,'sawtooth',.14,.15);tone(150,.45,'triangle',.14,.32);},
+  sabotage:()=>{tone(480,.2,'sawtooth',.14);tone(280,.22,'sawtooth',.15,.2);tone(480,.2,'sawtooth',.14,.4);},
+  good:()=>{tone(523,.1,'triangle',.12);tone(659,.1,'triangle',.12,.09);tone(784,.22,'triangle',.14,.18);},
+  bad:()=>{tone(220,.18,'sawtooth',.12);tone(165,.26,'sawtooth',.12,.14);},
+  dark:()=>{tone(110,.5,'sawtooth',.16);tone(78,.6,'sine',.18,.2);},
+  kill:()=>{tone(190,.09,'square',.16);tone(95,.32,'sawtooth',.2,.08);},
+  win:()=>[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.18,'triangle',.15,i*.13)),
+  lose:()=>[330,294,262,220,165].forEach((f,i)=>tone(f,.28,'sawtooth',.12,i*.2))
 };
 
 function burst(emoji, n=5){
@@ -567,16 +638,8 @@ function spawnBookCloud(roomId, type, text){
   if(!r) return;
   bookClouds.push({x:r.book.x, y:r.book.y-28, text, type, life:2.4, maxLife:2.4});
 }
-function shakeScreen(){
-  document.body.classList.remove('shake');
-  void document.body.offsetWidth;
-  document.body.classList.add('shake');
-}
-function showBanner(text, ms=3200){
-  const b = document.getElementById('banner');
-  b.textContent = text; b.classList.add('show');
-  clearTimeout(b._t); b._t = setTimeout(()=>b.classList.remove('show'), ms);
-}
+function shakeScreen(){ document.body.classList.remove('shake'); void document.body.offsetWidth; document.body.classList.add('shake'); }
+function showBanner(text, ms=3200){ const b=document.getElementById('banner'); b.textContent=text; b.classList.add('show'); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove('show'),ms); }
 function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById('gameWrap').classList.toggle('active', id==='game');
@@ -585,58 +648,36 @@ function showScreen(id){
 function playEjectionAnim(ej){
   if(!ej || !ej.ts || ej.ts === lastEjectTs) return;
   lastEjectTs = ej.ts;
-  const card = document.getElementById('ejectCard');
-  const host = document.getElementById('ejectFlyerHost');
+  const card = document.getElementById('ejectCard'), host = document.getElementById('ejectFlyerHost');
   host.innerHTML = '';
   if(typeof ej.slot === 'number'){
-    const f = document.createElement('div');
-    f.className = 'eject-flyer';
-    f.style.background = ej.color || '#ff4757';
+    const f = document.createElement('div'); f.className = 'eject-flyer'; f.style.background = ej.color || '#ff4757';
     const nm = NAMES[ej.slot];
     if(charImgs[ej.slot]) f.innerHTML = `<img src="characters/${nm.toLowerCase()}.png" />`;
     else f.textContent = (ej.name || nm).slice(0,2).toUpperCase();
     host.appendChild(f);
   }
   document.getElementById('ejectVerdict').textContent = ej.verdict || '';
-  card.classList.add('open');
-  sfx.eject();
-  setTimeout(()=>{ card.classList.remove('open'); }, 3100);
+  card.classList.add('open'); sfx.eject();
+  setTimeout(()=>card.classList.remove('open'), 3100);
 }
-
 function canWalk(x, y){
-  for(let i=0;i<WALKABLES.length;i++){
-    const r = WALKABLES[i];
-    if(x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return true;
-  }
+  for(let i=0;i<WALKABLES.length;i++){ const r = WALKABLES[i]; if(x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h) return true; }
   return false;
 }
-function getRoomAt(x, y){
-  for(const r of ROOMS){
-    if(x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h) return r;
-  }
-  return null;
-}
+function getRoomAt(x, y){ for(const r of ROOMS){ if(x>=r.x && x<=r.x+r.w && y>=r.y && y<=r.y+r.h) return r; } return null; }
 
 document.getElementById('btnPlay').onclick = ()=>{ sfx.click(); showScreen('scrInstr'); };
 document.getElementById('btnCloseInstr').onclick = ()=>{ sfx.click(); showScreen('scrRoom'); };
 document.getElementById('btnMute').onclick = ()=>{ muted=!muted; document.getElementById('btnMute').textContent = muted?'🔇':'🔊'; };
-
 document.querySelectorAll('.react-btn').forEach(btn=>{
-  btn.onclick = ()=>{
-    if(!roomRef || mySlot === null || gameState?.phase !== 'playing') return;
-    sfx.react();
-    roomRef.child(`players/${mySlot}/react`).set({emoji: btn.dataset.em, ts: Date.now()});
-  };
+  btn.onclick = ()=>{ if(!roomRef || mySlot===null || gameState?.phase!=='playing') return; sfx.react(); roomRef.child(`players/${mySlot}/react`).set({emoji:btn.dataset.em, ts:Date.now()}); };
 });
 
 const sLights = document.getElementById('setLights'), sKill = document.getElementById('setKill'), sSpeed = document.getElementById('setSpeed');
 function syncSettingsToDb(){
   if(!roomRef || gameState?.hostId !== clientId) return;
-  roomRef.child('settings').set({
-    lightsCycle: Number(sLights.value),
-    killCooldown: Number(sKill.value),
-    walkSpeed: Number(sSpeed.value)
-  });
+  roomRef.child('settings').set({lightsCycle:Number(sLights.value), killCooldown:Number(sKill.value), walkSpeed:Number(sSpeed.value)});
 }
 [sLights, sKill, sSpeed].forEach(el=>el.addEventListener('input', ()=>{
   document.getElementById('valLights').textContent = sLights.value + 's';
@@ -646,38 +687,26 @@ function syncSettingsToDb(){
 }));
 
 const stickerRow = document.getElementById('stickerRow');
-STICKERS.forEach(s=>{
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'stk'; b.textContent = s;
-  b.onclick = ()=>{ sendChatMsg(s); };
-  stickerRow.appendChild(b);
-});
+STICKERS.forEach(s=>{ const b=document.createElement('button'); b.type='button'; b.className='stk'; b.textContent=s; b.onclick=()=>sendChatMsg(s); stickerRow.appendChild(b); });
 
 function connectRoom(code, isCreate){
   if(roomRef) roomRef.off();
   roomCode = code; saveSession();
   document.getElementById('lobbyCode').textContent = code;
   roomRef = db.ref('rooms/' + code);
-  if(isCreate){
-    roomRef.set({phase:'lobby', hostId:clientId, createdAt:Date.now(), settings:{lightsCycle:10, killCooldown:12, walkSpeed:290}});
-  }
+  if(isCreate) roomRef.set({phase:'lobby', hostId:clientId, createdAt:Date.now(), settings:{lightsCycle:10, killCooldown:12, walkSpeed:290}});
   roomRef.on('value', snap=>{
     const prevPhase = gameState?.phase;
     gameState = snap.val() || {phase:'lobby'};
     renderLobby();
-
     const st = gameState.settings || {lightsCycle:10, killCooldown:12, walkSpeed:290};
     const isHost = gameState.hostId === clientId;
-    sLights.value = st.lightsCycle; sKill.value = st.killCooldown; sSpeed.value = st.walkSpeed;
-    sLights.disabled = !isHost; sKill.disabled = !isHost; sSpeed.disabled = !isHost;
-    document.getElementById('valLights').textContent = st.lightsCycle + 's';
-    document.getElementById('valKill').textContent = st.killCooldown + 's';
-    document.getElementById('valSpeed').textContent = st.walkSpeed;
-
-    if(gameState.eject && gameState.eject.ts && (Date.now() - gameState.eject.ts) < 5000){
-      playEjectionAnim(gameState.eject);
-    }
-
+    sLights.value=st.lightsCycle; sKill.value=st.killCooldown; sSpeed.value=st.walkSpeed;
+    sLights.disabled=!isHost; sKill.disabled=!isHost; sSpeed.disabled=!isHost;
+    document.getElementById('valLights').textContent=st.lightsCycle+'s';
+    document.getElementById('valKill').textContent=st.killCooldown+'s';
+    document.getElementById('valSpeed').textContent=st.walkSpeed;
+    if(gameState.eject && gameState.eject.ts && (Date.now()-gameState.eject.ts)<5000) playEjectionAnim(gameState.eject);
     const fxMap = gameState.bookFx || {};
     Object.keys(fxMap).forEach(roomId=>{
       const fx = fxMap[roomId];
@@ -686,898 +715,566 @@ function connectRoom(code, isCreate){
         seenBookFx[roomId] = fx.ts;
         if(isFresh){
           spawnBookCloud(roomId, fx.type, fx.text);
-          if(fx.type === 'sabotage'){
-            sirenUntil = Date.now() + 3000;
-            sfx.sabotage();
-            showBanner('🚨 A medical logbook was SABOTAGED!', 3000);
-          }
+          if(fx.type==='sabotage'){ sirenUntil=Date.now()+3000; sfx.sabotage(); showBanner('🚨 A medical logbook was SABOTAGED!',3000); }
         }
       }
     });
-
-    if(activeBookRoom && mySlot === gameState.impostorSlot && document.getElementById('taskModal').classList.contains('open')){
-      updateSabUi(getTaskHp(activeBookRoom.id));
-    }
-
-    if(gameState.phase === 'playing'){
-      if(prevPhase !== 'playing'){
+    if(activeBookRoom && mySlot===gameState.impostorSlot && document.getElementById('taskModal').classList.contains('open')) updateSabUi(getTaskHp(activeBookRoom.id));
+    if(gameState.phase==='playing'){
+      if(prevPhase!=='playing'){
         showScreen('game');
-        if(mySlot !== null && gameState.players?.[mySlot]){
-          myPos.x = gameState.players[mySlot].x;
-          myPos.y = gameState.players[mySlot].y;
-        }
-        if(prevPhase === 'lobby') revealRole();
+        if(mySlot!==null && gameState.players?.[mySlot]){ myPos.x=gameState.players[mySlot].x; myPos.y=gameState.players[mySlot].y; }
+        if(prevPhase==='lobby') revealRole();
       }
       document.getElementById('voteModal').classList.remove('open');
-    } else if(gameState.phase === 'meeting'){
-      showScreen('game');
-      openVoteModal();
-      renderChat();
-    } else if(gameState.phase === 'gameover'){
-      showGameOver();
-    } else if(gameState.phase === 'lobby' && prevPhase && prevPhase !== 'lobby'){
-      showScreen('scrLobby');
-    }
+    } else if(gameState.phase==='meeting'){ showScreen('game'); openVoteModal(); renderChat(); }
+    else if(gameState.phase==='gameover'){ showGameOver(); }
+    else if(gameState.phase==='lobby' && prevPhase && prevPhase!=='lobby'){ showScreen('scrLobby'); }
   });
   showScreen('scrLobby');
 }
 
-document.getElementById('btnCreate').onclick = ()=>{
-  sfx.click();
-  const code = String(Math.floor(1000 + Math.random()*9000));
-  document.getElementById('roomCodeInput').value = code;
-  connectRoom(code, true);
-};
-document.getElementById('btnJoin').onclick = ()=>{
-  sfx.click();
-  const code = document.getElementById('roomCodeInput').value.trim();
-  if(code.length !== 4){ sfx.bad(); return; }
-  connectRoom(code, false);
-};
+document.getElementById('btnCreate').onclick = ()=>{ sfx.click(); const code=String(Math.floor(1000+Math.random()*9000)); document.getElementById('roomCodeInput').value=code; connectRoom(code,true); };
+document.getElementById('btnJoin').onclick = ()=>{ sfx.click(); const code=document.getElementById('roomCodeInput').value.trim(); if(code.length!==4){sfx.bad();return;} connectRoom(code,false); };
 
 function renderLobby(){
-  const grid = document.getElementById('lobbyGrid');
-  const players = gameState?.players || {};
-  let count = 0;
-  grid.innerHTML = '';
-  NAMES.forEach((name, slot)=>{
-    const p = players[slot];
-    if(p) count++;
-    const mine = p && p.owner === clientId;
-    if(mine){ mySlot = slot; saveSession(); }
-    const div = document.createElement('div');
-    div.className = 'slot' + (mine?' mine':(p?' taken':''));
-    let avHtml = `<span style="color:#fff">${name.slice(0,2).toUpperCase()}</span>`;
-    if(charImgs[slot]) avHtml = `<img src="characters/${name.toLowerCase()}.png" />`;
-    else if(p?.photo) avHtml = `<img src="${p.photo}" />`;
-    div.innerHTML = `
-      <div class="avatar-ring" style="background:${COLORS[slot]}">${avHtml}</div>
-      <div class="nm">${name}</div>
-      <div class="st">${mine?'YOU ✓':(p?'Taken':'Tap to pick')}</div>
-      ${mine?`<button class="mini-btn" data-up="${slot}">Upload Face</button>`:''}
-    `;
-    div.onclick = (e)=>{
-      if(e.target.dataset.up !== undefined){
-        e.stopPropagation(); photoUploadSlot = slot;
-        document.getElementById('photoPicker').click(); return;
-      }
-      sfx.click();
-      if(p && p.owner !== clientId) return;
-      if(mySlot !== null && mySlot !== slot) roomRef.child('players/' + mySlot).remove();
-      const spX = 1430 + (slot%5)*36, spY = 760 + Math.floor(slot/5)*150;
-      roomRef.child('players/' + slot).set({
-        name, color:COLORS[slot], owner:clientId, x:spX, y:spY, facing:1, alive:true, photo: p?.photo || '', lastBeat:Date.now()
-      });
-      mySlot = slot; saveSession();
+  const grid=document.getElementById('lobbyGrid'), players=gameState?.players||{};
+  let count=0; grid.innerHTML='';
+  NAMES.forEach((name,slot)=>{
+    const p=players[slot]; if(p) count++;
+    const mine=p && p.owner===clientId; if(mine){ mySlot=slot; saveSession(); }
+    const div=document.createElement('div');
+    div.className='slot'+(mine?' mine':(p?' taken':''));
+    let avHtml=`<span style="color:#fff">${name.slice(0,2).toUpperCase()}</span>`;
+    if(charImgs[slot]) avHtml=`<img src="characters/${name.toLowerCase()}.png" />`;
+    else if(p?.photo) avHtml=`<img src="${p.photo}" />`;
+    div.innerHTML=`<div class="avatar-ring" style="background:${COLORS[slot]}">${avHtml}</div><div class="nm">${name}</div><div class="st">${mine?'YOU ✓':(p?'Taken':'Tap to pick')}</div>${mine?`<button class="mini-btn" data-up="${slot}">Upload Face</button>`:''}`;
+    div.onclick=(e)=>{
+      if(e.target.dataset.up!==undefined){ e.stopPropagation(); photoUploadSlot=slot; document.getElementById('photoPicker').click(); return; }
+      sfx.click(); if(p && p.owner!==clientId) return;
+      if(mySlot!==null && mySlot!==slot) roomRef.child('players/'+mySlot).remove();
+      const spX=1430+(slot%5)*36, spY=760+Math.floor(slot/5)*150;
+      roomRef.child('players/'+slot).set({name,color:COLORS[slot],owner:clientId,x:spX,y:spY,facing:1,alive:true,photo:p?.photo||'',lastBeat:Date.now()});
+      mySlot=slot; saveSession();
     };
     grid.appendChild(div);
   });
-  document.getElementById('lobbyCount').textContent = `${count} / 10`;
+  document.getElementById('lobbyCount').textContent=`${count} / 10`;
 }
 
-document.getElementById('photoPicker').onchange = (e)=>{
-  const f = e.target.files[0]; if(!f || photoUploadSlot===null) return;
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    const im = new Image();
-    im.onload = ()=>{
-      const c = document.createElement('canvas'); c.width=120; c.height=120;
-      c.getContext('2d').drawImage(im,0,0,120,120);
-      roomRef.child(`players/${photoUploadSlot}/photo`).set(c.toDataURL('image/jpeg', .72));
-    };
-    im.src = reader.result;
+document.getElementById('photoPicker').onchange=(e)=>{
+  const f=e.target.files[0]; if(!f||photoUploadSlot===null) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const im=new Image();
+    im.onload=()=>{ const c=document.createElement('canvas'); c.width=120; c.height=120; c.getContext('2d').drawImage(im,0,0,120,120); roomRef.child(`players/${photoUploadSlot}/photo`).set(c.toDataURL('image/jpeg',.72)); };
+    im.src=reader.result;
   };
   reader.readAsDataURL(f);
 };
 
-document.getElementById('btnStart').onclick = ()=>{
-  const players = gameState?.players || {};
-  const slots = Object.keys(players).map(Number);
-  if(slots.length < 1){ sfx.bad(); return; }
+document.getElementById('btnStart').onclick=()=>{
+  const players=gameState?.players||{}, slots=Object.keys(players).map(Number);
+  if(slots.length<1){ sfx.bad(); return; }
   sfx.click();
-  const imp = slots[Math.floor(Math.random()*slots.length)];
-  const now = Date.now(), cfg = getCfg();
-  killCooldownUntil = now + 5000;
-  const upd = {
-    phase:'playing', impostorSlot:imp, tasks:{}, taskHp:{}, bookFx:{}, bodies:{}, chat:{}, votes:{}, killedThisDark:{}, stats:null, eject:null,
-    nextLightsAt: now + cfg.lightsMs, lightsOutEndsAt: 0, allClearAt: 0, meetingCooldownUntil: now + 8000, meetingEndsAt: 0,
-    meetingReason:'', winnerMsg:'', winnerRole:''
-  };
-  slots.forEach((s,i)=>{
-    upd[`players/${s}/alive`] = true;
-    upd[`players/${s}/x`] = 1430 + (i%5)*36;
-    upd[`players/${s}/y`] = 760 + Math.floor(i/5)*150;
-  });
+  const imp=slots[Math.floor(Math.random()*slots.length)], now=Date.now(), cfg=getCfg();
+  killCooldownUntil=now+5000;
+  const upd={phase:'playing',impostorSlot:imp,tasks:{},taskHp:{},bookFx:{},bodies:{},chat:{},votes:{},killedThisDark:{},stats:null,eject:null,nextLightsAt:now+cfg.lightsMs,lightsOutEndsAt:0,allClearAt:0,meetingCooldownUntil:now+8000,meetingEndsAt:0,meetingReason:'',winnerMsg:'',winnerRole:''};
+  slots.forEach((s,i)=>{ upd[`players/${s}/alive`]=true; upd[`players/${s}/x`]=1430+(i%5)*36; upd[`players/${s}/y`]=760+Math.floor(i/5)*150; });
   roomRef.update(upd);
 };
 
 function revealRole(){
-  const isImp = mySlot === gameState.impostorSlot;
-  const rc = document.getElementById('roleCard');
-  document.getElementById('roleEmoji').textContent = isImp ? '🗡️😈' : '💖🫖';
-  document.getElementById('roleTitle').textContent = isImp ? 'OVARIAN BETRAYER' : 'LOYAL OVARIAN MEMBER';
-  document.getElementById('roleTitle').style.color = isImp ? '#ff4757' : '#2ecc71';
-  document.getElementById('roleSub').textContent = isImp
-    ? "Use Vents, erase signed books (10 swipes), and betray during Lights Out!"
-    : "Follow the glowing cyan doors, open medical logbooks, watch Security CCTV, and spot the Betrayer!";
-  rc.classList.add('open');
-  isImp ? sfx.dark() : sfx.good();
-  burst(isImp?'😈':'💖', 6);
-  setTimeout(()=>rc.classList.remove('open'), 2600);
+  const isImp=mySlot===gameState.impostorSlot, rc=document.getElementById('roleCard');
+  document.getElementById('roleEmoji').textContent=isImp?'🗡️😈':'💖🫖';
+  document.getElementById('roleTitle').textContent=isImp?'OVARIAN BETRAYER':'LOYAL OVARIAN MEMBER';
+  document.getElementById('roleTitle').style.color=isImp?'#ff4757':'#2ecc71';
+  document.getElementById('roleSub').textContent=isImp?"Use Vents, erase signed books (10 swipes), and betray during Lights Out!":"Follow the glowing cyan doors, solve randomized medical logbooks, and watch out during Lights Out!";
+  rc.classList.add('open'); isImp?sfx.dark():sfx.good(); burst(isImp?'😈':'💖',6);
+  setTimeout(()=>rc.classList.remove('open'),2600);
 }
 
-const jz = document.getElementById('joyZone'), jk = document.getElementById('joyKnob');
-function setJoy(cx, cy){
-  const r = jz.getBoundingClientRect();
-  const mx = r.left + r.width/2, my = r.top + r.height/2;
-  let dx = cx - mx, dy = cy - my;
-  const dist = Math.hypot(dx, dy), max = 44;
-  if(dist > max){ dx = dx/dist*max; dy = dy/dist*max; }
-  jk.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-  joy.dx = dx/max; joy.dy = dy/max;
+const jz=document.getElementById('joyZone'), jk=document.getElementById('joyKnob');
+function setJoy(cx,cy){
+  const r=jz.getBoundingClientRect(), mx=r.left+r.width/2, my=r.top+r.height/2;
+  let dx=cx-mx, dy=cy-my; const dist=Math.hypot(dx,dy), max=44;
+  if(dist>max){ dx=dx/dist*max; dy=dy/dist*max; }
+  jk.style.transform=`translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  joy.dx=dx/max; joy.dy=dy/max;
 }
-jz.addEventListener('touchstart', e=>{ e.preventDefault(); const t=e.changedTouches[0]; joy.active=true; joy.id=t.identifier; setJoy(t.clientX,t.clientY); },{passive:false});
-jz.addEventListener('touchmove', e=>{ e.preventDefault(); for(const t of e.changedTouches) if(t.identifier===joy.id) setJoy(t.clientX,t.clientY); },{passive:false});
-function endJoy(){ joy.active=false; joy.dx=0; joy.dy=0; jk.style.transform='translate(-50%,-50%)'; }
-jz.addEventListener('touchend', endJoy); jz.addEventListener('touchcancel', endJoy);
+jz.addEventListener('touchstart',e=>{e.preventDefault();const t=e.changedTouches[0];joy.active=true;joy.id=t.identifier;setJoy(t.clientX,t.clientY);},{passive:false});
+jz.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===joy.id)setJoy(t.clientX,t.clientY);},{passive:false});
+function endJoy(){joy.active=false;joy.dx=0;joy.dy=0;jk.style.transform='translate(-50%,-50%)';}
+jz.addEventListener('touchend',endJoy); jz.addEventListener('touchcancel',endJoy);
 
-const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-let camX = 1505, camY = 815;
-function resize(){ cv.width = window.innerWidth*devicePixelRatio; cv.height = window.innerHeight*devicePixelRatio; }
-window.addEventListener('resize', resize); resize();
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+let camX=1505, camY=815;
+function resize(){ cv.width=window.innerWidth*devicePixelRatio; cv.height=window.innerHeight*devicePixelRatio; }
+window.addEventListener('resize',resize); resize();
 
-cv.addEventListener('pointerdown', e=>{
-  if(!gameState || gameState.phase !== 'playing' || mySlot === null) return;
-  const me = gameState.players?.[mySlot]; if(!me?.alive) return;
-  const isImp = mySlot === gameState.impostorSlot;
-  const dpr = devicePixelRatio, vw = cv.width/dpr, vh = cv.height/dpr;
-  const wx = e.clientX - vw/2 + camX, wy = e.clientY - vh/2 + camY;
-  const tasks = gameState.tasks || {};
+cv.addEventListener('pointerdown',e=>{
+  if(!gameState||gameState.phase!=='playing'||mySlot===null) return;
+  const me=gameState.players?.[mySlot]; if(!me?.alive) return;
+  const isImp=mySlot===gameState.impostorSlot, dpr=devicePixelRatio, vw=cv.width/dpr, vh=cv.height/dpr;
+  const wx=e.clientX-vw/2+camX, wy=e.clientY-vh/2+camY, tasks=gameState.tasks||{};
   for(const r of TASK_ROOMS){
-    if(Math.hypot(wx-r.book.x, wy-r.book.y) < 55 && Math.hypot(myPos.x-r.book.x, myPos.y-r.book.y) < 115){
-      if(!isImp && !tasks[r.id]) openTaskBook(r);
-      else if(isImp && tasks[r.id]) openSabotageBook(r);
+    if(Math.hypot(wx-r.book.x,wy-r.book.y)<55 && Math.hypot(myPos.x-r.book.x,myPos.y-r.book.y)<115){
+      if(!isImp&&!tasks[r.id]) openTaskBook(r);
+      else if(isImp&&tasks[r.id]) openSabotageBook(r);
       return;
     }
   }
 });
 
-function incStat(slot, field){
-  if(!roomRef || slot === null) return;
-  roomRef.child(`stats/${slot}/${field}`).transaction(v => (v || 0) + 1);
-}
-
+function incStat(slot,field){ if(!roomRef||slot===null) return; roomRef.child(`stats/${slot}/${field}`).transaction(v=>(v||0)+1); }
 function completeBookTask(room){
-  sfx.good(); burst('📚', 5);
-  document.getElementById('bookFeedback').style.color = '#059669';
-  document.getElementById('bookFeedback').textContent = 'Logbook signed! Gossip certified ✓';
-  const nowTs = Date.now();
-  spawnBookCloud(room.id, 'done', 'Task Done! ✓');
-  seenBookFx[room.id] = nowTs;
-  incStat(mySlot, 'tasks');
-  const upd = {};
-  upd[`tasks/${room.id}`] = true;
-  upd[`taskHp/${room.id}`] = TASK_MAX_HP;
-  upd[`bookFx/${room.id}`] = {type:'done', text:'Task Done! ✓', ts:nowTs};
+  sfx.good(); burst('📚',5);
+  document.getElementById('bookFeedback').style.color='#059669';
+  document.getElementById('bookFeedback').textContent='Logbook signed! Gossip certified ✓';
+  const nowTs=Date.now(); spawnBookCloud(room.id,'done','Task Done! ✓'); seenBookFx[room.id]=nowTs; incStat(mySlot,'tasks');
+  const upd={}; upd[`tasks/${room.id}`]=true; upd[`taskHp/${room.id}`]=TASK_MAX_HP; upd[`bookFx/${room.id}`]={type:'done',text:'Task Done! ✓',ts:nowTs};
   roomRef.update(upd).then(()=>{
-    const done = Object.keys({...gameState.tasks, [room.id]:true}).length;
-    if(done >= TASK_ROOMS.length){
-      roomRef.update({phase:'gameover', winnerRole:'loyal', winnerMsg:'All 10 medical logbooks signed! Loyalty & tea saved Barpeta!'});
-    }
+    const done=Object.keys({...gameState.tasks,[room.id]:true}).length;
+    if(done>=TASK_ROOMS.length) roomRef.update({phase:'gameover',winnerRole:'loyal',winnerMsg:'All 10 medical logbooks signed! Loyalty & tea saved Barpeta!'});
   });
-  setTimeout(()=>document.getElementById('taskModal').classList.remove('open'), 620);
+  setTimeout(()=>document.getElementById('taskModal').classList.remove('open'),620);
 }
-
-function getTaskHp(roomId){
-  const v = gameState?.taskHp?.[roomId];
-  return (typeof v === 'number') ? v : TASK_MAX_HP;
-}
+function getTaskHp(roomId){ const v=gameState?.taskHp?.[roomId]; return (typeof v==='number')?v:TASK_MAX_HP; }
 function updateSabUi(hp){
-  const clamped = Math.max(0, Math.min(TASK_MAX_HP, hp));
-  document.getElementById('sabHpTxt').textContent = clamped;
-  document.getElementById('sabHpFill').style.width = `${(clamped/TASK_MAX_HP)*100}%`;
-  document.getElementById('sabSig').style.opacity = Math.max(0.08, clamped/TASK_MAX_HP);
+  const clamped=Math.max(0,Math.min(TASK_MAX_HP,hp));
+  document.getElementById('sabHpTxt').textContent=clamped;
+  document.getElementById('sabHpFill').style.width=`${(clamped/TASK_MAX_HP)*100}%`;
+  document.getElementById('sabSig').style.opacity=Math.max(0.08,clamped/TASK_MAX_HP);
 }
+function taskErr(msg){ sfx.bad(); shakeScreen(); const fb=document.getElementById('bookFeedback'); fb.style.color='#dc2626'; fb.textContent=msg; }
 
 function openTaskBook(room){
-  if(mySlot === gameState.impostorSlot) return;
-  activeBookRoom = room;
-  sfx.pageTurn();
-  const wrap = document.getElementById('bookWrap');
-  wrap.classList.remove('opening');
-  document.getElementById('loyalBookBody').style.display = 'block';
-  document.getElementById('sabBookBody').style.display = 'none';
-  document.getElementById('coverSeal').textContent = '📖';
-  document.getElementById('coverTitle').textContent = room.book.label;
-  document.getElementById('coverSub').textContent = room.name;
-  document.getElementById('bookRoom').textContent = `${room.name} · ${room.book.label}`;
-  document.getElementById('bookFeedback').textContent = '';
-
-  const area = document.getElementById('bookInteractive');
-  area.innerHTML = '';
-  const mode = Math.floor(Math.random()*4);
-
-  if(mode === 0){
-    const item = TASK_POOL[Math.floor(Math.random()*TASK_POOL.length)];
-    document.getElementById('bookQ').textContent = item.q;
-    item.opts.map((txt,idx)=>({txt, ok:idx===item.a})).sort(()=>Math.random()-.5).forEach(o=>{
-      const b = document.createElement('button');
-      b.className = 'book-opt'; b.textContent = o.txt;
-      b.onclick = ()=>{
-        if(o.ok){ b.classList.add('good'); completeBookTask(room); }
-        else { b.classList.add('bad'); sfx.bad(); shakeScreen(); document.getElementById('bookFeedback').style.color='#dc2626'; document.getElementById('bookFeedback').textContent='Wrong entry! Try another.'; }
-      };
+  if(mySlot===gameState.impostorSlot) return;
+  activeBookRoom=room; sfx.pageTurn();
+  const wrap=document.getElementById('bookWrap'); wrap.classList.remove('opening');
+  document.getElementById('loyalBookBody').style.display='block';
+  document.getElementById('sabBookBody').style.display='none';
+  document.getElementById('coverSeal').textContent='📖';
+  document.getElementById('coverTitle').textContent=room.book.label;
+  document.getElementById('coverSub').textContent=room.name;
+  document.getElementById('bookFeedback').textContent='';
+  const task=drawRoomTask(room.id);
+  document.getElementById('bookRoom').textContent=`${room.name} · Task #${task.id}`;
+  document.getElementById('bookQ').textContent=task.q;
+  const area=document.getElementById('bookInteractive'); area.innerHTML='';
+  if(task.svg){ const st=document.createElement('div'); st.className='svg-stage'; st.innerHTML=task.svg; area.appendChild(st); }
+  if(task.type==='mcq'){
+    shuffle(task.opts.map((txt,idx)=>({txt,ok:idx===task.a}))).forEach(o=>{
+      const b=document.createElement('button'); b.className='book-opt'; b.textContent=o.txt;
+      b.onclick=()=>{ if(o.ok){b.classList.add('good');completeBookTask(room);}else{b.classList.add('bad');taskErr('Wrong entry! Try another.');} };
       area.appendChild(b);
     });
-  } else if(mode === 1){
-    document.getElementById('bookQ').textContent = '⚡ Flip all 3 department switches ON!';
-    const row = document.createElement('div'); row.className = 'sw-row';
-    const state = [false,false,false];
-    state.forEach((_,i)=>{
-      const b = document.createElement('button'); b.className = 'sw-btn'; b.textContent = 'OFF';
-      b.onclick = ()=>{
-        if(state[i]) return;
-        state[i] = true; b.classList.add('on'); b.textContent = 'ON ✓'; sfx.click();
-        if(state.every(Boolean)) completeBookTask(room);
-      };
-      row.appendChild(b);
+  } else if(task.type==='imgMcq'){
+    const grid=document.createElement('div'); grid.className='svg-grid';
+    shuffle(task.opts).forEach((o,i)=>{
+      const card=document.createElement('button'); card.type='button'; card.className='svg-card';
+      card.innerHTML=`${o.svg}<span>${['Option A','Option B','Option C','Option D'][i]}</span>`;
+      card.onclick=()=>{ if(o.ok){card.classList.add('good');completeBookTask(room);}else{card.classList.add('bad');taskErr('Not that image! Try another.');} };
+      grid.appendChild(card);
     });
-    area.appendChild(row);
-  } else if(mode === 2){
-    document.getElementById('bookQ').textContent = '🧼 Scrub hands! Tap 8 times fast:';
-    let count = 0;
-    const bar = document.createElement('div'); bar.className = 'scrub-bar';
-    const fill = document.createElement('div'); fill.className = 'scrub-fill'; bar.appendChild(fill);
-    const btn = document.createElement('button'); btn.className = 'btn btn-blue'; btn.textContent = '🫧 SCRUB (0 / 8)';
-    btn.onclick = ()=>{
-      count++; sfx.click();
-      fill.style.width = `${Math.min(100, count/8*100)}%`;
-      btn.textContent = `🫧 SCRUB (${count} / 8)`;
-      if(count >= 8){ btn.disabled = true; completeBookTask(room); }
-    };
-    area.appendChild(bar); area.appendChild(btn);
-  } else {
-    document.getElementById('bookQ').textContent = '💉 Slide into the GREEN zone (70–90%) & tap INJECT!';
-    const tr = document.createElement('div'); tr.className = 'syr-track';
-    const zn = document.createElement('div'); zn.className = 'syr-zone'; tr.appendChild(zn);
-    const sl = document.createElement('input'); sl.type='range'; sl.min=0; sl.max=100; sl.value=20; sl.style.width='100%'; tr.appendChild(sl);
-    const btn = document.createElement('button'); btn.className = 'btn btn-green'; btn.textContent = 'INJECT DOSE';
-    btn.onclick = ()=>{
-      const v = Number(sl.value);
-      if(v >= 70 && v <= 90) completeBookTask(room);
-      else { sfx.bad(); shakeScreen(); document.getElementById('bookFeedback').style.color='#dc2626'; document.getElementById('bookFeedback').textContent=`Missed (${v}%)! Aim between 70–90%.`; }
-    };
-    area.appendChild(tr); area.appendChild(btn);
+    area.appendChild(grid);
+  } else if(task.type==='match'){
+    const lefts=shuffle(task.pairs.map((p,i)=>({text:p[0],id:i}))), rights=shuffle(task.pairs.map((p,i)=>({text:p[1],id:i})));
+    let selL=null, selR=null, matched=0;
+    const wrapM=document.createElement('div'); wrapM.className='match-wrap';
+    const colL=document.createElement('div'); colL.className='match-col';
+    const colR=document.createElement('div'); colR.className='match-col';
+    function checkPair(){
+      if(!selL||!selR) return;
+      if(selL.dataset.id===selR.dataset.id){
+        selL.classList.remove('sel'); selR.classList.remove('sel'); selL.classList.add('done'); selR.classList.add('done');
+        selL.disabled=true; selR.disabled=true; selL=null; selR=null; matched++; sfx.click();
+        if(matched===task.pairs.length) completeBookTask(room);
+      } else {
+        const a=selL, b=selR; a.classList.remove('sel'); b.classList.remove('sel'); a.classList.add('bad'); b.classList.add('bad');
+        selL=null; selR=null; taskErr('Mismatch! Try again.');
+        setTimeout(()=>{a.classList.remove('bad');b.classList.remove('bad');},450);
+      }
+    }
+    lefts.forEach(item=>{ const b=document.createElement('button'); b.type='button'; b.className='match-btn'; b.textContent=item.text; b.dataset.id=item.id; b.onclick=()=>{if(b.disabled)return;colL.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selL=b;sfx.click();checkPair();}; colL.appendChild(b); });
+    rights.forEach(item=>{ const b=document.createElement('button'); b.type='button'; b.className='match-btn'; b.textContent=item.text; b.dataset.id=item.id; b.onclick=()=>{if(b.disabled)return;colR.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');selR=b;sfx.click();checkPair();}; colR.appendChild(b); });
+    wrapM.appendChild(colL); wrapM.appendChild(colR); area.appendChild(wrapM);
+  } else if(task.type==='order'){
+    let step=0;
+    const picked=document.createElement('div'); picked.className='order-picked'; picked.textContent='Tap in correct order (1 → '+task.items.length+')'; area.appendChild(picked);
+    const list=document.createElement('div'); list.className='order-list';
+    shuffle(task.items.map((txt,idx)=>({txt,idx}))).forEach(item=>{
+      const b=document.createElement('button'); b.type='button'; b.className='order-item'; b.innerHTML=`<span>${item.txt}</span>`;
+      b.onclick=()=>{
+        if(b.disabled) return;
+        if(item.idx===step){ step++; b.disabled=true; b.classList.add('done'); b.innerHTML=`<span>${item.txt}</span><span class="order-num">${step}</span>`; picked.textContent=`Selected: ${task.items.slice(0,step).join(' → ')}`; sfx.click(); if(step===task.items.length) completeBookTask(room); }
+        else { b.classList.add('bad'); taskErr(`Not #${step+1}! Try again.`); setTimeout(()=>b.classList.remove('bad'),420); }
+      };
+      list.appendChild(b);
+    });
+    area.appendChild(list);
+  } else if(task.type==='slider'){
+    const rd=document.createElement('div'); rd.className='speed-readout'; rd.textContent=`${task.start}${task.unit}`;
+    const sl=document.createElement('input'); sl.type='range'; sl.min=task.min; sl.max=task.max; sl.step=task.step; sl.value=task.start; sl.style.width='100%'; sl.style.margin='8px 0 14px';
+    sl.oninput=()=>{ rd.textContent=`${sl.value}${task.unit}`; };
+    const btn=document.createElement('button'); btn.className='btn btn-green'; btn.textContent='CONFIRM SPEED';
+    btn.onclick=()=>{ const v=Number(sl.value); if(v===task.target) completeBookTask(room); else taskErr(`Set to ${v}${task.unit} — target is ${task.target}${task.unit}!`); };
+    area.appendChild(rd); area.appendChild(sl); area.appendChild(btn);
   }
-
   document.getElementById('taskModal').classList.add('open');
-  clearTimeout(bookOpenTimer);
-  bookOpenTimer = setTimeout(()=>wrap.classList.add('opening'), 140);
+  clearTimeout(bookOpenTimer); bookOpenTimer=setTimeout(()=>wrap.classList.add('opening'),140);
 }
 
 function openSabotageBook(room){
-  if(mySlot !== gameState.impostorSlot || !gameState?.tasks?.[room.id]) return;
-  activeBookRoom = room;
-  sfx.pageTurn();
-  const wrap = document.getElementById('bookWrap');
-  wrap.classList.remove('opening');
-  document.getElementById('loyalBookBody').style.display = 'none';
-  document.getElementById('sabBookBody').style.display = 'block';
-  document.getElementById('coverSeal').textContent = '🧽';
-  document.getElementById('coverTitle').textContent = 'Sabotage Logbook';
-  document.getElementById('coverSub').textContent = room.name;
-  document.getElementById('bookRoom').textContent = `${room.name} · ERASER`;
-  document.getElementById('bookFeedback').textContent = '';
+  if(mySlot!==gameState.impostorSlot||!gameState?.tasks?.[room.id]) return;
+  activeBookRoom=room; sfx.pageTurn();
+  const wrap=document.getElementById('bookWrap'); wrap.classList.remove('opening');
+  document.getElementById('loyalBookBody').style.display='none';
+  document.getElementById('sabBookBody').style.display='block';
+  document.getElementById('coverSeal').textContent='🧽';
+  document.getElementById('coverTitle').textContent='Sabotage Logbook';
+  document.getElementById('coverSub').textContent=room.name;
+  document.getElementById('bookRoom').textContent=`${room.name} · ERASER`;
+  document.getElementById('bookFeedback').textContent='';
   updateSabUi(getTaskHp(room.id));
   document.getElementById('taskModal').classList.add('open');
-  clearTimeout(bookOpenTimer);
-  bookOpenTimer = setTimeout(()=>wrap.classList.add('opening'), 140);
+  clearTimeout(bookOpenTimer); bookOpenTimer=setTimeout(()=>wrap.classList.add('opening'),140);
 }
 
 function applyEraserSwipe(){
-  if(!activeBookRoom || mySlot !== gameState.impostorSlot) return;
-  const r = activeBookRoom;
-  if(!gameState?.tasks?.[r.id]) return;
-  const nextHp = getTaskHp(r.id) - 1;
-  sfx.erase();
-  updateSabUi(nextHp);
-  document.getElementById('bookFeedback').style.color = '#b91c1c';
-  document.getElementById('bookFeedback').textContent = `-1 HP! (${Math.max(0,nextHp)} HP left)`;
-
-  if(nextHp <= 0){
-    shakeScreen(); burst('🧽', 6);
-    const nowTs = Date.now();
-    spawnBookCloud(r.id, 'sabotage', 'Sabotaged! 🧽');
-    seenBookFx[r.id] = nowTs;
-    incStat(mySlot, 'sabotages');
-    const upd = {};
-    upd[`tasks/${r.id}`] = null;
-    upd[`taskHp/${r.id}`] = TASK_MAX_HP;
-    upd[`bookFx/${r.id}`] = {type:'sabotage', text:'Sabotaged! 🧽', ts:nowTs};
+  if(!activeBookRoom||mySlot!==gameState.impostorSlot) return;
+  const r=activeBookRoom; if(!gameState?.tasks?.[r.id]) return;
+  const nextHp=getTaskHp(r.id)-1; sfx.erase(); updateSabUi(nextHp);
+  document.getElementById('bookFeedback').style.color='#b91c1c';
+  document.getElementById('bookFeedback').textContent=`-1 HP! (${Math.max(0,nextHp)} HP left)`;
+  if(nextHp<=0){
+    shakeScreen(); burst('🧽',6);
+    const nowTs=Date.now(); spawnBookCloud(r.id,'sabotage','Sabotaged! 🧽'); seenBookFx[r.id]=nowTs; incStat(mySlot,'sabotages');
+    const upd={}; upd[`tasks/${r.id}`]=null; upd[`taskHp/${r.id}`]=TASK_MAX_HP; upd[`bookFx/${r.id}`]={type:'sabotage',text:'Sabotaged! 🧽',ts:nowTs};
     roomRef.update(upd);
-    document.getElementById('bookFeedback').textContent = 'Signature erased! Task sabotaged! (-10 HP)';
-    setTimeout(()=>document.getElementById('taskModal').classList.remove('open'), 650);
-  } else {
-    roomRef.child(`taskHp/${r.id}`).set(nextHp);
-  }
+    document.getElementById('bookFeedback').textContent='Signature erased! Task sabotaged! (-10 HP)';
+    setTimeout(()=>document.getElementById('taskModal').classList.remove('open'),650);
+  } else roomRef.child(`taskHp/${r.id}`).set(nextHp);
 }
+document.getElementById('btnEraseTap').onclick=applyEraserSwipe;
+const sabPad=document.getElementById('sabPad');
+sabPad.addEventListener('pointerdown',e=>{swipeLastX=e.clientX;eraseSwipeReady=true;});
+sabPad.addEventListener('pointermove',e=>{if(swipeLastX===null||!eraseSwipeReady)return;if(Math.abs(e.clientX-swipeLastX)>28){applyEraserSwipe();swipeLastX=e.clientX;eraseSwipeReady=false;setTimeout(()=>eraseSwipeReady=true,120);}});
+sabPad.addEventListener('pointerup',()=>{swipeLastX=null;eraseSwipeReady=true;});
+sabPad.addEventListener('pointercancel',()=>{swipeLastX=null;eraseSwipeReady=true;});
 
-document.getElementById('btnEraseTap').onclick = applyEraserSwipe;
-const sabPad = document.getElementById('sabPad');
-sabPad.addEventListener('pointerdown', e=>{ swipeLastX = e.clientX; eraseSwipeReady = true; });
-sabPad.addEventListener('pointermove', e=>{
-  if(swipeLastX === null || !eraseSwipeReady) return;
-  if(Math.abs(e.clientX - swipeLastX) > 28){
-    applyEraserSwipe(); swipeLastX = e.clientX; eraseSwipeReady = false;
-    setTimeout(()=>eraseSwipeReady = true, 120);
-  }
-});
-sabPad.addEventListener('pointerup', ()=>{ swipeLastX = null; eraseSwipeReady = true; });
-sabPad.addEventListener('pointercancel', ()=>{ swipeLastX = null; eraseSwipeReady = true; });
-
-document.getElementById('btnCloseBook').onclick = ()=>{ sfx.click(); activeBookRoom = null; document.getElementById('taskModal').classList.remove('open'); };
-document.getElementById('btnTask').onclick = ()=>{ if(currentBookRoom) openTaskBook(currentBookRoom); };
-document.getElementById('btnSab').onclick = ()=>{ if(currentBookRoom) openSabotageBook(currentBookRoom); };
-
-document.getElementById('btnVent').onclick = ()=>{
-  if(mySlot !== gameState?.impostorSlot) return;
-  let cur = 0, best = 9999;
-  VENTS.forEach((v,i)=>{ const d = Math.hypot(v.x-myPos.x, v.y-myPos.y); if(d < best){ best=d; cur=i; } });
-  const next = VENTS[(cur + 1) % VENTS.length];
-  myPos.x = next.x; myPos.y = next.y;
-  sfx.vent(); dust.push({x:next.x,y:next.y+10,a:.9,r:16});
-  showBanner(`🕳️ Vented to ${next.name}!`, 1600);
+document.getElementById('btnCloseBook').onclick=()=>{sfx.click();activeBookRoom=null;document.getElementById('taskModal').classList.remove('open');};
+document.getElementById('btnTask').onclick=()=>{if(currentBookRoom)openTaskBook(currentBookRoom);};
+document.getElementById('btnSab').onclick=()=>{if(currentBookRoom)openSabotageBook(currentBookRoom);};
+document.getElementById('btnVent').onclick=()=>{
+  if(mySlot!==gameState?.impostorSlot) return;
+  let cur=0, best=9999; VENTS.forEach((v,i)=>{const d=Math.hypot(v.x-myPos.x,v.y-myPos.y);if(d<best){best=d;cur=i;}});
+  const next=VENTS[(cur+1)%VENTS.length]; myPos.x=next.x; myPos.y=next.y; sfx.vent();
+  dust.push({x:next.x,y:next.y+10,a:.9,r:16}); showBanner(`🕳️ Vented to ${next.name}!`,1600);
 };
+document.getElementById('btnCctv').onclick=()=>{sfx.click();document.getElementById('cctvModal').classList.add('open');};
+document.getElementById('btnCloseCctv').onclick=()=>{sfx.click();document.getElementById('cctvModal').classList.remove('open');};
+document.getElementById('btnNextCam').onclick=()=>{sfx.click();camIdx=(camIdx+1)%CAMS.length;};
+document.getElementById('btnMap').onclick=()=>{sfx.click();document.getElementById('mapModal').classList.add('open');};
+document.getElementById('btnCloseMap').onclick=()=>{sfx.click();document.getElementById('mapModal').classList.remove('open');};
 
-document.getElementById('btnCctv').onclick = ()=>{ sfx.click(); document.getElementById('cctvModal').classList.add('open'); };
-document.getElementById('btnCloseCctv').onclick = ()=>{ sfx.click(); document.getElementById('cctvModal').classList.remove('open'); };
-document.getElementById('btnNextCam').onclick = ()=>{ sfx.click(); camIdx = (camIdx+1)%CAMS.length; };
-
-document.getElementById('btnMap').onclick = ()=>{ sfx.click(); document.getElementById('mapModal').classList.add('open'); };
-document.getElementById('btnCloseMap').onclick = ()=>{ sfx.click(); document.getElementById('mapModal').classList.remove('open'); };
-
-document.getElementById('btnKill').onclick = ()=>{
-  if(Date.now() < killCooldownUntil) return;
-  const target = findKillTarget();
-  if(target === null) return;
-  killCooldownUntil = Date.now() + getCfg().killMs;
-  sfx.kill(); shakeScreen(); burst('💔', 6);
-  incStat(mySlot, 'kills');
-  const tp = gameState.players[target];
+document.getElementById('btnKill').onclick=()=>{
+  if(Date.now()<killCooldownUntil) return;
+  const target=findKillTarget(); if(target===null) return;
+  killCooldownUntil=Date.now()+getCfg().killMs; sfx.kill(); shakeScreen(); burst('💔',6); incStat(mySlot,'kills');
+  const tp=gameState.players[target];
   roomRef.child(`players/${target}/alive`).set(false);
   roomRef.child(`killedThisDark/${target}`).set(tp.name);
-  roomRef.child(`bodies/${target}`).set({x:tp.x, y:tp.y, name:tp.name, color:tp.color});
+  roomRef.child(`bodies/${target}`).set({x:tp.x,y:tp.y,name:tp.name,color:tp.color});
   checkBetrayerWin();
 };
 function findKillTarget(){
-  if(!gameState || mySlot !== gameState.impostorSlot) return null;
-  const players = gameState.players || {};
-  let best = null, bd = 120;
-  Object.keys(players).forEach(k=>{
-    const s = Number(k), p = players[s];
-    if(s===mySlot || !p.alive) return;
-    const d = Math.hypot(p.x-myPos.x, p.y-myPos.y);
-    if(d < bd){ bd=d; best=s; }
-  });
+  if(!gameState||mySlot!==gameState.impostorSlot) return null;
+  const players=gameState.players||{}; let best=null, bd=120;
+  Object.keys(players).forEach(k=>{const s=Number(k),p=players[s];if(s===mySlot||!p.alive)return;const d=Math.hypot(p.x-myPos.x,p.y-myPos.y);if(d<bd){bd=d;best=s;}});
   return best;
 }
 function findNearbyBody(){
-  const bodies = gameState?.bodies || {};
-  for(const k of Object.keys(bodies)){
-    const b = bodies[k];
-    if(Math.hypot(b.x-myPos.x, b.y-myPos.y) < 120) return b;
-  }
+  const bodies=gameState?.bodies||{};
+  for(const k of Object.keys(bodies)){const b=bodies[k];if(Math.hypot(b.x-myPos.x,b.y-myPos.y)<120)return b;}
   return null;
 }
 function checkBetrayerWin(){
-  const players = gameState.players || {};
-  let loyalAlive = 0, impAlive = false;
-  Object.keys(players).forEach(k=>{
-    const s = Number(k), p = players[s];
-    if(!p.alive) return;
-    if(s === gameState.impostorSlot) impAlive = true; else loyalAlive++;
-  });
-  if(impAlive && loyalAlive <= 1 && Object.keys(players).length > 1){
-    roomRef.update({phase:'gameover', winnerRole:'betrayer', winnerMsg:'The Ovarian Betrayer wrecked the entire gossip circle!'});
-  }
+  const players=gameState.players||{}; let loyalAlive=0, impAlive=false;
+  Object.keys(players).forEach(k=>{const s=Number(k),p=players[s];if(!p.alive)return;if(s===gameState.impostorSlot)impAlive=true;else loyalAlive++;});
+  if(impAlive&&loyalAlive<=1&&Object.keys(players).length>1) roomRef.update({phase:'gameover',winnerRole:'betrayer',winnerMsg:'The Ovarian Betrayer wrecked the entire gossip circle!'});
 }
-
 function triggerMeeting(reason){
-  const me = gameState.players?.[mySlot]; if(!me?.alive) return;
-  sfx.click();
-  roomRef.update({phase:'meeting', votes:{}, chat:{}, bodies:{}, meetingEndsAt:Date.now()+MEET_DUR_MS, meetingReason:reason});
+  const me=gameState.players?.[mySlot]; if(!me?.alive) return; sfx.click();
+  roomRef.update({phase:'meeting',votes:{},chat:{},bodies:{},meetingEndsAt:Date.now()+MEET_DUR_MS,meetingReason:reason});
 }
-document.getElementById('btnMeet').onclick = ()=>{
-  if(Date.now() < (gameState?.meetingCooldownUntil||0)) return;
-  triggerMeeting(`${gameState.players[mySlot].name} rang the Common Room chaos bell!`);
-};
-document.getElementById('btnReport').onclick = ()=>{
-  const b = findNearbyBody();
-  if(!b) return;
-  triggerMeeting(`${gameState.players[mySlot].name} found ${b.name}'s spilled chai! ☕💀`);
-};
+document.getElementById('btnMeet').onclick=()=>{if(Date.now()<(gameState?.meetingCooldownUntil||0))return;triggerMeeting(`${gameState.players[mySlot].name} rang the Common Room chaos bell!`);};
+document.getElementById('btnReport').onclick=()=>{const b=findNearbyBody();if(!b)return;triggerMeeting(`${gameState.players[mySlot].name} found ${b.name}'s spilled chai! ☕💀`);};
 
 function resolveMeeting(){
-  const players = gameState?.players || {};
-  const votes = gameState?.votes || {};
-  const tally = {};
-  Object.values(votes).forEach(v=>tally[v] = (tally[v]||0)+1);
+  const players=gameState?.players||{}, votes=gameState?.votes||{}, tally={};
+  Object.values(votes).forEach(v=>tally[v]=(tally[v]||0)+1);
   let top='skip', max=0, tie=false;
-  Object.keys(tally).forEach(k=>{ if(tally[k]>max){max=tally[k];top=k;tie=false;} else if(tally[k]===max){tie=true;} });
-  const now = Date.now(), cfg = getCfg();
-  const upd = {phase:'playing', votes:{}, nextLightsAt:now+cfg.lightsMs, lightsOutEndsAt:0, meetingCooldownUntil:now+MEET_COOLDOWN_MS, meetingEndsAt:0};
-
-  if(!tie && top !== 'skip'){
-    const s = Number(top), p = players[s];
-    const wasImp = s === gameState.impostorSlot;
-    upd[`players/${s}/alive`] = false;
-    upd.eject = {
-      slot: s, name: p.name, color: p.color, ts: now,
-      verdict: wasImp ? `${p.name} WAS the Ovarian Betrayer! 🎉` : `${p.name} was a LOYAL member… oops! 😱`
-    };
-    if(wasImp){
-      upd.phase='gameover'; upd.winnerRole='loyal'; upd.winnerMsg=`${p.name} was the OVARIAN BETRAYER! Tea is safe!`;
-    }
-  } else {
-    upd.eject = {slot:null, name:'', color:'', ts:now, verdict:'No one was ejected. (Tie / Skip) 🍵'};
-  }
+  Object.keys(tally).forEach(k=>{if(tally[k]>max){max=tally[k];top=k;tie=false;}else if(tally[k]===max){tie=true;}});
+  const now=Date.now(), cfg=getCfg();
+  const upd={phase:'playing',votes:{},nextLightsAt:now+cfg.lightsMs,lightsOutEndsAt:0,meetingCooldownUntil:now+MEET_COOLDOWN_MS,meetingEndsAt:0};
+  if(!tie&&top!=='skip'){
+    const s=Number(top), p=players[s], wasImp=s===gameState.impostorSlot;
+    upd[`players/${s}/alive`]=false;
+    upd.eject={slot:s,name:p.name,color:p.color,ts:now,verdict:wasImp?`${p.name} WAS the Ovarian Betrayer! 🎉`:`${p.name} was a LOYAL member… oops! 😱`};
+    if(wasImp){upd.phase='gameover';upd.winnerRole='loyal';upd.winnerMsg=`${p.name} was the OVARIAN BETRAYER! Tea is safe!`;}
+  } else upd.eject={slot:null,name:'',color:'',ts:now,verdict:'No one was ejected. (Tie / Skip) 🍵'};
   roomRef.update(upd);
 }
-
 function openVoteModal(){
-  const m = document.getElementById('voteModal'); m.classList.add('open');
-  document.getElementById('voteReason').textContent = gameState.meetingReason || 'Who is not a loyal gossip member?';
-  const list = document.getElementById('voteList'); list.innerHTML = '';
-  const players = gameState.players || {};
-  const votes = gameState.votes || {};
+  const m=document.getElementById('voteModal'); m.classList.add('open');
+  document.getElementById('voteReason').textContent=gameState.meetingReason||'Who is not a loyal gossip member?';
+  const list=document.getElementById('voteList'); list.innerHTML='';
+  const players=gameState.players||{}, votes=gameState.votes||{};
   Object.keys(players).forEach(k=>{
-    const s = Number(k), p = players[s];
-    const b = document.createElement('button');
-    b.className = 'btn btn-dark';
-    b.style.padding = '9px'; b.style.fontSize = '13px';
-    b.style.opacity = p.alive ? 1 : .4;
-    b.textContent = p.alive ? p.name : `${p.name} 👻`;
-    b.disabled = !p.alive || !players[mySlot]?.alive;
-    b.onclick = ()=>{
-      sfx.click();
-      if(!votes[mySlot]) incStat(mySlot, 'votes');
-      roomRef.child('votes/' + mySlot).set(s);
-    };
+    const s=Number(k), p=players[s], b=document.createElement('button');
+    b.className='btn btn-dark'; b.style.padding='9px'; b.style.fontSize='13px'; b.style.opacity=p.alive?1:.4;
+    b.textContent=p.alive?p.name:`${p.name} 👻`; b.disabled=!p.alive||!players[mySlot]?.alive;
+    b.onclick=()=>{sfx.click();if(!votes[mySlot])incStat(mySlot,'votes');roomRef.child('votes/'+mySlot).set(s);};
     list.appendChild(b);
   });
-  const alive = !!players[mySlot]?.alive;
-  document.getElementById('chatInput').disabled = !alive;
-  document.getElementById('chatInput').placeholder = alive ? 'Type your accusation...' : 'Ghosts can only read...';
-
-  const aliveSlots = Object.keys(players).filter(k=>players[k].alive);
-  if(gameState.hostId === clientId && Object.keys(votes).length >= aliveSlots.length){
-    resolveMeeting();
-  }
+  const alive=!!players[mySlot]?.alive;
+  document.getElementById('chatInput').disabled=!alive;
+  document.getElementById('chatInput').placeholder=alive?'Type your accusation...':'Ghosts can only read...';
+  const aliveSlots=Object.keys(players).filter(k=>players[k].alive);
+  if(gameState.hostId===clientId&&Object.keys(votes).length>=aliveSlots.length) resolveMeeting();
 }
-document.getElementById('btnSkip').onclick = ()=>{
-  sfx.click();
-  if(gameState?.players?.[mySlot]?.alive){
-    if(!gameState?.votes?.[mySlot]) incStat(mySlot, 'votes');
-    roomRef.child('votes/' + mySlot).set('skip');
-  }
-};
+document.getElementById('btnSkip').onclick=()=>{sfx.click();if(gameState?.players?.[mySlot]?.alive){if(!gameState?.votes?.[mySlot])incStat(mySlot,'votes');roomRef.child('votes/'+mySlot).set('skip');}};
 
-function sendChatMsg(txt){
-  if(!roomRef || mySlot === null || !gameState?.players?.[mySlot]?.alive || !txt) return;
-  const me = gameState.players[mySlot];
-  sfx.click();
-  roomRef.child('chat').push({name:me.name, color:me.color, text:txt, ts:Date.now()});
-}
+function sendChatMsg(txt){ if(!roomRef||mySlot===null||!gameState?.players?.[mySlot]?.alive||!txt) return; const me=gameState.players[mySlot]; sfx.click(); roomRef.child('chat').push({name:me.name,color:me.color,text:txt,ts:Date.now()}); }
 function renderChat(){
-  const box = document.getElementById('chatMsgs');
-  const msgs = Object.values(gameState?.chat || {}).sort((a,b)=>a.ts-b.ts);
-  box.innerHTML = '';
-  if(!msgs.length){
-    box.innerHTML = '<div style="color:#94a3b8;text-align:center;margin:auto;font-size:12px">No gossip yet. Drop the drama!</div>';
-    return;
-  }
-  msgs.forEach(m=>{
-    const d = document.createElement('div'); d.className = 'chat-msg';
-    const b = document.createElement('b'); b.style.color = m.color || '#ffd166'; b.textContent = m.name + ': ';
-    const sp = document.createElement('span'); sp.textContent = m.text;
-    d.appendChild(b); d.appendChild(sp); box.appendChild(d);
-  });
-  box.scrollTop = box.scrollHeight;
+  const box=document.getElementById('chatMsgs'), msgs=Object.values(gameState?.chat||{}).sort((a,b)=>a.ts-b.ts); box.innerHTML='';
+  if(!msgs.length){ box.innerHTML='<div style="color:#94a3b8;text-align:center;margin:auto;font-size:12px">No gossip yet. Drop the drama!</div>'; return; }
+  msgs.forEach(m=>{ const d=document.createElement('div'); d.className='chat-msg'; const b=document.createElement('b'); b.style.color=m.color||'#ffd166'; b.textContent=m.name+': '; const sp=document.createElement('span'); sp.textContent=m.text; d.appendChild(b); d.appendChild(sp); box.appendChild(d); });
+  box.scrollTop=box.scrollHeight;
 }
-document.getElementById('chatForm').addEventListener('submit', e=>{
-  e.preventDefault();
-  const inp = document.getElementById('chatInput');
-  const txt = inp.value.trim();
-  if(txt){ sendChatMsg(txt); inp.value = ''; }
-});
+document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();const inp=document.getElementById('chatInput'),txt=inp.value.trim();if(txt){sendChatMsg(txt);inp.value='';}});
 
 function showGameOver(){
-  const scr = document.getElementById('scrOver');
-  const win = gameState.winnerRole === 'loyal';
-  scr.style.backgroundImage = `url('assets/${win?'victory':'defeat'}.jpg')`;
-  document.getElementById('overEmoji').textContent = win ? '🎉🏆💖' : '😈💀💔';
-  document.getElementById('overTitle').textContent = win ? 'LOYALTY WINS!' : 'BETRAYER WINS!';
-  document.getElementById('overTitle').style.color = win ? '#2ecc71' : '#ff4757';
-  document.getElementById('overMsg').textContent = gameState.winnerMsg || '';
-
-  const stats = gameState.stats || {};
-  const players = gameState.players || {};
-  let topGossip = {n:'—', v:0}, menace = {n:'—', v:0}, drama = {n:'—', v:0};
+  const scr=document.getElementById('scrOver'), win=gameState.winnerRole==='loyal';
+  scr.style.backgroundImage=`url('assets/${win?'victory':'defeat'}.jpg')`;
+  document.getElementById('overEmoji').textContent=win?'🎉🏆💖':'😈💀💔';
+  document.getElementById('overTitle').textContent=win?'LOYALTY WINS!':'BETRAYER WINS!';
+  document.getElementById('overTitle').style.color=win?'#2ecc71':'#ff4757';
+  document.getElementById('overMsg').textContent=gameState.winnerMsg||'';
+  const stats=gameState.stats||{}, players=gameState.players||{};
+  let topGossip={n:'—',v:0}, menace={n:'—',v:0}, drama={n:'—',v:0};
   Object.keys(stats).forEach(k=>{
-    const s = stats[k] || {}, nm = players[k]?.name || NAMES[Number(k)] || '—';
-    const tk = s.tasks || 0, mn = (s.sabotages || 0) + (s.kills || 0), vt = s.votes || 0;
-    if(tk > topGossip.v) topGossip = {n:nm, v:tk};
-    if(mn > menace.v) menace = {n:nm, v:mn};
-    if(vt > drama.v) drama = {n:nm, v:vt};
+    const s=stats[k]||{}, nm=players[k]?.name||NAMES[Number(k)]||'—';
+    const tk=s.tasks||0, mn=(s.sabotages||0)+(s.kills||0), vt=s.votes||0;
+    if(tk>topGossip.v)topGossip={n:nm,v:tk}; if(mn>menace.v)menace={n:nm,v:mn}; if(vt>drama.v)drama={n:nm,v:vt};
   });
-  document.getElementById('mvpBox').innerHTML = `
-    <div style="text-align:center;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:.4px">MATCH MVP AWARDS</div>
-    <div class="mvp-row"><span class="lbl">👑 Top Gossip</span><span class="val">${topGossip.n} (${topGossip.v} books)</span></div>
-    <div class="mvp-row"><span class="lbl">🧽 Sneakiest Menace</span><span class="val">${menace.n} (${menace.v} chaos)</span></div>
-    <div class="mvp-row"><span class="lbl">🎭 Drama Queen</span><span class="val">${drama.n} (${drama.v} votes)</span></div>
-  `;
-
-  showScreen('scrOver');
-  win ? (sfx.win(), burst('🎉',10)) : (sfx.lose(), burst('💔',8), shakeScreen());
+  document.getElementById('mvpBox').innerHTML=`<div style="text-align:center;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:.4px">MATCH MVP AWARDS</div><div class="mvp-row"><span class="lbl">👑 Top Gossip</span><span class="val">${topGossip.n} (${topGossip.v} books)</span></div><div class="mvp-row"><span class="lbl">🧽 Sneakiest Menace</span><span class="val">${menace.n} (${menace.v} chaos)</span></div><div class="mvp-row"><span class="lbl">🎭 Drama Queen</span><span class="val">${drama.n} (${drama.v} votes)</span></div>`;
+  showScreen('scrOver'); win?(sfx.win(),burst('🎉',10)):(sfx.lose(),burst('💔',8),shakeScreen());
 }
-document.getElementById('btnAgain').onclick = ()=>{ sfx.click(); roomRef.update({phase:'lobby'}); showScreen('scrLobby'); };
+document.getElementById('btnAgain').onclick=()=>{sfx.click();roomRef.update({phase:'lobby'});showScreen('scrLobby');};
 
-let lastSync = 0, lastFrame = performance.now();
+function drawFlashlight(c, vw, vh, sx, sy, angle, isImp){
+  if(lightCanvas.width!==Math.ceil(vw)||lightCanvas.height!==Math.ceil(vh)){ lightCanvas.width=Math.ceil(vw); lightCanvas.height=Math.ceil(vh); }
+  const lc=lightCtx; lc.globalCompositeOperation='source-over'; lc.clearRect(0,0,vw,vh);
+  lc.fillStyle=isImp?'rgba(6,10,22,0.42)':'rgba(2,4,12,0.94)'; lc.fillRect(0,0,vw,vh);
+  lc.globalCompositeOperation='destination-out';
+  const haloR=isImp?230:128, gHalo=lc.createRadialGradient(sx,sy,haloR*0.25,sx,sy,haloR);
+  gHalo.addColorStop(0,'rgba(0,0,0,1)'); gHalo.addColorStop(0.65,'rgba(0,0,0,0.82)'); gHalo.addColorStop(1,'rgba(0,0,0,0)');
+  lc.fillStyle=gHalo; lc.beginPath(); lc.arc(sx,sy,haloR,0,Math.PI*2); lc.fill();
+  const beamLen=isImp?420:320, spread=isImp?0.58:0.42, gBeam=lc.createRadialGradient(sx,sy,18,sx,sy,beamLen);
+  gBeam.addColorStop(0,'rgba(0,0,0,0.95)'); gBeam.addColorStop(0.7,'rgba(0,0,0,0.62)'); gBeam.addColorStop(1,'rgba(0,0,0,0)');
+  lc.fillStyle=gBeam; lc.beginPath(); lc.moveTo(sx,sy); lc.arc(sx,sy,beamLen,angle-spread,angle+spread); lc.closePath(); lc.fill();
+  c.drawImage(lightCanvas,0,0,vw,vh);
+  if(!isImp){
+    c.save(); const gTint=c.createRadialGradient(sx,sy,10,sx,sy,beamLen*0.92);
+    gTint.addColorStop(0,'rgba(255,244,200,0.14)'); gTint.addColorStop(1,'rgba(255,244,200,0)');
+    c.fillStyle=gTint; c.beginPath(); c.moveTo(sx,sy); c.arc(sx,sy,beamLen*0.92,angle-spread*0.9,angle+spread*0.9); c.closePath(); c.fill(); c.restore();
+  }
+}
+
+let lastSync=0, lastFrame=performance.now();
 function loop(now){
-  const dt = Math.min(.05, (now - lastFrame)/1000);
-  lastFrame = now;
-  const ts = Date.now(), cfg = getCfg();
-
-  if(roomRef && gameState && mySlot !== null && ts - lastBeat > 3000){
-    lastBeat = ts;
-    roomRef.child(`players/${mySlot}/lastBeat`).set(ts);
-    const players = gameState.players || {};
-    const hostEntry = Object.values(players).find(p=>p.owner === gameState.hostId);
-    if(!hostEntry || (ts - (hostEntry.lastBeat||0)) > 8500){
-      const activeSlots = Object.keys(players).map(Number).filter(s=>ts - (players[s].lastBeat||ts) < 8500).sort((a,b)=>a-b);
-      if(activeSlots[0] === mySlot) roomRef.child('hostId').set(clientId);
+  const dt=Math.min(.05,(now-lastFrame)/1000); lastFrame=now;
+  const ts=Date.now(), cfg=getCfg();
+  if(roomRef&&gameState&&mySlot!==null&&ts-lastBeat>3000){
+    lastBeat=ts; roomRef.child(`players/${mySlot}/lastBeat`).set(ts);
+    const players=gameState.players||{}, hostEntry=Object.values(players).find(p=>p.owner===gameState.hostId);
+    if(!hostEntry||(ts-(hostEntry.lastBeat||0))>8500){
+      const activeSlots=Object.keys(players).map(Number).filter(s=>ts-(players[s].lastBeat||ts)<8500).sort((a,b)=>a-b);
+      if(activeSlots[0]===mySlot) roomRef.child('hostId').set(clientId);
     }
   }
-
-  if(gameState?.phase === 'meeting' && gameState.meetingEndsAt){
-    const rem = Math.max(0, Math.ceil((gameState.meetingEndsAt - ts)/1000));
-    document.getElementById('meetTimer').textContent = rem + 's';
-    if(rem === 0 && gameState.hostId === clientId) resolveMeeting();
+  if(gameState?.phase==='meeting'&&gameState.meetingEndsAt){
+    const rem=Math.max(0,Math.ceil((gameState.meetingEndsAt-ts)/1000));
+    document.getElementById('meetTimer').textContent=rem+'s';
+    if(rem===0&&gameState.hostId===clientId) resolveMeeting();
   }
-
-  if(gameState && gameState.phase === 'playing' && mySlot !== null){
-    const players = gameState.players || {};
-    const me = players[mySlot];
-    const isImp = mySlot === gameState.impostorSlot;
-    const isGhost = me && !me.alive;
-
-    if(gameState.hostId === clientId){
-      const darkNow = ts < (gameState.lightsOutEndsAt||0);
-      if(!darkNow && (gameState.lightsOutEndsAt||0) > 0 && ts >= gameState.lightsOutEndsAt){
-        const killed = Object.values(gameState.killedThisDark||{});
-        const msg = killed.length ? `${killed.join(', ')} betrayed the gossip!! 💔` : "Everyone's alright! The gossip survives… for now. 🍵";
-        roomRef.update({lightsOutEndsAt:0, nextLightsAt:ts+cfg.lightsMs, killedThisDark:{}, allClearAt:ts+3500, meetingReason:msg});
-      } else if(!darkNow && ts >= (gameState.nextLightsAt||0)){
-        roomRef.update({lightsOutEndsAt:ts+LIGHTS_DUR_MS, killedThisDark:{}});
-      }
+  if(gameState&&gameState.phase==='playing'&&mySlot!==null){
+    const players=gameState.players||{}, me=players[mySlot], isImp=mySlot===gameState.impostorSlot, isGhost=me&&!me.alive;
+    if(gameState.hostId===clientId){
+      const darkNow=ts<(gameState.lightsOutEndsAt||0);
+      if(!darkNow&&(gameState.lightsOutEndsAt||0)>0&&ts>=gameState.lightsOutEndsAt){
+        const killed=Object.values(gameState.killedThisDark||{});
+        const msg=killed.length?`${killed.join(', ')} betrayed the gossip!! 💔`:"Everyone's alright! The gossip survives… for now. 🍵";
+        roomRef.update({lightsOutEndsAt:0,nextLightsAt:ts+cfg.lightsMs,killedThisDark:{},allClearAt:ts+3500,meetingReason:msg});
+      } else if(!darkNow&&ts>=(gameState.nextLightsAt||0)) roomRef.update({lightsOutEndsAt:ts+LIGHTS_DUR_MS,killedThisDark:{}});
     }
-
-    const isDark = ts < (gameState.lightsOutEndsAt||0);
-    if(isDark !== lastDarkState){ lastDarkState = isDark; if(isDark){ sfx.dark(); shakeScreen(); } }
-    if(ts < (gameState.allClearAt||0) && lastBannerKey !== gameState.allClearAt){
-      lastBannerKey = gameState.allClearAt;
-      showBanner(gameState.meetingReason || "Everyone's alright! 🍵", 3400);
+    const isDark=ts<(gameState.lightsOutEndsAt||0);
+    if(isDark!==lastDarkState){lastDarkState=isDark;if(isDark){sfx.dark();shakeScreen();}}
+    if(ts<(gameState.allClearAt||0)&&lastBannerKey!==gameState.allClearAt){lastBannerKey=gameState.allClearAt;showBanner(gameState.meetingReason||"Everyone's alright! 🍵",3400);}
+    document.getElementById('sirenFx').classList.toggle('on',ts<sirenUntil);
+    document.getElementById('blackout').classList.toggle('on',isDark&&!isGhost);
+    document.getElementById('blackoutSec').textContent=Math.max(1,Math.ceil(((gameState.lightsOutEndsAt||0)-ts)/1000))+'s';
+    const lp=document.getElementById('lightsPill'); lp.classList.toggle('dark',isDark);
+    document.getElementById('lightsTimer').textContent=isDark?`${Math.max(1,Math.ceil(((gameState.lightsOutEndsAt||0)-ts)/1000))}s DARK`:`${Math.max(0,Math.ceil(((gameState.nextLightsAt||ts)-ts)/1000))}s`;
+    if(me&&(Math.abs(joy.dx)>.08||Math.abs(joy.dy)>.08)){
+      const spd=(isGhost?cfg.speed+50:cfg.speed)*dt, nx=myPos.x+joy.dx*spd, ny=myPos.y+joy.dy*spd;
+      if(isGhost){myPos.x=Math.max(80,Math.min(WORLD_W-80,nx));myPos.y=Math.max(160,Math.min(WORLD_H-60,ny));}
+      else{if(canWalk(nx,ny)){myPos.x=nx;myPos.y=ny;}else if(canWalk(nx,myPos.y)){myPos.x=nx;}else if(canWalk(myPos.x,ny)){myPos.y=ny;}}
+      if(Math.abs(joy.dx)>.1) facing=joy.dx>0?1:-1;
+      const targetAngle=Math.atan2(joy.dy,joy.dx); let diff=targetAngle-lookAngle;
+      while(diff>Math.PI)diff-=Math.PI*2; while(diff<-Math.PI)diff+=Math.PI*2;
+      lookAngle+=diff*0.22;
+      if(!isGhost&&Math.random()<.3) dust.push({x:myPos.x,y:myPos.y+12,a:.6,r:4+Math.random()*4});
     }
-
-    document.getElementById('sirenFx').classList.toggle('on', ts < sirenUntil);
-    document.getElementById('blackout').classList.toggle('on', isDark && !isImp && !isGhost);
-    document.getElementById('blackoutSec').textContent = Math.max(1, Math.ceil(((gameState.lightsOutEndsAt||0)-ts)/1000))+'s';
-    const lp = document.getElementById('lightsPill');
-    lp.classList.toggle('dark', isDark);
-    document.getElementById('lightsTimer').textContent = isDark
-      ? `${Math.max(1,Math.ceil(((gameState.lightsOutEndsAt||0)-ts)/1000))}s DARK`
-      : `${Math.max(0,Math.ceil(((gameState.nextLightsAt||ts)-ts)/1000))}s`;
-
-    if(me && (Math.abs(joy.dx) > .08 || Math.abs(joy.dy) > .08)){
-      const spd = (isGhost ? cfg.speed + 50 : cfg.speed) * dt;
-      const nx = myPos.x + joy.dx * spd, ny = myPos.y + joy.dy * spd;
-      if(isGhost){
-        myPos.x = Math.max(80, Math.min(WORLD_W-80, nx));
-        myPos.y = Math.max(160, Math.min(WORLD_H-60, ny));
-      } else {
-        if(canWalk(nx, ny)){ myPos.x = nx; myPos.y = ny; }
-        else if(canWalk(nx, myPos.y)){ myPos.x = nx; }
-        else if(canWalk(myPos.x, ny)){ myPos.y = ny; }
-      }
-      if(Math.abs(joy.dx) > .1) facing = joy.dx > 0 ? 1 : -1;
-      if(!isGhost && Math.random() < .3) dust.push({x:myPos.x,y:myPos.y+12,a:.6,r:4+Math.random()*4});
+    if(ts-lastSync>75&&me){lastSync=ts;roomRef.child('players/'+mySlot).update({x:Math.round(myPos.x),y:Math.round(myPos.y),facing});}
+    const room=getRoomAt(myPos.x,myPos.y);
+    document.getElementById('hudName').textContent=me?.name||'---';
+    document.getElementById('hudRole').textContent=isGhost?'Ghost 👻':(isImp?'Betrayer':'Loyal');
+    document.getElementById('hudRole').style.color=isGhost?'#94a3b8':(isImp?'#ff4757':'#2ecc71');
+    document.getElementById('hudRoom').textContent=room?room.name:'Corridor';
+    const tasks=gameState.tasks||{}, done=Object.keys(tasks).length;
+    document.getElementById('hudTasks').textContent=`${done}/${TASK_ROOMS.length}`;
+    document.getElementById('taskFill').style.width=`${(done/TASK_ROOMS.length)*100}%`;
+    document.getElementById('aliveCount').textContent=Object.values(players).filter(p=>p.alive).length;
+    let nearTaskBook=null, nearSabBook=null;
+    if(room&&room.task&&!isGhost){
+      const d=Math.hypot(myPos.x-room.book.x,myPos.y-room.book.y);
+      if(d<110){if(!isImp&&!tasks[room.id])nearTaskBook=room;else if(isImp&&tasks[room.id])nearSabBook=room;}
     }
-    if(ts - lastSync > 75 && me){
-      lastSync = ts;
-      roomRef.child('players/'+mySlot).update({x:Math.round(myPos.x), y:Math.round(myPos.y), facing});
-    }
-
-    const room = getRoomAt(myPos.x, myPos.y);
-    document.getElementById('hudName').textContent = me?.name || '---';
-    document.getElementById('hudRole').textContent = isGhost ? 'Ghost 👻' : (isImp ? 'Betrayer' : 'Loyal');
-    document.getElementById('hudRole').style.color = isGhost ? '#94a3b8' : (isImp ? '#ff4757' : '#2ecc71');
-    document.getElementById('hudRoom').textContent = room ? room.name : 'Corridor';
-    const tasks = gameState.tasks || {};
-    const done = Object.keys(tasks).length;
-    document.getElementById('hudTasks').textContent = `${done}/${TASK_ROOMS.length}`;
-    document.getElementById('taskFill').style.width = `${(done/TASK_ROOMS.length)*100}%`;
-    document.getElementById('aliveCount').textContent = Object.values(players).filter(p=>p.alive).length;
-
-    let nearTaskBook = null, nearSabBook = null;
-    if(room && room.task && !isGhost){
-      const d = Math.hypot(myPos.x - room.book.x, myPos.y - room.book.y);
-      if(d < 110){
-        if(!isImp && !tasks[room.id]) nearTaskBook = room;
-        else if(isImp && tasks[room.id]) nearSabBook = room;
-      }
-    }
-    currentBookRoom = nearTaskBook || nearSabBook;
-    document.getElementById('btnTask').classList.toggle('show', !!nearTaskBook);
-    document.getElementById('btnSab').classList.toggle('show', !!nearSabBook);
-
-    const nearVent = isImp && !isGhost && VENTS.some(v=>Math.hypot(v.x-myPos.x, v.y-myPos.y)<95);
-    document.getElementById('btnVent').classList.toggle('show', nearVent);
-    document.getElementById('btnCctv').classList.toggle('show', room?.id === 'sec' && !isGhost);
-    document.getElementById('btnReport').classList.toggle('show', !isGhost && !!findNearbyBody());
-
-    const common = ROOMS[0];
-    const nearMap = Math.hypot(myPos.x - common.mapSpot.x, myPos.y - common.mapSpot.y) < 130;
-    document.getElementById('btnMap').classList.toggle('show', nearMap);
-    const meetBtn = document.getElementById('btnMeet');
-    const meetCd = Math.max(0, Math.ceil(((gameState.meetingCooldownUntil||0)-ts)/1000));
-    meetBtn.classList.toggle('show', nearMap && !isGhost);
-    meetBtn.disabled = meetCd > 0;
-    meetBtn.textContent = meetCd > 0 ? `🚨 ${meetCd}s` : '🚨 MEETING';
-
-    const killBtn = document.getElementById('btnKill');
-    const kCd = Math.max(0, Math.ceil((killCooldownUntil-ts)/1000));
-    killBtn.classList.toggle('show', isImp && !isGhost && findKillTarget() !== null);
-    killBtn.disabled = kCd > 0;
-    killBtn.textContent = kCd > 0 ? `🔪 ${kCd}s` : '🔪 BETRAY';
-
-    camX += (myPos.x - camX) * .16;
-    camY += (myPos.y - camY) * .16;
-
-    const dpr = devicePixelRatio, vw = cv.width/dpr, vh = cv.height/dpr;
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.fillStyle = '#0d1524'; ctx.fillRect(0,0,vw,vh);
-    ctx.save();
-    ctx.translate(vw/2 - camX, vh/2 - camY);
-    drawWorld(ctx, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, true);
-    ctx.restore();
-
+    currentBookRoom=nearTaskBook||nearSabBook;
+    document.getElementById('btnTask').classList.toggle('show',!!nearTaskBook);
+    document.getElementById('btnSab').classList.toggle('show',!!nearSabBook);
+    const nearVent=isImp&&!isGhost&&VENTS.some(v=>Math.hypot(v.x-myPos.x,v.y-myPos.y)<95);
+    document.getElementById('btnVent').classList.toggle('show',nearVent);
+    document.getElementById('btnCctv').classList.toggle('show',room?.id==='sec'&&!isGhost);
+    document.getElementById('btnReport').classList.toggle('show',!isGhost&&!!findNearbyBody());
+    const common=ROOMS[0], nearMap=Math.hypot(myPos.x-common.mapSpot.x,myPos.y-common.mapSpot.y)<130;
+    document.getElementById('btnMap').classList.toggle('show',nearMap);
+    const meetBtn=document.getElementById('btnMeet'), meetCd=Math.max(0,Math.ceil(((gameState.meetingCooldownUntil||0)-ts)/1000));
+    meetBtn.classList.toggle('show',nearMap&&!isGhost); meetBtn.disabled=meetCd>0; meetBtn.textContent=meetCd>0?`🚨 ${meetCd}s`:'🚨 MEETING';
+    const killBtn=document.getElementById('btnKill'), kCd=Math.max(0,Math.ceil((killCooldownUntil-ts)/1000));
+    killBtn.classList.toggle('show',isImp&&!isGhost&&findKillTarget()!==null); killBtn.disabled=kCd>0; killBtn.textContent=kCd>0?`🔪 ${kCd}s`:'🔪 BETRAY';
+    camX+=(myPos.x-camX)*.16; camY+=(myPos.y-camY)*.16;
+    const dpr=devicePixelRatio, vw=cv.width/dpr, vh=cv.height/dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#0d1524'; ctx.fillRect(0,0,vw,vh);
+    ctx.save(); ctx.translate(vw/2-camX,vh/2-camY); drawWorld(ctx,now,dt,isImp,isGhost,nearTaskBook,nearSabBook,true); ctx.restore();
+    if(isDark&&!isGhost) drawFlashlight(ctx,vw,vh,vw/2+(myPos.x-camX),vh/2+(myPos.y-camY)-18,lookAngle,isImp);
     if(document.getElementById('mapModal').classList.contains('open')) drawLiveMap();
-    if(document.getElementById('cctvModal').classList.contains('open')) drawCctv(now, dt);
+    if(document.getElementById('cctvModal').classList.contains('open')) drawCctv(now,dt);
   }
   requestAnimationFrame(loop);
 }
 
-function drawWorld(c, now, dt, isImp, isGhost, nearTaskBook, nearSabBook, updateFx){
-  if(mapImg.complete) c.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
-  const tasks = gameState.tasks || {};
-  const players = gameState.players || {};
-  const ts = Date.now();
-
-  // ── HIGHLIGHT ALL WORKING DOORS ──
-  const pulse = 0.22 + Math.sin(now / 320) * 0.12;
+function drawWorld(c,now,dt,isImp,isGhost,nearTaskBook,nearSabBook,updateFx){
+  if(mapImg.complete) c.drawImage(mapImg,0,0,WORLD_W,WORLD_H);
+  const tasks=gameState.tasks||{}, players=gameState.players||{}, ts=Date.now();
+  const pulse=0.22+Math.sin(now/320)*0.12;
   DOORS.forEach(d=>{
-    c.save();
-    c.fillStyle = `rgba(45, 212, 191, ${pulse.toFixed(3)})`;
-    c.strokeStyle = 'rgba(153, 246, 228, 0.85)';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.roundRect(d.x + 6, d.y + 6, d.w - 12, d.h - 12, 10);
-    c.fill();
-    c.stroke();
-
-    c.fillStyle = 'rgba(255, 255, 255, 0.92)';
-    c.font = '900 18px sans-serif';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    const cx = d.x + d.w / 2, cy = d.y + d.h / 2;
-    c.fillText(d.dir === 'v' ? '⇅' : '⇄', cx, cy);
-    c.restore();
+    c.save(); c.fillStyle=`rgba(45,212,191,${pulse.toFixed(3)})`; c.strokeStyle='rgba(153,246,228,0.85)'; c.lineWidth=3;
+    c.beginPath(); c.roundRect(d.x+6,d.y+6,d.w-12,d.h-12,10); c.fill(); c.stroke();
+    c.fillStyle='rgba(255,255,255,0.92)'; c.font='900 18px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText(d.dir==='v'?'⇅':'⇄',d.x+d.w/2,d.y+d.h/2); c.restore();
   });
-
   for(let i=dust.length-1;i>=0;i--){
-    const p = dust[i];
-    if(updateFx){ p.a -= dt*1.4; p.r += dt*12; if(p.a<=0){ dust.splice(i,1); continue; } }
-    c.fillStyle = `rgba(255,255,255,${p.a*.45})`;
-    c.beginPath(); c.arc(p.x,p.y,p.r,0,Math.PI*2); c.fill();
+    const p=dust[i]; if(updateFx){p.a-=dt*1.4;p.r+=dt*12;if(p.a<=0){dust.splice(i,1);continue;}}
+    c.fillStyle=`rgba(255,255,255,${p.a*.45})`; c.beginPath(); c.arc(p.x,p.y,p.r,0,Math.PI*2); c.fill();
   }
-
-  // Pixel-aligned red vent rings for Betrayer
-  if(isImp){
-    VENTS.forEach(v=>{
-      c.save();
-      c.strokeStyle='rgba(255,71,87,.85)';
-      c.lineWidth=3.5;
-      c.beginPath(); c.arc(v.x, v.y, 26 + Math.sin(now/260)*3, 0, Math.PI*2); c.stroke();
-      c.restore();
-    });
-  }
-
+  if(isImp) VENTS.forEach(v=>{c.save();c.strokeStyle='rgba(255,71,87,.85)';c.lineWidth=3.5;c.beginPath();c.arc(v.x,v.y,26+Math.sin(now/260)*3,0,Math.PI*2);c.stroke();c.restore();});
   Object.values(gameState.bodies||{}).forEach(b=>{
-    c.save(); c.translate(b.x, b.y);
-    c.fillStyle='rgba(220,38,38,.35)';
-    c.beginPath(); c.ellipse(0,10,28,12,0,0,Math.PI*2); c.fill();
-    c.font='28px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-    c.fillText('☕', 0, -4);
-    c.font='800 11px sans-serif'; c.fillStyle='#fecaca';
-    c.fillText(`${b.name} 💀`, 0, 26);
-    c.restore();
+    c.save(); c.translate(b.x,b.y); c.fillStyle='rgba(220,38,38,.35)'; c.beginPath(); c.ellipse(0,10,28,12,0,0,Math.PI*2); c.fill();
+    c.font='28px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('☕',0,-4);
+    c.font='800 11px sans-serif'; c.fillStyle='#fecaca'; c.fillText(`${b.name} 💀`,0,26); c.restore();
   });
-
   TASK_ROOMS.forEach(r=>{
-    const finished = !!tasks[r.id];
-    const bx = r.book.x, by = r.book.y;
-    const bob = finished ? 0 : Math.sin(now/260 + bx)*3.5;
-    const glowTask = !finished && nearTaskBook && nearTaskBook.id === r.id;
-    const glowSab = finished && nearSabBook && nearSabBook.id === r.id;
-    const hp = getTaskHp(r.id);
-
-    if(!finished){
-      c.fillStyle = glowTask ? 'rgba(255,209,102,.52)' : 'rgba(255,209,102,.22)';
-      c.beginPath(); c.arc(bx, by, glowTask ? 36 : 26 + Math.sin(now/300)*4, 0, Math.PI*2); c.fill();
-    } else if(isImp){
-      c.fillStyle = glowSab ? 'rgba(255,71,87,.5)' : 'rgba(255,71,87,.22)';
-      c.beginPath(); c.arc(bx, by, glowSab ? 34 : 24, 0, Math.PI*2); c.fill();
-    }
-
-    c.save(); c.translate(bx, by + bob);
-    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0,18,20,7,0,0,Math.PI*2); c.fill();
+    const finished=!!tasks[r.id], bx=r.book.x, by=r.book.y, bob=finished?0:Math.sin(now/260+bx)*3.5;
+    const glowTask=!finished&&nearTaskBook&&nearTaskBook.id===r.id, glowSab=finished&&nearSabBook&&nearSabBook.id===r.id, hp=getTaskHp(r.id);
+    if(!finished){c.fillStyle=glowTask?'rgba(255,209,102,.52)':'rgba(255,209,102,.22)';c.beginPath();c.arc(bx,by,glowTask?36:26+Math.sin(now/300)*4,0,Math.PI*2);c.fill();}
+    else if(isImp){c.fillStyle=glowSab?'rgba(255,71,87,.5)':'rgba(255,71,87,.22)';c.beginPath();c.arc(bx,by,glowSab?34:24,0,Math.PI*2);c.fill();}
+    c.save(); c.translate(bx,by+bob); c.fillStyle='rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(0,18,20,7,0,0,Math.PI*2); c.fill();
     if(finished){
-      c.fillStyle = '#2ecc71'; c.beginPath(); c.arc(0,0,15,0,Math.PI*2); c.fill();
-      c.fillStyle = '#fff'; c.font = '900 16px sans-serif'; c.textAlign='center'; c.textBaseline='middle';
-      c.fillText('✓', 0, 1);
-      if(isImp){ c.fillStyle='#ff6b81'; c.font='900 11px sans-serif'; c.fillText(glowSab?'ERASE!':`${hp} HP`, 0, -24); }
+      c.fillStyle='#2ecc71'; c.beginPath(); c.arc(0,0,15,0,Math.PI*2); c.fill();
+      c.fillStyle='#fff'; c.font='900 16px sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('✓',0,1);
+      if(isImp){c.fillStyle='#ff6b81';c.font='900 11px sans-serif';c.fillText(glowSab?'ERASE!':`${hp} HP`,0,-24);}
     } else {
-      c.fillStyle='#7f1d1d'; c.strokeStyle='#ffd166'; c.lineWidth=3;
-      c.beginPath(); c.roundRect(-16,-18,32,36,5); c.fill(); c.stroke();
+      c.fillStyle='#7f1d1d'; c.strokeStyle='#ffd166'; c.lineWidth=3; c.beginPath(); c.roundRect(-16,-18,32,36,5); c.fill(); c.stroke();
       c.fillStyle='#fff7e6'; c.fillRect(-10,-10,20,4); c.fillRect(-10,-2,16,3); c.fillRect(-10,5,18,3);
-      c.fillStyle='#ffd166'; c.font='900 11px sans-serif'; c.textAlign='center';
-      c.fillText(glowTask?'TAP!':'BOOK', 0, -24);
+      c.fillStyle='#ffd166'; c.font='900 11px sans-serif'; c.textAlign='center'; c.fillText(glowTask?'TAP!':'BOOK',0,-24);
     }
     c.restore();
   });
-
-  const sorted = Object.keys(players).map(k=>({slot:Number(k), p:players[k]})).sort((a,b)=>a.p.y-b.p.y);
-  sorted.forEach(({slot,p})=>{
-    if(!p.alive && !isGhost) return;
-    if(!animPlayers[slot]) animPlayers[slot] = {x:p.x, y:p.y};
-    const tx = slot===mySlot ? myPos.x : p.x, ty = slot===mySlot ? myPos.y : p.y;
-    const dx = tx - animPlayers[slot].x, dy = ty - animPlayers[slot].y;
-    if(updateFx){
-      animPlayers[slot].x += slot===mySlot ? dx : dx*.25;
-      animPlayers[slot].y += slot===mySlot ? dy : dy*.25;
-    }
-    const moving = slot===mySlot ? (Math.abs(joy.dx)>.08 || Math.abs(joy.dy)>.08) : (Math.hypot(dx,dy) > 1.2);
-    const t = now / 95;
-    const bob = !p.alive ? Math.sin(now/240 + slot)*7 : (moving ? Math.abs(Math.sin(t*1.2))*6 : Math.sin(now/380 + slot)*2.2);
-    const tilt = (moving && p.alive) ? Math.sin(t*1.2)*.09 : 0;
-    const px = animPlayers[slot].x, py = animPlayers[slot].y;
-    const f = slot===mySlot ? facing : (p.facing||1);
-
-    c.save(); c.translate(px, py);
-    if(!p.alive) c.globalAlpha = .45;
-    c.fillStyle = 'rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(0,14,22,8,0,0,Math.PI*2); c.fill();
-
+  Object.keys(players).map(k=>({slot:Number(k),p:players[k]})).sort((a,b)=>a.p.y-b.p.y).forEach(({slot,p})=>{
+    if(!p.alive&&!isGhost) return;
+    if(!animPlayers[slot]) animPlayers[slot]={x:p.x,y:p.y};
+    const tx=slot===mySlot?myPos.x:p.x, ty=slot===mySlot?myPos.y:p.y, dx=tx-animPlayers[slot].x, dy=ty-animPlayers[slot].y;
+    if(updateFx){animPlayers[slot].x+=slot===mySlot?dx:dx*.25;animPlayers[slot].y+=slot===mySlot?dy:dy*.25;}
+    const moving=slot===mySlot?(Math.abs(joy.dx)>.08||Math.abs(joy.dy)>.08):(Math.hypot(dx,dy)>1.2), t=now/95;
+    const bob=!p.alive?Math.sin(now/240+slot)*7:(moving?Math.abs(Math.sin(t*1.2))*6:Math.sin(now/380+slot)*2.2);
+    const tilt=(moving&&p.alive)?Math.sin(t*1.2)*.09:0, px=animPlayers[slot].x, py=animPlayers[slot].y, f=slot===mySlot?facing:(p.facing||1);
+    c.save(); c.translate(px,py); if(!p.alive) c.globalAlpha=.45;
+    c.fillStyle='rgba(0,0,0,.38)'; c.beginPath(); c.ellipse(0,14,22,8,0,0,Math.PI*2); c.fill();
     c.save(); c.translate(0,-bob); c.rotate(tilt); c.scale(f,1);
-    if(charImgs[slot]){
-      const im = charImgs[slot], h = 76, w = im.width * (h/im.height);
-      c.drawImage(im, -w/2, -h+16, w, h);
-    } else {
-      const leg = moving ? Math.sin(t*1.5)*7 : 0;
-      c.fillStyle=p.color; c.strokeStyle='#111'; c.lineWidth=4;
+    if(charImgs[slot]){const im=charImgs[slot],h=76,w=im.width*(h/im.height);c.drawImage(im,-w/2,-h+16,w,h);}
+    else{
+      const leg=moving?Math.sin(t*1.5)*7:0; c.fillStyle=p.color; c.strokeStyle='#111'; c.lineWidth=4;
       c.beginPath(); c.roundRect(-14,-4+leg,11,18,5); c.fill(); c.stroke();
       c.beginPath(); c.roundRect(3,-4-leg,11,18,5); c.fill(); c.stroke();
       c.beginPath(); c.roundRect(-20,-48,40,50,18); c.fill(); c.stroke();
-      if(p.photo){
-        if(!photoImgs[slot]){ const im = new Image(); im.src = p.photo; photoImgs[slot] = im; }
-        const pim = photoImgs[slot];
-        if(pim.complete){ c.save(); c.beginPath(); c.arc(0,-29,15,0,Math.PI*2); c.clip(); c.drawImage(pim,-15,-44,30,30); c.restore(); }
-      } else { c.fillStyle='#bae6fd'; c.beginPath(); c.roundRect(-6,-36,22,14,7); c.fill(); c.stroke(); }
+      if(p.photo){if(!photoImgs[slot]){const im=new Image();im.src=p.photo;photoImgs[slot]=im;}const pim=photoImgs[slot];if(pim.complete){c.save();c.beginPath();c.arc(0,-29,15,0,Math.PI*2);c.clip();c.drawImage(pim,-15,-44,30,30);c.restore();}}
+      else{c.fillStyle='#bae6fd';c.beginPath();c.roundRect(-6,-36,22,14,7);c.fill();c.stroke();}
     }
     c.restore();
-
     c.font='800 14px -apple-system,sans-serif'; c.textAlign='center';
-    c.fillStyle='rgba(0,0,0,.6)'; c.fillText(p.alive?p.name:`${p.name} 👻`, 1, -66);
-    c.fillStyle=slot===mySlot?'#ffd166':'#ffffff'; c.fillText(p.alive?p.name:`${p.name} 👻`, 0, -67);
-
-    if(p.react && p.react.ts && (ts - p.react.ts) < 2200){
-      const age = (ts - p.react.ts) / 2200;
-      c.save();
-      c.globalAlpha = Math.max(0, 1 - age * .85);
-      c.font = '32px sans-serif';
-      c.fillText(p.react.emoji, 0, -98 - age * 28);
-      c.restore();
-    }
+    c.fillStyle='rgba(0,0,0,.6)'; c.fillText(p.alive?p.name:`${p.name} 👻`,1,-66);
+    c.fillStyle=slot===mySlot?'#ffd166':'#ffffff'; c.fillText(p.alive?p.name:`${p.name} 👻`,0,-67);
+    if(p.react&&p.react.ts&&(ts-p.react.ts)<2200){const age=(ts-p.react.ts)/2200;c.save();c.globalAlpha=Math.max(0,1-age*.85);c.font='32px sans-serif';c.fillText(p.react.emoji,0,-98-age*28);c.restore();}
     c.restore();
   });
-
   for(let i=bookClouds.length-1;i>=0;i--){
-    const cl = bookClouds[i];
-    if(updateFx){ cl.life -= dt; cl.y -= dt*36; if(cl.life<=0){ bookClouds.splice(i,1); continue; } }
-    const alpha = Math.min(1, cl.life*1.4), isDone = cl.type==='done';
-    c.save(); c.globalAlpha = alpha;
-    c.font='800 13px -apple-system,sans-serif';
-    const bw = c.measureText(cl.text).width + 22, bh = 28;
-    c.fillStyle = isDone ? '#16a34a' : '#dc2626';
-    c.strokeStyle = isDone ? '#bbf7d0' : '#fecaca';
-    c.lineWidth = 2.5;
-    c.beginPath(); c.roundRect(cl.x-bw/2, cl.y-bh, bw, bh, 14); c.fill(); c.stroke();
-    c.beginPath(); c.moveTo(cl.x-6, cl.y); c.lineTo(cl.x+6, cl.y); c.lineTo(cl.x, cl.y+8); c.closePath(); c.fill();
-    c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle';
-    c.fillText(cl.text, cl.x, cl.y-bh/2+1);
-    c.restore();
+    const cl=bookClouds[i]; if(updateFx){cl.life-=dt;cl.y-=dt*36;if(cl.life<=0){bookClouds.splice(i,1);continue;}}
+    const alpha=Math.min(1,cl.life*1.4), isDone=cl.type==='done';
+    c.save(); c.globalAlpha=alpha; c.font='800 13px -apple-system,sans-serif';
+    const bw=c.measureText(cl.text).width+22, bh=28;
+    c.fillStyle=isDone?'#16a34a':'#dc2626'; c.strokeStyle=isDone?'#bbf7d0':'#fecaca'; c.lineWidth=2.5;
+    c.beginPath(); c.roundRect(cl.x-bw/2,cl.y-bh,bw,bh,14); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(cl.x-6,cl.y); c.lineTo(cl.x+6,cl.y); c.lineTo(cl.x,cl.y+8); c.closePath(); c.fill();
+    c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(cl.text,cl.x,cl.y-bh/2+1); c.restore();
   }
 }
 
-function drawCctv(now, dt){
-  const cc = document.getElementById('cctvCanvas'), cctx = cc.getContext('2d');
-  const cam = CAMS[camIdx];
-  document.getElementById('cctvName').textContent = cam.name;
-  cctx.fillStyle = '#0f172a'; cctx.fillRect(0,0,cc.width,cc.height);
-  cctx.save();
-  cctx.translate(cc.width/2 - cam.x, cc.height/2 - cam.y);
-  drawWorld(cctx, now, dt, false, false, null, null, false);
-  cctx.restore();
-  cctx.fillStyle = 'rgba(0,255,160,.06)';
-  for(let y=0;y<cc.height;y+=6) cctx.fillRect(0,y,cc.width,2);
-  cctx.fillStyle = Math.sin(now/250)>0 ? '#ef4444' : 'transparent';
-  cctx.beginPath(); cctx.arc(20,20,7,0,Math.PI*2); cctx.fill();
-  cctx.fillStyle = '#fff'; cctx.font='bold 12px monospace'; cctx.fillText('REC ● LIVE', 34, 24);
+function drawCctv(now,dt){
+  const cc=document.getElementById('cctvCanvas'), cctx=cc.getContext('2d'), cam=CAMS[camIdx];
+  document.getElementById('cctvName').textContent=cam.name;
+  cctx.fillStyle='#0f172a'; cctx.fillRect(0,0,cc.width,cc.height);
+  cctx.save(); cctx.translate(cc.width/2-cam.x,cc.height/2-cam.y); drawWorld(cctx,now,dt,false,false,null,null,false); cctx.restore();
+  cctx.fillStyle='rgba(0,255,160,.06)'; for(let y=0;y<cc.height;y+=6) cctx.fillRect(0,y,cc.width,2);
+  cctx.fillStyle=Math.sin(now/250)>0?'#ef4444':'transparent'; cctx.beginPath(); cctx.arc(20,20,7,0,Math.PI*2); cctx.fill();
+  cctx.fillStyle='#fff'; cctx.font='bold 12px monospace'; cctx.fillText('REC ● LIVE',34,24);
 }
 
 function drawLiveMap(){
-  const mc = document.getElementById('mapModalCanvas'), mctx = mc.getContext('2d');
-  const mw = mc.width, mh = mc.height, sx = mw/WORLD_W, sy = mh/WORLD_H;
-  mctx.clearRect(0,0,mw,mh);
-  if(mapImg.complete) mctx.drawImage(mapImg, 0, 0, mw, mh);
-
-  // Highlight working doors on the live map too
-  mctx.fillStyle = 'rgba(45, 212, 191, 0.55)';
-  DOORS.forEach(d=>{
-    mctx.fillRect(d.x*sx, d.y*sy, Math.max(4, d.w*sx), Math.max(4, d.h*sy));
-  });
-
-  const tasks = gameState.tasks || {};
-  TASK_ROOMS.forEach(r=>{
-    mctx.fillStyle = tasks[r.id] ? '#2ecc71' : '#ffd166';
-    mctx.beginPath(); mctx.arc(r.book.x*sx, r.book.y*sy, 6, 0, Math.PI*2); mctx.fill();
-  });
+  const mc=document.getElementById('mapModalCanvas'), mctx=mc.getContext('2d');
+  const mw=mc.width, mh=mc.height, sx=mw/WORLD_W, sy=mh/WORLD_H;
+  mctx.clearRect(0,0,mw,mh); if(mapImg.complete) mctx.drawImage(mapImg,0,0,mw,mh);
+  mctx.fillStyle='rgba(45,212,191,0.55)'; DOORS.forEach(d=>mctx.fillRect(d.x*sx,d.y*sy,Math.max(4,d.w*sx),Math.max(4,d.h*sy)));
+  const tasks=gameState.tasks||{};
+  TASK_ROOMS.forEach(r=>{mctx.fillStyle=tasks[r.id]?'#2ecc71':'#ffd166';mctx.beginPath();mctx.arc(r.book.x*sx,r.book.y*sy,6,0,Math.PI*2);mctx.fill();});
   Object.keys(gameState.players||{}).forEach(k=>{
-    const s = Number(k), p = gameState.players[s];
-    if(!p.alive) return;
-    mctx.fillStyle = p.color; mctx.strokeStyle = '#fff'; mctx.lineWidth = 2;
-    mctx.beginPath(); mctx.arc(p.x*sx, p.y*sy, 7, 0, Math.PI*2); mctx.fill(); mctx.stroke();
-    mctx.font = 'bold 10px sans-serif'; mctx.fillStyle = '#fff'; mctx.textAlign = 'center';
-    mctx.fillText(p.name, p.x*sx, p.y*sy-10);
+    const s=Number(k), p=gameState.players[s]; if(!p.alive) return;
+    mctx.fillStyle=p.color; mctx.strokeStyle='#fff'; mctx.lineWidth=2;
+    mctx.beginPath(); mctx.arc(p.x*sx,p.y*sy,7,0,Math.PI*2); mctx.fill(); mctx.stroke();
+    mctx.font='bold 10px sans-serif'; mctx.fillStyle='#fff'; mctx.textAlign='center'; mctx.fillText(p.name,p.x*sx,p.y*sy-10);
   });
 }
 
